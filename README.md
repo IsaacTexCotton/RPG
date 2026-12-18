@@ -16,7 +16,7 @@ toque em "Preparar o mundo e começar". Na primeira jogada o claude.ai pede auto
 
 ## Como testar
 ```bash
-npm run test:unit   # regras do núcleo (Node)
+npm run test:unit   # regras do motor (Node)
 npm run test:e2e    # a página, com um Claude simulado, em tela de celular e de PC
 npm test            # os dois
 ```

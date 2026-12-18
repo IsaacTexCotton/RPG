@@ -6,7 +6,8 @@ Estado em 2026-12-18. Marque cada tarefa quando o teste dela passar.
 |---|---|---|---|
 | 0. Criar | Repositório privado, README, CLAUDE.md, CHANGELOG, .gitignore, docs | Clone limpo abre e o README tem os comandos | feito |
 | 1. Importar | Página v1 em `app/` e teste e2e em `testes/e2e/` | `node testes/e2e/jogo.test.js` passa (33 checagens) | feito |
-| 2. Núcleo | Separar dados, resultado 2d6, atualização de estado e montagem do prompt em `app/nucleo/` | `npm run test:unit`: 43 testes (limites 6/7/9/10, vida entre 0 e 6, relógios, itens, tamanho do documento); e2e continua passando | feito |
+| 2. Núcleo | Separar as regras da tela | `npm run test:unit` e e2e passando | feito (hoje `app/engine.js`) |
+| 2b. Alinhar | Trazer para o repositório a versão nova do artefato (`engine.js` + `index.html`) e ajustar testes e docs | `npm test`: 28 testes do motor e e2e reescrito, nas duas telas; quebrar o motor de propósito faz teste falhar | feito |
 | 3. Segurança | Checagem de segredos no repositório | Falha se achar chave ou senha | a fazer |
 | 4. CI | Workflow que roda unitários e e2e no pull request e na `main` | Pull request verde | a fazer |
 | 5. Playtest | 3 sessões reais com o mestre de verdade, anotadas em `docs/playtest.md` | Lista de falhas e de ajustes | a fazer |
@@ -15,8 +16,9 @@ Estado em 2026-12-18. Marque cada tarefa quando o teste dela passar.
 
 ## Riscos
 - O mestre de verdade ainda não foi jogado: o e2e usa um Claude simulado. A fase 5 é onde isso aparece.
-- A tela e o salvamento (`index.html`, ~660 linhas) ainda não têm teste de unidade; só o e2e com Claude simulado.
-- A página em `app/` já usa o núcleo em arquivos separados, mas o artefato publicado ainda é a versão de arquivo único (0.1.0). Republicar exige subir os 5 arquivos (`docs/publicar.md`).
+- A tela e o salvamento (`index.html`, ~860 linhas) não têm teste de unidade; só o e2e com Claude simulado. O banco simulado imita o real, mas o real nunca foi testado aqui (sincronização entre aparelhos, `fromCache`, limites).
+- O repositório espelha o artefato ao vivo `1797624667-891a`, que o Isaac alterou fora daqui. Se ele mexer de novo, ler antes de qualquer coisa (D11).
+- Sem a rede de segurança `aparar` (D10): um documento com muitas cenas longas poderia passar de 256 KiB. Hoje só o resumo (49 entradas) e as dicas de 180 palavras seguram. Decidir na fase 6 se ela volta ao motor, com teste.
 - Publicar depende de uma sessão do Claude (`docs/publicar.md`); não há comando de terminal para isso.
 
 ## Ordem sugerida

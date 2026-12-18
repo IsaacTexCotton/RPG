@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Mesa de RPG</title>
-<meta name="claude:search" content="Um RPG de mesa solo em português em que o Claude é o mestre. Você cria um personagem, descreve o que faz e o mestre narra o mundo, rola dados de verdade, guarda ficha, relógios de perigo e um diário da campanha. Parece um livro-jogo escuro com texto corrido. Também chamado de aventura em texto, RPG solo ou mestre de IA.">
+<meta name="claude:search" content="Um RPG de mesa solo em português em que o Claude é o mestre. Você cria um personagem, descreve o que faz e o mestre narra o mundo, rola dados de verdade, responde dúvidas fora do personagem, guarda ficha, relógios de perigo e um diário da campanha. Parece um livro-jogo escuro com texto corrido. Também chamado de aventura em texto, RPG solo ou mestre de IA.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;1,400&family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -89,6 +89,10 @@ ul.plain li{padding:5px 0;border-bottom:1px dashed var(--line);font-size:15px}
 .player{margin:0 0 20px auto;max-width:88%;background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--ember);
   border-radius:8px;padding:9px 12px;font-size:16px;white-space:pre-wrap}
 .player .who{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.player.ooc{border-left-color:var(--teal);border-style:dashed;border-left-style:solid}
+.oocgm{margin:0 0 20px;padding:9px 12px;border:1px dashed var(--line);border-left:3px solid var(--teal);border-radius:8px;font-size:16px;color:#d9cdb6}
+.oocgm p{margin:0 0 .5em}.oocgm p:last-child{margin:0}
+.oocgm .who{display:block;font-size:13px;color:var(--muted);margin-bottom:2px}
 .sys{margin:0 0 16px;text-align:center;font-size:13px;color:var(--muted)}
 .sys span{display:inline-block;border:1px dashed var(--line);border-radius:999px;padding:3px 12px}
 .roll{margin:0 0 20px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
@@ -108,9 +112,12 @@ ul.plain li{padding:5px 0;border-bottom:1px dashed var(--line);font-size:15px}
 .dots::after{content:'';animation:dots 1.2s steps(4,end) infinite}
 @keyframes dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
 @media (prefers-reduced-motion:reduce){.dots::after{animation:none;content:'...'}}
-#err{margin:0 14px 8px;padding:10px 12px;border:1px solid var(--blood);border-radius:8px;background:#2a1613;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#syncwarn{margin:8px 14px 0;padding:10px 12px;border:1px solid var(--gold);border-radius:8px;background:#2a2312;font-size:14px}
+.saved{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px dashed var(--line);overflow-wrap:anywhere}
+.saved>div{min-width:0}.saved .btn{flex:none}.saved small{display:block;color:var(--muted);font-size:13px}
+#err{margin:8px 14px 0;padding:10px 12px;border:1px solid var(--blood);border-radius:8px;background:#2a1613;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 #err span{flex:1;min-width:200px}
-.notice{margin:0 14px 8px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-size:13px;color:var(--muted)}
+.notice{margin:8px 14px 0;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-size:13px;color:var(--muted)}
 
 /* composer */
 .composer{flex:none;border-top:1px solid var(--line);background:var(--panel);padding:10px 12px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
@@ -143,6 +150,11 @@ textarea.field{min-height:76px;resize:vertical;font-family:var(--serif);font-siz
 .modal h2{font-family:var(--display);margin:0 0 8px;font-size:24px}
 .switch{display:flex;align-items:center;gap:10px;margin:12px 0}
 .switch input{width:20px;height:20px;accent-color:var(--ember)}
+.modal h3{font-size:14px;color:var(--muted);margin:18px 0 0;font-weight:600}
+.small{font-size:13px}
+.rev{display:flex;gap:10px;align-items:flex-start;margin:0;padding:10px 0;border-bottom:1px dashed var(--line);font-size:15px;font-weight:400;color:var(--ink);letter-spacing:0;overflow-wrap:anywhere}
+.rev input{width:20px;height:20px;flex:none;accent-color:var(--ember)}
+.rev span{min-width:0}.rev small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
 .stack{display:flex;flex-direction:column;gap:10px;margin-top:14px}
 </style>
 </head>
@@ -159,6 +171,9 @@ textarea.field{min-height:76px;resize:vertical;font-family:var(--serif);font-siz
 <div class="layout">
   <aside class="side" id="sheet" aria-label="Ficha do personagem"></aside>
   <main class="center">
+    <div id="err" class="hidden" role="alert"><span id="err-msg"></span><button class="btn" id="err-retry">Tentar de novo</button><button class="btn" id="err-x" aria-label="Fechar aviso">Fechar</button></div>
+    <div class="hidden" id="syncwarn" role="alert"></div>
+    <div class="notice hidden" id="notice" role="status"></div>
     <section class="screen" id="s-loading"><div class="ring" role="status" aria-label="Carregando"></div><p class="center-t" id="load-msg">Abrindo a mesa…</p></section>
 
     <section class="screen hidden" id="s-setup">
@@ -199,36 +214,28 @@ textarea.field{min-height:76px;resize:vertical;font-family:var(--serif);font-siz
 
     <section class="hidden" id="s-game" style="display:flex;flex-direction:column;flex:1;min-height:0">
       <div id="log" aria-live="polite"><div class="col" id="log-col"></div></div>
-      <div id="err" class="hidden" role="alert"><span id="err-msg"></span><button class="btn" id="err-retry">Tentar de novo</button><button class="btn" id="err-x" aria-label="Fechar aviso">Fechar</button></div>
-      <div class="notice hidden" id="notice"></div>
       <div class="composer">
         <div class="col">
-          <textarea id="input" rows="1" placeholder="O que você faz?" enterkeyhint="send" aria-label="O que o seu personagem faz?"></textarea>
+          <textarea id="input" rows="1" placeholder="O que você faz?" enterkeyhint="enter" aria-label="O que o seu personagem faz?"></textarea>
           <button class="btn primary" id="b-send" style="min-height:44px">Agir</button>
           <button class="btn danger hidden" id="b-stop" style="min-height:44px">Parar</button>
         </div>
-        <div class="hint" id="hint">Descreva ações específicas. Ctrl+Enter também envia.</div>
+        <div class="hint" id="hint">Use ((  )) para falar com o mestre fora do personagem.</div>
       </div>
     </section>
   </main>
   <aside class="side" id="diary" aria-label="Diário da campanha"></aside>
 </div>
 <div class="scrim hidden" id="scrim"></div>
+<div class="modal hidden" id="review" role="dialog" aria-modal="true" aria-labelledby="review-h"><div class="box" id="review-box"></div></div>
 <div class="modal hidden" id="menu" role="dialog" aria-modal="true" aria-labelledby="menu-h"><div class="box" id="menu-box"></div></div>
 
-<script src="nucleo/dados.js"></script>
-<script src="nucleo/estado.js"></script>
-<script src="nucleo/prompt.js"></script>
-<script src="nucleo/formato.js"></script>
+<script src="engine.js"></script>
 <script>
 'use strict';
 /* ====================== util ====================== */
 const $ = (s,r=document)=>r.querySelector(s);
-const { OUT_TXT, clamp, fonteSegura, rolarTeste, oraculo, rolarDados } = RPG;
-const { STATS, novaCampanha, normalizar, atualizar, gravarSegredos, precisaComprimir, antigas, aplicarResumo, aparar } = RPG;
-const { montar, promptResumo } = RPG;
-const { tokensInline, paragrafos } = RPG;
-const rolar = fonteSegura();
+const {STATS, OUT_TXT, clone, clamp} = Engine;
 const TONES = ['Sombrio','Misterioso','Aventureiro','Leve e bem-humorado'];
 const PRESETS = [
   {label:'Fantasia sombria', genre:'Fantasia sombria: um reino pobre, estradas perigosas e uma magia que sempre cobra um preço.', tone:'Sombrio', name:'Ísis Vaz', concept:'mercenária que perdeu a companhia inteira numa emboscada e não sabe quem avisou o inimigo'},
@@ -236,8 +243,8 @@ const PRESETS = [
   {label:'Noir espacial', genre:'Ficção científica noir numa estação de mineração em órbita, onde as corporações são donas do ar e das dívidas.', tone:'Misterioso', name:'Teodoro Quintal', concept:'inspetor de segurança endividado, que acaba de encontrar um corpo que não devia existir'},
   {label:'Aventura colonial fantástica', genre:'Capa e espada num Brasil colonial fantástico: piratas, quilombos, mapas falsos e criaturas do folclore.', tone:'Aventureiro', name:'Zeferina Lopes', concept:'contrabandista de especiarias com um mapa que todo mundo quer'}
 ];
-const clone = o => JSON.parse(JSON.stringify(o));
 const uid = ()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function rnd(n){ const a=new Uint32Array(1), lim=Math.floor(4294967296/n)*n; let x; do{ crypto.getRandomValues(a); x=a[0]; }while(x>=lim); return x%n+1; }
 function h(tag,attrs,...kids){
   const el=document.createElement(tag);
   if(attrs) for(const [k,v] of Object.entries(attrs)){
@@ -250,153 +257,302 @@ function h(tag,attrs,...kids){
   return el;
 }
 function fmtInline(str,parent){
-  tokensInline(str).forEach(t=>{
-    if(t.tipo==='texto'){ parent.append(t.texto); return; }
-    const el=document.createElement(t.tipo==='negrito'?'strong':'em'); el.textContent=t.texto; parent.append(el);
-  });
+  const re=/(\*\*[^*]+\*\*|\*[^*\n]+\*)/g; let last=0,m;
+  while((m=re.exec(str))){
+    if(m.index>last) parent.append(str.slice(last,m.index));
+    const tok=m[0]; const el=document.createElement(tok.startsWith('**')?'strong':'em');
+    el.textContent=tok.replace(/^\*+|\*+$/g,''); parent.append(el); last=m.index+tok.length;
+  }
+  if(last<str.length) parent.append(str.slice(last));
 }
 function fmtBlock(text,box){
   box.textContent='';
-  paragrafos(text).forEach(linhas=>{
+  String(text||'').split(/\n{2,}/).forEach(p=>{
+    p=p.trim(); if(!p) return;
     const el=document.createElement('p');
-    linhas.forEach((line,i)=>{ if(i) el.append(document.createElement('br')); fmtInline(line,el); });
+    p.split('\n').forEach((line,i)=>{ if(i) el.append(document.createElement('br')); fmtInline(line,el); });
     box.append(el);
   });
 }
 
 /* ====================== estado ====================== */
-const ctx = {sample:null, db:null, uid:null, docRef:null};
-let S = null;               // campanha atual
-let rev = 0;                // revisão local
-let definitive = false;     // já recebi a resposta definitiva do servidor
-let loadedOnce = false;
-let busy = false, ac = null, backup = null, lastKind = null, lastText = '';
-let compressP = null;
-let saving = false, dirty = false, saveTimer = null;
-const tapResolvers = {};
+const ctx = {sample:null, db:null, uid:null, docRef:null, downloads:null};
+let S = null;               // campanha aberta
+let before = null;          // estado de antes da jogada em andamento
+let undo = null;            // estado de antes da última jogada
+let highRev = 0;            // maior revisão já vista nesta conta
+let baseRev = 0;            // última revisão confirmada do save principal
+let definitive = false;     // o servidor já respondeu
+let opening = false, adopt = null;
+let busy = false, talking = false, ac = null, compressP = null;
+let swapping = false;       // trocando de campanha: nada joga nem salva no meio
+let savingP = null, dirty = false, saveTimer = null, saveFails = 0;
+let stashed = [], hasV1 = false;   // campanhas guardadas e cópia de antes da conversão
 const els = {};             // id -> elemento da entrada
 let draftRestore = {};
+const wait = ms => new Promise(r=>setTimeout(r,ms));
+const code = e => e&&e.code||'erro';
+const me = uid();           // esta página aberta
+const locked = ()=>busy||swapping;
+const sure = s => { if(s.metadata&&s.metadata.fromCache) throw {code:'sem_servidor'}; return s; };
 
 /* ====================== persistência ====================== */
+const ref = n => ctx.db.doc('data/users/'+ctx.uid+'/'+n);
 function setSync(state,err){
+  if(state==='ok') saveFails=0; if(state==='err') saveFails++;
+  $('#syncwarn').classList.toggle('hidden',saveFails<2);
+  if(saveFails>1) $('#syncwarn').textContent='Não estou conseguindo salvar ('+code(err)+'). Continuo tentando. Deixe a página aberta ou exporte a campanha pelo menu.';
   const n=$('#sync-state'); if(!n) return;
-  const map={ok:'Salvo na sua conta.', saving:'Salvando…', err:'Não consegui salvar ('+(err&&err.code||'erro')+'). Tentando de novo.', off:'Sem conta conectada: este jogo não será salvo.', wait:'Aguardando o servidor: salvar fica pausado até confirmar.'};
+  const map={ok:'Salvo na sua conta.', saving:'Salvando…', err:'Não consegui salvar ('+code(err)+'). Tentando de novo.', off:'Sem conta conectada: este jogo não será salvo.', wait:'Aguardando o servidor: salvar fica pausado até confirmar.'};
   n.textContent=map[state]||'';
 }
+const syncNow = ()=>setSync(S?(canSave()?'ok':(ctx.docRef?'wait':'off')):'');
 function canSave(){ return !!(ctx.docRef && ctx.uid && definitive); }
+// No meio de uma jogada, o que se grava é o estado anterior com os dados já rolados.
+const bodyToSave = ()=>{ const b=busy&&before?Engine[talking?'keepBefore':'rollback'](before,S):clone(S); b.by=me; return b; };
 function scheduleSave(){ if(!S) return; dirty=true; clearTimeout(saveTimer); saveTimer=setTimeout(flush,700); }
-async function flush(){
-  if(saving||!dirty||!S) return;
-  if(!canSave()){ setSync(ctx.docRef?'wait':'off'); return; }
-  saving=true; dirty=false; setSync('saving');
-  try{
-    if(aparar(S)>0) renderLog();
-    S.rev=(S.rev||0)+1; rev=S.rev;
-    const body=clone(S);
-    await ctx.docRef.set(body);
-    setSync('ok');
-  }catch(e){ dirty=true; setSync('err',e); saveTimer=setTimeout(flush,4000); }
-  finally{ saving=false; if(dirty && !saveTimer) saveTimer=setTimeout(flush,1500); }
+function flush(){
+  if(savingP) return savingP;
+  if(!dirty||!S||swapping) return Promise.resolve();
+  if(!canSave()){ syncNow(); return Promise.resolve(); }
+  clearTimeout(saveTimer); dirty=false; setSync('saving'); let again=700;
+  savingP=(async()=>{
+    try{
+      const snap=sure(await ctx.docRef.get()); if(!S) return;
+      const remote=snap.exists?snap.data():null;
+      if(Engine.saveDecision({rev:baseRev,by:me},remote)==='reload'){ adoptRemote(remote); return; }
+      const next=Math.max(baseRev,highRev,remote&&remote.rev||0)+1, body=bodyToSave(); body.rev=S.rev=next;
+      await ctx.docRef.set(body); baseRev=highRev=next; setSync('ok');
+    }catch(e){ dirty=true; again=4000; setSync('err',e); }
+  })().finally(()=>{ savingP=null; if(dirty&&!swapping){ clearTimeout(saveTimer); saveTimer=setTimeout(flush,again); } });
+  return savingP;
+}
+// Os dados já rolados vão para o banco antes de o mestre narrar. Banco lento não trava a jogada.
+async function keepDice(){ await Promise.race([(async()=>{ dirty=true; if(savingP) await savingP; dirty=true; await flush(); })(),wait(5000)]); }
+// Cópia da campanha convertida, usada se uma página antiga gravar por cima.
+function saveMirror(){ if(canSave()&&S) ref('espelho').set(clone(S)).catch(()=>{}); }
+function adoptRemote(d){
+  if(busy){ adopt=d; ac&&ac.abort(); return; }
+  const mine=S; if(mine&&canSave()&&(mine.created!==d.created||dirty||saveFails)) stash(clone(mine),true).then(loadStash).catch(()=>{});
+  S=Engine.migrate(d); baseRev=S.rev; highRev=Math.max(highRev,S.rev); undo=null; dirty=false; setSync('ok'); closeReview(); hideErr(); showGame(); loadUndo();
+  showNotice('Esta campanha avançou em outro aparelho. Abri a versão mais nova.'+(mine&&mine.turn>0?' Se algo daqui faltar, veja Campanhas guardadas no menu.':''));
+}
+let unsub=null, slowT=null, relisten=5000;
+function listen(){
+  if(unsub) unsub(); if(!ctx.docRef) return;
+  clearTimeout(slowT); slowT=setTimeout(()=>{ if(!definitive) $('#load-msg').textContent='O servidor está demorando. Continuo tentando…'; },10000);
+  unsub=ctx.docRef.onSnapshot(onSnap,e=>{
+    clearTimeout(slowT); if(!ctx.docRef) return;
+    if(S||definitive){ setTimeout(listen,relisten); relisten=Math.min(relisten*2,60000); return; }  // salvar continua, pois cada gravação confere o servidor
+    loadError('Não consegui abrir o seu jogo salvo ('+code(e)+').',listen,true);
+  });
+}
+function onSnap(snap){
+  if(!ctx.docRef||(snap.metadata&&snap.metadata.hasPendingWrites)) return;
+  const fromCache=!!(snap.metadata&&snap.metadata.fromCache);
+  if(!fromCache){ definitive=true; clearTimeout(slowT); relisten=5000; }
+  if(swapping||opening) return;
+  if(snap.exists){
+    const d=snap.data();
+    if(d.v!==2){ if(fromCache) return; if(!S) openOld(clone(d)); else { stash(clone(d),false,'velha-'+(d.created||0)).then(loadStash).catch(()=>{}); dirty=true; flush(); } return; }
+    if(!S){ S=Engine.migrate(d); if(!fromCache) baseRev=S.rev; highRev=Math.max(highRev,S.rev); showGame(); loadUndo(); afterOpen(); }
+    else if(!fromCache && Engine.saveDecision({rev:baseRev,by:me},d)==='reload') adoptRemote(d);
+  } else if(!fromCache && !S) showSetup();
+  if(definitive && dirty && !savingP){ clearTimeout(saveTimer); saveTimer=setTimeout(flush,300); }
 }
 function attachDoc(){
   if(!ctx.db||!ctx.uid){ definitive=false; return false; }
-  ctx.docRef=ctx.db.doc('data/users/'+ctx.uid+'/campanha');
-  const slow=setTimeout(()=>{ if(!definitive) $('#load-msg').textContent='O servidor está demorando. Continuo tentando…'; },10000);
-  ctx.docRef.onSnapshot(snap=>{
-    if(snap.metadata && snap.metadata.hasPendingWrites) return;
-    const fromCache=!!(snap.metadata&&snap.metadata.fromCache);
-    if(!fromCache){ definitive=true; clearTimeout(slow); }
-    if(snap.exists){
-      const d=snap.data();
-      if(!S || ((d.rev||0)>rev && !busy && !dirty && !saving)){
-        S=clone(d); rev=d.rev||0; normalizar(S);
-        if(!loadedOnce||definitive) { loadedOnce=true; showGame(); }
-      }
-    } else if(!fromCache && !S){
-      showSetup();
-    }
-    if(definitive && dirty) { clearTimeout(saveTimer); saveTimer=setTimeout(flush,300); }
-    if(S) renderAll();
-  },e=>{ clearTimeout(slow); definitive=false; showSetup('Não consegui abrir o seu jogo salvo ('+(e&&e.code||'erro')+'). Você pode jogar, mas nada será salvo.'); });
-  return true;
+  ctx.docRef=ref('campanha'); listen(); loadStash(); return true;
 }
+
+/* ====================== campanhas guardadas ====================== */
+const shelf = ()=>ref('campanha').collection('guardadas');
+// Cada campanha guardada tem um documento próprio: guardar uma nunca apaga outra.
+async function stash(c,fork,name){
+  if(!c.log||!c.log.length) return;
+  let id=name||'c'+(c.created||0);
+  if(!name){ const had=sure(await shelf().doc(id).get()); if(had.exists&&(fork||c.v!==2||had.data().turno>c.turn)) id+='-'+uid(); }
+  await shelf().doc(id).set({em:Date.now(),titulo:String(c.title||'Campanha sem nome'),heroi:String(c.hero&&c.hero.name||''),turno:c.turn||0,rev:c.rev||0,created:c.created||0,S:c});
+}
+async function loadStash(){
+  try{
+    const [q,b]=await Promise.all([shelf().get(),ref('campanha-v1').get()]);
+    stashed=q.docs.map(d=>d.data()).filter(d=>d&&d.S).sort((a,b)=>b.em-a.em); hasV1=b.exists;
+    stashed.forEach(d=>{ highRev=Math.max(highRev,d.rev||0); });
+    if(!$('#menu').classList.contains('hidden')&&!$('#saved-list')) renderMenu();
+  }catch(_){ /* a lista só não aparece */ }
+}
+// Campanha no formato antigo: primeiro a cópia, depois a conversão.
+async function openOld(raw){
+  if(opening) return; opening=true; let back=null;
+  try{
+    const [bk,mi]=(await Promise.all([ref('campanha-v1').get(),ref('espelho').get()])).map(sure);
+    if(!bk.exists) await ref('campanha-v1').set(raw);
+    else if(bk.data().rev!==raw.rev||bk.data().created!==raw.created){ await stash(raw,false,'velha-'+(raw.created||0)); if(mi.exists&&mi.data().created===raw.created) back=mi.data(); }
+  }catch(e){ opening=false; loadError('Não consegui guardar uma cópia da sua campanha ('+code(e)+'). Por segurança, nada foi convertido.',()=>openOld(raw)); return; }
+  S=Engine.migrate(back||raw); baseRev=raw.rev||0; highRev=Math.max(highRev,baseRev,S.rev); opening=false; hasV1=true; showGame(); scheduleSave(); loadStash(); afterOpen();
+  if(back) showNotice('Uma página antiga gravou por cima desta campanha. Reabri a versão convertida, no turno '+S.turn+'. A outra está em Campanhas guardadas. Feche as abas antigas do jogo.');
+}
+function loadError(msg,retry,offline){
+  showScreen('loading'); $('#load-msg').textContent=msg; $('#s-loading .ring').classList.add('hidden');
+  let b=$('#load-err'); if(b) b.remove();
+  const again=f=>()=>{ b.remove(); $('#s-loading .ring').classList.remove('hidden'); $('#load-msg').textContent='Abrindo a mesa…'; f(); };
+  b=h('div',{class:'center-t',id:'load-err'},h('button',{class:'btn primary',onclick:again(retry)},'Tentar de novo'),offline?h('p',null,h('button',{class:'btn',onclick:again(()=>{ ctx.docRef=null; showSetup('Você pode jogar, mas nada será salvo. A campanha que já existia continua guardada na sua conta.'); })},'Jogar sem salvar')):null);
+  $('#s-loading').append(b);
+}
+function afterOpen(){
+  if(!S.reviewed) openReview();
+  if(!S.log.length && !S.turn) showErr('A cena de abertura desta campanha não terminou.',()=>playTurn('open'));
+}
+async function loadUndo(){ try{ const s=await ref('desfazer').get(); if(s.exists&&!undo) undo=Engine.migrate(s.data()); }catch(_){ } }
+function clearUndo(){ undo=null; if(canSave()) ref('desfazer').delete().catch(()=>{}); }
+const canUndo = ()=>!!(undo&&S&&!locked()&&undo.turn===S.turn-1&&undo.created===S.created);
+function doUndo(){
+  closeMenu(); if(!canUndo()) return;
+  const k=S.log.map(e=>e.kind).lastIndexOf('player'), text=k>=0?S.log[k].text:'';
+  S=Engine.rollback(undo,S); clearUndo(); hideErr(); renderAll(); toBottom(true); dirty=true; flush(); saveMirror();
+  if(text&&!$('#input').value){ $('#input').value=text; autosize(); }
+  showNotice('Última jogada desfeita. Os dados já rolados continuam valendo.');
+}
+// Troca de campanha: ninguém joga nem salva no meio, e a aberta é guardada antes.
+async function swap(fn){
+  closeMenu(); if(locked()) return; swapping=true; updateControls(); closeReview(); hideErr(); let after=null;
+  try{
+    if(savingP) await savingP; clearTimeout(saveTimer);
+    after=await fn();
+  }catch(e){ if(!e||!e.quiet) showErr(e&&e.msg||'Não consegui trocar de campanha ('+code(e)+'). Nada mudou.'); }
+  finally{ swapping=false; updateControls(); }
+  if(after) after();
+  if(dirty) await flush();
+}
+async function putAway(){
+  if(!S) return;
+  if(!ctx.docRef) throw {msg:'Este jogo não está sendo salvo. Exporte a campanha antes de trocar.'};
+  if(!canSave()) throw {msg:'Sem conexão com a sua conta, não consigo guardar a campanha aberta. Nada foi trocado.'};
+  const r=sure(await ctx.docRef.get());
+  if(r.exists&&Engine.saveDecision({rev:baseRev,by:me},r.data())==='reload'){ adoptRemote(r.data()); throw {quiet:true}; }
+  try{ await stash(clone(S)); }catch(e){ throw {msg:'Não consegui guardar a campanha aberta ('+code(e)+'). Nada foi trocado.'}; }
+}
+const replaceWith = (get,msg)=>swap(async()=>{
+  const N=await get(); await putAway();
+  S=N; undo=null; dirty=true;
+  return ()=>{ clearUndo(); showGame(); saveMirror(); loadStash(); afterOpen(); showNotice(msg); };
+});
+const openSaved = d=>replaceWith(async()=>Engine.migrate(d.S),'Campanha aberta: '+d.titulo+'.');
+const openV1 = ()=>replaceWith(async()=>{ const s=sure(await ref('campanha-v1').get()); if(!s.exists) throw {msg:'A cópia não foi encontrada.'}; return Engine.migrate(s.data()); },'Cópia original restaurada.');
+const importGame = file=>file&&replaceWith(async()=>{ let t; try{ t=await file.text(); }catch(_){ throw {msg:'Não consegui ler este arquivo.'}; } const r=Engine.importSave(t); if(!r.ok) throw {msg:r.erro}; return r.S; },'Campanha importada.');
+const newGame = ()=>swap(async()=>{
+  if(ctx.docRef){ await putAway(); highRev=Math.max(highRev,baseRev,S.rev); await ctx.docRef.delete(); }
+  S=null; undo=null; dirty=false; baseRev=0;
+  return ()=>{ clearUndo(); loadStash(); $('#log-col').textContent=''; $('#brand').textContent='Mesa de RPG'; renderHP(); showSetup(); };
+});
+async function exportGame(){
+  const {by,...body}=bodyToSave(), data=Engine.exportSave(body), d=new Date(), p=n=>String(n).padStart(2,'0');
+  const filename='mesa-de-rpg-'+(Engine.normName(S.title).replace(/[^a-z0-9]+/g,'-').slice(0,40)||'campanha')+`-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.json`;
+  closeMenu();
+  if(ctx.downloads){
+    try{ await ctx.downloads.save({filename,data}); showNotice('Campanha exportada.'); return; }
+    catch(e){ if(code(e)==='declined') return; if(code(e)==='rate_limited'){ showErr('Já há um arquivo esperando a sua confirmação. Tente de novo em instantes.'); return; } }
+  }
+  try{ await navigator.clipboard.writeText(data); showNotice('Não dá para baixar arquivos aqui. Copiei a campanha: cole num arquivo de texto com final .json.'); }
+  catch(_){ showErr('Não consegui baixar nem copiar a campanha aqui. Tente pelo navegador do computador.'); }
+}
+
 /* ====================== ferramentas do mestre ====================== */
-function doRoll(e){ const r=rolarTeste(e.mod,rolar); e.dice=r.dice; e.total=r.total; e.out=r.out; e.pending=false; }
-function guard(){ if(ac && ac.signal.aborted) throw new Error('abortado'); }
-function waitForTap(e){
-  return new Promise(res=>{
-    const finish=()=>{ if(!tapResolvers[e.id]) return; delete tapResolvers[e.id]; doRoll(e); upsert(e); res(); };
-    tapResolvers[e.id]=finish; setTimeout(finish,90000);
+function guard(tok){ if(tok.signal.aborted||!S) throw new Error('abortado'); }
+function doRoll(e){ e.dice=[Engine.drawDie(S,6,rnd),Engine.drawDie(S,6,rnd)]; e.total=e.dice[0]+e.dice[1]+e.mod; e.out=Engine.outcomeOf(e.total); e.pending=false; }
+const taps={};
+function waitForTap(e,tok){
+  return new Promise((res,rej)=>{
+    const t=setTimeout(()=>taps[e.id]&&taps[e.id](),90000);
+    tok.signal.addEventListener('abort',()=>{ clearTimeout(t); delete taps[e.id]; rej(new Error('abortado')); },{once:true});
+    taps[e.id]=()=>{ clearTimeout(t); delete taps[e.id]; res(); };
   });
 }
-async function toolRoll(i){
-  guard();
+async function toolRoll(i,tok){
+  guard(tok);
   const attr=STATS.includes(i.attribute)?i.attribute:null;
   const e={id:uid(),kind:'roll',attr:attr||'Sem atributo',reason:String(i.reason||'').slice(0,160),stakes:String(i.stakes||'').slice(0,160),mod:attr?S.hero.stats[attr]:0,pending:false};
-  if(S.settings.manual){ e.pending=true; pushEntry(e); await waitForTap(e); }
+  if(S.settings.manual){ e.pending=true; pushEntry(e); await waitForTap(e,tok); guard(tok); doRoll(e); upsert(e); }
   else { doRoll(e); pushEntry(e); }
+  await keepDice();
   return {dados:e.dice, modificador:e.mod, total:e.total, resultado:OUT_TXT[e.out]};
 }
-async function toolDice(i){
-  guard();
-  const r=rolarDados(i.count,i.sides,rolar);
-  pushEntry({id:uid(),kind:'dice',text:`${r.count}d${r.sides}${i.reason?' ('+String(i.reason).slice(0,100)+')':''}: [${r.dice.join(', ')}] = ${r.sum}`});
-  return {dados:r.dice, soma:r.sum};
+async function toolDice(i,tok){
+  guard(tok);
+  const count=clamp(parseInt(i.count)||1,1,10), sides=clamp(parseInt(i.sides)||6,2,100);
+  const dice=Array.from({length:count},()=>Engine.drawDie(S,sides,rnd)), sum=dice.reduce((a,b)=>a+b,0);
+  pushEntry({id:uid(),kind:'dice',text:`${count}d${sides}${i.reason?' ('+String(i.reason).slice(0,100)+')':''}: [${dice.join(', ')}] = ${sum}`});
+  await keepDice(); return {dados:dice, soma:sum};
 }
-async function toolOracle(i){
-  guard();
-  const o=oraculo(rolar);
-  pushEntry({id:uid(),kind:'oracle',q:String(i.question||'').slice(0,200),d:o.d,r:o.r});
-  return {d6:o.d, resposta:o.r};
+async function toolOracle(i,tok){
+  guard(tok);
+  const d=Engine.drawDie(S,6,rnd), r=d<=2?'não':d<=4?'sim, mas com complicação':'sim';
+  pushEntry({id:uid(),kind:'oracle',q:String(i.question||'').slice(0,200),d,r});
+  await keepDice(); return {d6:d, resposta:r};
 }
-async function toolUpdate(i){
-  guard();
-  const r=atualizar(S,i);
-  if(r.visiveis.length) pushEntry({id:uid(),kind:'sys',text:r.visiveis.join(' · ')});
-  if(r.zerou) pushEntry({id:uid(),kind:'sys',text:'A vida do herói chegou a 0.'});
+async function toolUpdate(i,tok){
+  guard(tok);
+  const hero=S.hero, r=Engine.applyUpdate(S,i); tok.scene=tok.scene||r.sceneChanged;
+  if(r.visible.length) pushEntry({id:uid(),kind:'sys',text:r.visible.join(' · ')});
+  if(hero.hp===0&&i.hp_delta) pushEntry({id:uid(),kind:'sys',text:'A vida do herói chegou a 0.'});
   renderSide();
-  return r.retorno;
+  const out={ok:!r.warnings.length, vida:hero.hp, itens:hero.items, local:S.location, relogios:S.clocks.map(c=>`#${c.id} ${c.name} ${c.value}/${c.max}`)};
+  if(r.warnings.length) out.avisos=r.warnings;
+  if(r.completed.length) out.aconteceu=`O relógio “${r.completed.join('”, “')}” se completou e já saiu da lista: a consequência acontece agora.`;
+  else if(hero.hp===0) out.aconteceu='O herói caiu: narre as consequências (morte, captura ou inconsciência, conforme a cena).';
+  return out;
 }
-async function toolSecrets(i){
-  guard();
-  gravarSegredos(S,i);
-  return {ok:true};
+async function toolFix(i,tok){
+  guard(tok); const was=JSON.stringify(S.diary), pick={};
+  for(const k of ['npc','remove_npc','fact','remove_facts','close_threads']) if(i[k]!=null) pick[k]=i[k];
+  const r=Engine.applyUpdate(S,pick); if(JSON.stringify(S.diary)!==was) tok.diary=true; renderSide();
+  return r.warnings.length?{ok:false,avisos:r.warnings}:{ok:true};
 }
-const TOOLS=[
-  {name:'roll_check',description:'Rola 2d6 + atributo do herói para uma ação arriscada. 10+ sucesso pleno, 7-9 sucesso com custo, 6 ou menos falha. Chame antes de narrar o resultado.',
-   inputSchema:{type:'object',properties:{attribute:{type:'string',enum:STATS},reason:{type:'string',description:'O que o herói tenta fazer.'},stakes:{type:'string',description:'O que está em risco.'}},required:['attribute','reason']},execute:toolRoll},
-  {name:'roll_dice',description:'Rola dados soltos (dano, tabelas, quantidade).',
-   inputSchema:{type:'object',properties:{count:{type:'integer'},sides:{type:'integer'},reason:{type:'string'}},required:['sides']},execute:toolDice},
-  {name:'ask_oracle',description:'Oráculo de sim/não para algo sobre o mundo que ainda não foi definido. Responde: não, sim mas com complicação, ou sim.',
-   inputSchema:{type:'object',properties:{question:{type:'string'}},required:['question']},execute:toolOracle},
-  {name:'update_state',description:'Atualiza a ficha e a memória: vida, itens, local, vínculo, relógios de perigo, fatos, NPCs e fios abertos. Use sempre que algo mudar.',
+async function toolSecrets(i,tok){ guard(tok); const r=Engine.applySecrets(S,i); return r.ok?{ok:true}:{ok:false,avisos:r.warnings}; }
+const num={type:'integer'}, txt={type:'string'}, nums=d=>({type:'array',items:num,description:d});
+const NPC={type:'object',properties:{id:{type:'integer',description:'Número de um NPC que já existe. Com name, renomeia.'},name:txt,want:{type:'string',description:'O que ele quer.'},view:{type:'string',description:'Como vê o herói.'},note:{type:'string',description:'Quem é e o que importa lembrar.'}}};
+const TOOL_DEFS=[
+  {name:'roll_check',run:toolRoll,description:'Rola 2d6 + atributo do herói para uma ação arriscada. 10+ sucesso pleno, 7-9 sucesso com custo, 6 ou menos falha. Chame antes de narrar o resultado.',
+   inputSchema:{type:'object',properties:{attribute:{type:'string',enum:STATS},reason:{type:'string',description:'O que o herói tenta fazer.'},stakes:{type:'string',description:'O que está em risco.'}},required:['attribute','reason']}},
+  {name:'roll_dice',run:toolDice,description:'Rola dados soltos (dano, tabelas, quantidade).',
+   inputSchema:{type:'object',properties:{count:num,sides:num,reason:txt},required:['sides']}},
+  {name:'ask_oracle',run:toolOracle,description:'Oráculo de sim/não para algo sobre o mundo que ainda não foi definido. Responde: não, sim mas com complicação, ou sim.',
+   inputSchema:{type:'object',properties:{question:txt},required:['question']}},
+  {name:'update_state',run:toolUpdate,description:'Atualiza a ficha e a memória: vida, itens, local, vínculo, relógios, fatos, NPCs e fios abertos. Use sempre que algo mudar. Para mexer no que já existe, use o número (#). Relógio completo sai sozinho da lista. Se voltar "avisos", corrija.',
    inputSchema:{type:'object',properties:{
      hp_delta:{type:'integer',description:'Negativo = dano, positivo = cura.'},
-     add_items:{type:'array',items:{type:'string'}}, remove_items:{type:'array',items:{type:'string'}},
-     location:{type:'string'}, bond:{type:'string',description:'Ligação do herói com alguém do mundo.'},
-     clock:{type:'object',properties:{name:{type:'string'},value:{type:'integer'},max:{type:'integer'}},required:['name','value']},
-     remove_clock:{type:'string'},
-     fact:{type:'string',description:'Fato novo que o herói descobriu ou que aconteceu e deve ser lembrado.'},
-     npc:{type:'object',properties:{name:{type:'string'},note:{type:'string'}},required:['name','note']},
-     thread:{type:'string',description:'Fio aberto: pergunta, promessa ou perigo pendente.'}, close_thread:{type:'string'}}},execute:toolUpdate},
-  {name:'write_secrets',description:'Guarda as anotações secretas do mestre (resposta do mistério, planos de facções, segredos de NPCs). O jogador NUNCA vê isso na tela.',
-   inputSchema:{type:'object',properties:{text:{type:'string'},mode:{type:'string',enum:['replace','append']}},required:['text']},execute:toolSecrets}
+     add_items:{type:'array',items:txt}, remove_items:{type:'array',items:txt},
+     location:txt, scene_changed:{type:'boolean',description:'true quando a história muda de lugar, de tempo ou de quem está em cena.'},
+     bond:{type:'string',description:'Ligação do herói com alguém do mundo.'},
+     clock:{type:'object',description:'Cria (name, value, max) ou atualiza (id, value).',properties:{id:num,name:txt,value:num,max:num},required:['value']},
+     remove_clock:{type:'integer',description:'Número do relógio que perdeu o sentido.'},
+     fact:{type:'string',description:'Fato novo para lembrar, até 300 caracteres.'}, remove_facts:nums('Números de fatos superados.'),
+     npc:NPC, remove_npc:num,
+     thread:{type:'string',description:'Fio aberto: pergunta, promessa ou perigo que dura além da cena, até 200 caracteres.'}, close_threads:nums('Números de fios resolvidos ou vencidos.')}}},
+  {name:'write_secrets',run:toolSecrets,description:'Guarda as anotações secretas do mestre (resposta do mistério, planos de facções, segredos de NPCs). O jogador NUNCA vê isso na tela. Até 9000 caracteres no total.',
+   inputSchema:{type:'object',properties:{text:txt,mode:{type:'string',enum:['replace','append']}},required:['text']}},
+  {name:'fix_diary',ooc:true,run:toolFix,description:'Corrige o diário quando o jogador aponta um erro: renomear ou remover NPC, guardar ou remover fato, fechar fio. Não muda a história nem a ficha.',
+   inputSchema:{type:'object',properties:{npc:NPC,remove_npc:num,fact:txt,remove_facts:nums('Números de fatos errados.'),close_threads:nums('Números de fios que já se resolveram.')}}}
 ];
+const toolsFor = (kind,tok)=>TOOL_DEFS.filter(t=>!!t.ooc===(kind==='ooc')).map(t=>({name:t.name,description:t.description,inputSchema:t.inputSchema,execute:i=>t.run(i||{},tok)}));
 
 /* ====================== renderização ====================== */
 function atBottom(){ const l=$('#log'); return l.scrollHeight-l.scrollTop-l.clientHeight<120; }
-function toBottom(force){ const l=$('#log'); if(force||atBottom()) requestAnimationFrame(()=>{ l.scrollTop=l.scrollHeight; }); }
+function toBottom(force){ const l=$('#log'); if(force||atBottom()) requestAnimationFrame(()=>l.scrollTo({top:l.scrollHeight,behavior:force?'instant':'auto'})); }
 function buildEntry(e){
   let el;
   if(e.kind==='gm'){ el=h('div',{class:'gm'}); fmtBlock(e.text,el); }
   else if(e.kind==='player'){ el=h('div',{class:'player'},h('span',{class:'who',text:S.hero.name||'Você'}),e.text); }
+  else if(e.kind==='ooc'){ el=h('div',{class:'player ooc'},h('span',{class:'who',text:'Fora do personagem'}),e.text); }
+  else if(e.kind==='oocgm'){ const body=h('div',{class:'body'}); fmtBlock(e.text,body); el=h('div',{class:'oocgm'},h('span',{class:'who',text:'Mestre, fora da história'}),body); }
   else if(e.kind==='sys'||e.kind==='dice'){ el=h('div',{class:'sys'},h('span',{text:e.text})); }
   else if(e.kind==='oracle'){ el=h('div',{class:'oracle'},'Oráculo: ',e.q,' → ',h('b',{text:`${e.r} (d6: ${e.d})`})); }
   else if(e.kind==='roll'){
     el=h('div',{class:'roll'});
     el.append(h('div',{class:'rh'},h('b',{text:'Teste de '+e.attr}),e.reason?' — '+e.reason:'',e.stakes?' · em risco: '+e.stakes:''));
     if(e.pending){
-      el.append(h('div',{class:'dice'},h('button',{class:'btn primary',onclick:()=>{ const f=tapResolvers[e.id]; if(f) f(); }},'Rolar 2d6')));
+      el.append(h('div',{class:'dice'},h('button',{class:'btn primary',onclick:()=>{ if(taps[e.id]) taps[e.id](); }},'Rolar 2d6')));
     } else {
       el.append(h('div',{class:'dice'},
         h('span',{class:'die',text:e.dice[0]}),h('span',{class:'op',text:'+'}),h('span',{class:'die',text:e.dice[1]}),
@@ -406,16 +562,16 @@ function buildEntry(e){
   }
   el.dataset.id=e.id; return el;
 }
+function setText(e){ const el=els[e.id]; if(el) fmtBlock(e.text,el.querySelector('.body')||el); }
 function upsert(e){
   const old=els[e.id]; const nw=buildEntry(e);
-  if(old&&old.parentNode) old.replaceWith(nw); else $('#log-col').append(nw);
+  if(old&&old.parentNode) old.replaceWith(nw); else { const w=$('#log-col .thinking'); if(w) w.before(nw); else $('#log-col').append(nw); }
   els[e.id]=nw; toBottom();
 }
 function pushEntry(e){ S.log.push(e); upsert(e); }
 function renderLog(){
   const col=$('#log-col'); col.textContent=''; Object.keys(els).forEach(k=>delete els[k]);
   S.log.forEach(e=>{ const el=buildEntry(e); els[e.id]=el; col.append(el); });
-  toBottom(true);
 }
 function renderHP(){
   document.querySelector('.top').classList.toggle('ingame',!!S);
@@ -449,12 +605,12 @@ function renderSide(){
   dy.append(h('h2',{text:'Diário'}));
   dy.append(h('h3',{text:'Resumo'}),h('div',{class:'diary-text',text:S.diary.summary||'A história está começando.'}));
   dy.append(h('h3',{text:'Fatos'}));
-  const fu=h('ul',{class:'plain'}); (S.diary.facts.length?S.diary.facts:['nenhum ainda']).forEach(f=>fu.append(h('li',{text:f}))); dy.append(fu);
+  const fu=h('ul',{class:'plain'}); (S.diary.facts.length?S.diary.facts:[{text:'nenhum ainda'}]).forEach(f=>fu.append(h('li',{text:f.text}))); dy.append(fu);
   dy.append(h('h3',{text:'Pessoas'}));
   if(!S.diary.npcs.length) dy.append(h('div',{class:'muted',text:'ninguém ainda'}));
-  S.diary.npcs.forEach(n=>dy.append(h('div',{class:'npc'},h('b',{text:n.name}),': '+n.note)));
+  S.diary.npcs.forEach(n=>dy.append(h('div',{class:'npc'},h('b',{text:n.name}),n.note?': '+n.note:'',n.want?h('div',{class:'muted small',text:'Quer: '+n.want}):null,n.view?h('div',{class:'muted small',text:'Vê você assim: '+n.view}):null)));
   dy.append(h('h3',{text:'Fios abertos'}));
-  const tu=h('ul',{class:'plain'}); (S.diary.threads.length?S.diary.threads:['nenhum']).forEach(t=>tu.append(h('li',{text:t}))); dy.append(tu);
+  const tu=h('ul',{class:'plain'}); (S.diary.threads.length?S.diary.threads:[{text:'nenhum'}]).forEach(t=>tu.append(h('li',{text:t.text}))); dy.append(tu);
 }
 function renderAll(){ if(!S) return; renderSide(); renderLog(); }
 
@@ -465,9 +621,9 @@ function showScreen(name){
   $('#s-game').classList.toggle('hidden',name!=='game');
   if(name!=='game'){ $('#sheet').classList.remove('open'); }
 }
-function showGame(){ showScreen('game'); renderAll(); setSync(canSave()?'ok':(ctx.docRef?'wait':'off')); updateControls(); }
+function showGame(){ showScreen('game'); renderAll(); toBottom(true); syncNow(); updateControls(); }
 function showSetup(msg){
-  if(S && loadedOnce) return;
+  if(S) return;
   showScreen('setup');
   const n=$('#setup-note');
   n.textContent=msg|| (ctx.docRef?'O jogo é salvo automaticamente na sua conta e abre igual no celular e no PC.':'Você não está conectado a uma conta aqui: o jogo funcionará, mas não será salvo.');
@@ -477,8 +633,8 @@ function openPanel(id){ $('#'+id).classList.add('open'); $('#scrim').classList.r
 function closePanels(){ $('#sheet').classList.remove('open'); $('#diary').classList.remove('open'); $('#scrim').classList.add('hidden'); }
 function updateControls(){
   $('#b-send').classList.toggle('hidden',busy); $('#b-stop').classList.toggle('hidden',!busy);
-  $('#b-send').disabled=!ctx.sample; $('#input').disabled=busy;
-  $('#hint').textContent=ctx.sample?(busy?'O mestre está escrevendo…':'Descreva ações específicas. Ctrl+Enter também envia.'):'Esperando o mestre ficar disponível…';
+  $('#b-send').disabled=!ctx.sample||swapping; $('#input').disabled=locked();
+  $('#hint').textContent=ctx.sample?(busy?'O mestre está escrevendo…':'Use ((  )) para falar com o mestre fora do personagem.'):'Esperando o mestre ficar disponível…';
 }
 function showErr(msg,retry){
   $('#err-msg').textContent=msg; $('#err-retry').classList.toggle('hidden',!retry); $('#err').classList.remove('hidden');
@@ -488,56 +644,54 @@ function hideErr(){ $('#err').classList.add('hidden'); }
 function errText(e){
   const c=e&&e.code;
   if(c==='not_granted') return 'Você não autorizou o mestre a responder. Toque em Agir de novo e aceite o aviso.';
+  if(c==='sampling_disabled') return 'O Claude não está disponível para esta conta agora. A jogada voltou para a caixa de texto.';
+  if(c==='refused') return 'O mestre não quis continuar a partir dessa ação. Mude o texto e tente de novo.';
   if(c==='rate_limited') return 'Muitas jogadas seguidas. Espere um pouco e tente de novo.';
   return 'O mestre não respondeu ('+(c||'erro')+'). A jogada voltou para a caixa de texto.';
 }
 
 /* ====================== turno ====================== */
 async function playTurn(kind,text){
-  if(busy||!S) return;
+  if(locked()||!S) return;
   if(!ctx.sample){ showErr('O mestre não está disponível aqui. Abra pelo claude.ai.'); return; }
-  if(compressP) await compressP;
-  hideErr(); busy=true; backup=clone(S); lastKind=kind; lastText=text||''; ac=new AbortController(); updateControls();
-  let gm=null;
-  const thinking=h('div',{class:'thinking'},h('span',{class:'dots',text:'O mestre pensa'}));
+  const talk=kind==='ooc', tok={scene:false,diary:false}; let gm=null;
+  hideErr(); busy=true; talking=talk; ac=new AbortController(); tok.signal=ac.signal; before=Engine.beginTurn(S,talk); updateControls();
+  const thinking=h('div',{class:'thinking'},h('span',{class:'dots',text:talk?'O mestre responde':'O mestre pensa'}));
+  const show=t=>{ if(!gm){ gm={id:uid(),kind:talk?'oocgm':'gm',text:t}; thinking.remove(); pushEntry(gm); } else { gm.text=t; setText(gm); } toBottom(); };
   try{
-    const prompt=montar(S,kind,text);
-    if(kind==='turn') pushEntry({id:uid(),kind:'player',text});
+    if(kind!=='open') pushEntry({id:uid(),kind:talk?'ooc':'player',text});
     $('#log-col').append(thinking); toBottom(true);
-    const res=await ctx.sample(prompt,{tools:TOOLS,modelTier:S.settings.tier||'default',cache:false,signal:ac.signal,
-      onText:({text:t})=>{
-        if(!t) return;
-        if(!gm){ gm={id:uid(),kind:'gm',text:t}; thinking.remove(); S.log.push(gm); const el=buildEntry(gm); els[gm.id]=el; $('#log-col').append(el); }
-        else { gm.text=t; fmtBlock(t,els[gm.id]); }
-        toBottom();
-      }});
-    const finalText=((res&&res.text)||'').trim();
-    if(!finalText && !gm) throw {code:'resposta_vazia'};
-    thinking.remove();
-    if(!gm){ gm={id:uid(),kind:'gm',text:finalText}; S.log.push(gm); upsert(gm); }
-    else if(finalText){ gm.text=finalText; fmtBlock(finalText,els[gm.id]); }
-    S.turn=(S.turn||0)+1;
-    scheduleSave(); renderSide(); toBottom(true);
+    if(compressP) await Promise.race([compressP,new Promise(r=>tok.signal.addEventListener('abort',r,{once:true}))]);
+    if(tok.signal.aborted) throw {code:'cancelled'};
+    const prompt=Engine.buildPrompt({...S,log:kind==='open'?S.log:S.log.slice(0,-1)},kind,text);
+    const res=await ctx.sample(prompt,{tools:toolsFor(kind,tok),modelTier:S.settings.tier,cache:false,signal:tok.signal,onText:({text:t})=>{ if(t&&!tok.signal.aborted) show(t); }});
+    if(tok.signal.aborted) throw {code:'cancelled'};
+    const final=((res&&res.text)||'').trim(); if(!final&&!gm) throw {code:'resposta_vazia'};
+    if(final) show(final); thinking.remove();
+    if(talk){ if(tok.diary) clearUndo(); }
+    else { Engine.afterTurn(S,{sceneChanged:tok.scene}); saveMirror(); if(kind==='turn'){ undo=before; if(canSave()) ref('desfazer').set(clone(before)).catch(()=>{}); } }
+    if(res&&res.truncated) showNotice('A resposta bateu no limite de tamanho e foi cortada no fim.');
+    renderSide();
   }catch(e){
-    thinking.remove();
-    const aborted=ac&&ac.signal.aborted;
-    S=backup; renderAll();
-    if(kind==='turn'){ $('#input').value=text; autosize(); }
-    if(!aborted) showErr(errText(e), kind==='open'?()=>playTurn('open'):null);
-    scheduleSave();
+    thinking.remove(); const stopped=tok.signal.aborted;
+    ac.abort(); S=Engine[talk?'keepBefore':'rollback'](before,S); renderAll(); toBottom(true);
+    if(kind!=='open'){ $('#input').value=talk?'(('+text+'))':text; autosize(); }
+    if(!stopped) showErr(errText(e), kind==='open'?()=>playTurn('open'):null);
+    else if(kind==='open') showErr('A cena de abertura foi interrompida.',()=>playTurn('open'));
   }finally{
-    busy=false; ac=null; updateControls(); if(kind!=='open') $('#input').focus({preventScroll:true});
-    maybeCompress();
+    busy=false; talking=false; before=null; ac=null; updateControls();
+    if(adopt){ const d=adopt; adopt=null; adoptRemote(d); } else { dirty=true; flush(); maybeCompress(); }
+    if(kind!=='open') $('#input').focus({preventScroll:true});
   }
 }
 function maybeCompress(){
-  if(!S||compressP||!ctx.sample||!precisaComprimir(S)) return;
-  const old=antigas(S), ids=old.map(e=>e.id), prompt=promptResumo(S,old);
+  if(!S||compressP||!ctx.sample) return;
+  const plan=Engine.compactPlan(S), which=S.created; if(!plan) return;
   compressP=(async()=>{
     try{
-      const r=await ctx.sample(prompt,{modelTier:'quick',cache:false});
-      if(S && aplicarResumo(S,ids,r&&r.text)){ renderAll(); scheduleSave(); }
-    }catch(_){ /* tenta de novo na próxima jogada */ }
+      const r=await ctx.sample(plan.prompt,{modelTier:'quick',cache:false});
+      if(S&&S.created===which&&!(r&&r.truncated)&&Engine.applySummary(S,plan.ids,r&&r.text)){ renderSide(); scheduleSave(); }
+    }catch(_){ /* tenta de novo na próxima jogada: nada saiu do registro */ }
     finally{ compressP=null; }
   })();
 }
@@ -562,60 +716,103 @@ async function startCampaign(){
   const f=collectSetup(), err=$('#setup-err'); err.classList.add('hidden');
   const bad = !f.genre.trim()?'Descreva o mundo em uma frase.':!f.name.trim()?'Dê um nome ao personagem.':!f.concept.trim()?'Diga quem é o seu personagem.':f.top===f.second?'Escolha dois atributos diferentes para +2 e +1.':'';
   if(bad){ err.textContent=bad; err.classList.remove('hidden'); return; }
+  if(locked()) return;
   if(!ctx.sample){ err.textContent='O mestre não está disponível aqui. Abra o jogo pelo claude.ai.'; err.classList.remove('hidden'); return; }
-  S=novaCampanha({...f,genre:f.genre.trim(),name:f.name.trim(),concept:f.concept.trim(),title:f.title.trim(),limits:f.limits.trim()});
-  rev=0; loadedOnce=true; showGame(); scheduleSave();
+  S=Engine.newCampaign({...f,genre:f.genre.trim(),name:f.name.trim(),concept:f.concept.trim(),title:f.title.trim(),limits:f.limits.trim(),created:Date.now(),rev:highRev});
+  clearUndo(); showGame(); scheduleSave();
   await playTurn('open');
 }
 
 /* ====================== menu ====================== */
 let confirmNew=false;
-function openMenu(){
-  confirmNew=false; renderMenu(); $('#menu').classList.remove('hidden'); $('#menu-box button').focus();
-}
+function openMenu(){ confirmNew=false; renderMenu(); $('#menu').classList.remove('hidden'); $('#menu-box button').focus(); }
 function closeMenu(){ $('#menu').classList.add('hidden'); }
 function renderMenu(){
   const b=$('#menu-box'); b.textContent='';
   b.append(h('h2',{id:'menu-h',text:'Menu'}));
+  const btn=(t,f,o)=>h('button',{class:'btn',disabled:locked(),onclick:f,...o},t);
   if(S){
+    if(canUndo()) b.append(h('div',{class:'stack'},btn('Desfazer última jogada',doUndo)));
     b.append(h('label',{for:'m-tier',text:'Qualidade do mestre'}));
-    const sel=h('select',{class:'field',id:'m-tier',onchange:e=>{ S.settings.tier=e.target.value; scheduleSave(); }},
+    b.append(h('select',{class:'field',id:'m-tier',onchange:e=>{ S.settings.tier=e.target.value; scheduleSave(); }},
       h('option',{value:'quick',selected:S.settings.tier==='quick'},'Rápido'),
       h('option',{value:'default',selected:S.settings.tier==='default'},'Equilibrado'),
-      h('option',{value:'complex',selected:S.settings.tier==='complex'},'Mais profundo (mais lento)'));
-    b.append(sel);
-    b.append(h('label',{class:'switch'},h('input',{type:'checkbox',checked:!!S.settings.manual,onchange:e=>{ S.settings.manual=e.target.checked; scheduleSave(); }}),'Eu mesmo toco para rolar os dados'));
-    b.append(h('div',{class:'stack'},
-      h('button',{class:'btn',onclick:copyDiary},'Copiar o diário'),
-      h('button',{class:'btn danger',onclick:()=>{
-        if(!confirmNew){ confirmNew=true; e2.textContent='Toque de novo para apagar esta campanha'; return; }
-        newGame();
-      },id:'m-new'},'Nova campanha')));
+      h('option',{value:'complex',selected:S.settings.tier==='complex'},'Mais profundo (mais lento)')));
+    b.append(h('label',{class:'switch'},h('input',{type:'checkbox',id:'m-manual',checked:!!S.settings.manual,onchange:e=>{ S.settings.manual=e.target.checked; scheduleSave(); }}),'Eu mesmo toco para rolar os dados'));
+    b.append(h('h3',{text:'Diário'}),h('div',{class:'stack'},btn('Revisar diário',()=>{ closeMenu(); openReview(); }),btn('Copiar o diário',copyDiary,{disabled:false})));
   }
-  b.append(h('p',{class:'muted',id:'sync-state',style:'font-size:13px;margin-top:14px'}));
-  b.append(h('div',{class:'stack'},h('button',{class:'btn',onclick:closeMenu},'Fechar')));
-  setSync(S?(canSave()?'ok':(ctx.docRef?'wait':'off')):'');
-  var e2=$('#m-new');
+  const file=h('input',{type:'file',id:'m-file',accept:'.json,application/json',class:'hidden',onchange:e=>importGame(e.target.files[0])});
+  const st=h('div',{class:'stack'});
+  if(S) st.append(btn('Exportar campanha',exportGame));
+  st.append(btn('Importar campanha',()=>file.click(),{id:'m-file-btn'}),file);
+  if(stashed.length) st.append(btn('Campanhas guardadas ('+stashed.length+')',renderSaved));
+  if(hasV1) st.append(btn('Restaurar cópia de antes da conversão',openV1));
+  if(S) st.append(btn('Nova campanha',e=>{ if(!confirmNew){ confirmNew=true; e.target.textContent='Toque de novo para trocar de campanha'; return; } newGame(); },{id:'m-new',class:'btn danger'}));
+  b.append(h('h3',{text:'Campanha'}),st);
+  if(S) b.append(h('p',{class:'muted small',text:'Ao trocar de campanha, a que está aberta vai para Campanhas guardadas. Nenhuma é apagada.'}));
+  b.append(h('p',{class:'muted small',id:'sync-state'}),h('div',{class:'stack'},h('button',{class:'btn',onclick:closeMenu},'Fechar')));
+  syncNow();
 }
 async function copyDiary(){
-  const d=S.diary, txt=`DIÁRIO: ${S.title}\nHerói: ${S.hero.name} (${S.hero.concept})\nLocal: ${S.location}\n\nRESUMO\n${d.summary||'—'}\n\nFATOS\n${d.facts.map(f=>'- '+f).join('\n')||'—'}\n\nPESSOAS\n${d.npcs.map(n=>`- ${n.name}: ${n.note}`).join('\n')||'—'}\n\nFIOS ABERTOS\n${d.threads.map(t=>'- '+t).join('\n')||'—'}`;
-  try{ await navigator.clipboard.writeText(txt); showNotice('Diário copiado.'); }catch(_){ showNotice('Não consegui copiar. Selecione o texto no painel do diário.'); }
-}
-function showNotice(t){ const n=$('#notice'); n.textContent=t; n.classList.remove('hidden'); setTimeout(()=>n.classList.add('hidden'),3500); }
-async function newGame(){
+  const d=S.diary, list=l=>l.map(x=>'- '+x.text).join('\n')||'—';
+  const t=`DIÁRIO: ${S.title}\nHerói: ${S.hero.name} (${S.hero.concept})\nLocal: ${S.location}\n\nRESUMO\n${d.summary||'—'}\n\nFATOS\n${list(d.facts)}\n\nPESSOAS\n${d.npcs.map(n=>`- ${n.name}: ${[n.note,n.want&&'Quer: '+n.want,n.view&&'Vê o herói: '+n.view].filter(Boolean).join(' · ')}`).join('\n')||'—'}\n\nFIOS ABERTOS\n${list(d.threads)}`;
   closeMenu();
+  try{ await navigator.clipboard.writeText(t); showNotice('Diário copiado.'); }catch(_){ showNotice('Não consegui copiar. Selecione o texto no painel do diário.'); }
+}
+let noticeT=null;
+function showNotice(t){ const n=$('#notice'); n.textContent=t; n.classList.remove('hidden'); clearTimeout(noticeT); noticeT=setTimeout(()=>n.classList.add('hidden'),7000); }
+function renderSaved(){
+  const b=$('#menu-box'); b.textContent='';
+  b.append(h('h2',{id:'menu-h',text:'Campanhas guardadas'}),h('p',{class:'muted small',text:S?'Ao abrir uma destas, a campanha atual é guardada aqui.':'Escolha a campanha que quer abrir.'}));
+  const list=h('div',{id:'saved-list'});
+  stashed.forEach(d=>list.append(h('div',{class:'saved'},h('div',null,h('b',{text:d.titulo}),h('small',{text:`${d.heroi} · turno ${d.turno} · ${new Date(d.em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}${d.S.v!==2?' · gravada por página antiga':''}`})),h('button',{class:'btn',disabled:locked(),onclick:()=>openSaved(d)},'Abrir'))));
+  b.append(list,h('div',{class:'stack'},h('button',{class:'btn',onclick:renderMenu},'Voltar ao menu')));
+}
+
+/* ====================== revisão do diário ====================== */
+let review=null;
+function openReview(){ review={items:Engine.codeReview(S).map(i=>({i,on:true})),status:'',asking:false}; renderReview(); $('#review').classList.remove('hidden'); }
+function closeReview(){ review=null; $('#review').classList.add('hidden'); }
+function reviewText(i){
+  const d=S.diary, by=(l,id)=>l.find(x=>x.id===id)||{};
+  if(i.type==='clock'){ const c=by(S.clocks,i.id); return `Tirar o relógio “${c.name}” (${c.value}/${c.max})`; }
+  if(i.type==='thread') return `Fechar o fio “${by(d.threads,i.id).text}”`;
+  if(i.type==='npc') return `Juntar “${by(d.npcs,i.keep).name}” e “${by(d.npcs,i.remove).name}” como “${i.name}”`;
+  return `Completar o fato: “${i.text}”`;
+}
+function renderReview(){
+  const b=$('#review-box'); b.textContent='';
+  b.append(h('h2',{id:'review-h',text:'Revisar diário'}));
+  b.append(h('p',{class:'muted',text:S.reviewed?'Marque o que já venceu. Nada sai do diário sem você aplicar.':'Esta campanha veio do formato antigo, e uma cópia do original está guardada. Desmarque o que você quer manter.'}));
+  if(!review.items.length) b.append(h('p',{text:'Nenhum relógio completo ou repetido.'}));
+  review.items.forEach(r=>b.append(h('label',{class:'rev'},h('input',{type:'checkbox',checked:r.on,onchange:e=>{ r.on=e.target.checked; }}),h('span',null,reviewText(r.i),h('small',{text:r.i.reason})))));
+  if(review.status) b.append(h('p',{role:'status',text:review.status}));
+  b.append(h('div',{class:'stack'},
+    h('button',{class:'btn',disabled:review.asking||!ctx.sample,onclick:askReview},review.asking?'O mestre está lendo o diário…':'Pedir sugestões ao mestre'),
+    h('button',{class:'btn primary',disabled:review.asking,onclick:()=>endReview(review.items.filter(r=>r.on).map(r=>r.i))},'Aplicar marcados'),
+    h('button',{class:'btn',disabled:review.asking,onclick:()=>endReview([])},'Deixar tudo como está')));
+}
+async function askReview(){
+  const mine=review; mine.asking=true; mine.status=''; renderReview();
   try{
-    if(ctx.docRef && definitive) await ctx.docRef.delete();
-  }catch(e){ showErr('Não consegui apagar o jogo salvo ('+(e&&e.code||'erro')+').'); return; }
-  S=null; rev=0; loadedOnce=false; dirty=false; clearTimeout(saveTimer); $('#log-col').textContent=''; $('#brand').textContent='Mesa de RPG'; renderHP();
-  showScreen('setup'); showSetup();
+    const got=Engine.parseReview(S,await ctx.sample.json(Engine.reviewPrompt(S),{cache:false}));
+    if(review!==mine) return;
+    mine.items=mine.items.filter(r=>r.i.type==='clock').concat(got.map(i=>({i,on:true})));
+    mine.status=got.length?'':'O mestre não achou nada vencido.';
+  }catch(e){ if(review!==mine) return; mine.status='O mestre não respondeu ('+code(e)+'). Você pode pedir de novo ou seguir sem as sugestões.'; }
+  mine.asking=false; renderReview();
+}
+function endReview(items){
+  Engine.applyReview(S,items); if(items.length) clearUndo();
+  S.reviewed=true; closeReview(); renderSide(); scheduleSave(); saveMirror(); if(items.length) showNotice('Diário atualizado.');
 }
 
 /* ====================== entrada ====================== */
 function autosize(){ const t=$('#input'); t.style.height='auto'; t.style.height=Math.min(t.scrollHeight,160)+'px'; }
 function send(){
-  const t=$('#input'); const v=t.value.trim(); if(!v||busy) return;
-  t.value=''; autosize(); playTurn('turn',v);
+  const t=$('#input'), q=Engine.parseInput(t.value); if(!q.text||locked()||!S) return;
+  if(!ctx.sample){ showErr('O mestre não está disponível aqui. O seu texto continua na caixa.'); return; }
+  t.value=''; autosize(); playTurn(q.kind,q.text);
 }
 
 /* ====================== arranque ====================== */
@@ -637,7 +834,7 @@ async function init(d){
   $('#b-menu').addEventListener('click',openMenu);
   $('#scrim').addEventListener('click',closePanels);
   $('#menu').addEventListener('click',e=>{ if(e.target.id==='menu') closeMenu(); });
-  document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closePanels(); closeMenu(); } });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closePanels(); closeMenu(); if(review&&!review.asking) closeReview(); } });
   $('#input').addEventListener('input',autosize);
   $('#input').addEventListener('keydown',e=>{
     if(e.key==='Enter' && (e.ctrlKey||e.metaKey)){ e.preventDefault(); send(); }
@@ -646,11 +843,12 @@ async function init(d){
 
   if(!window.claude||!window.claude.use){ ctx.sample=null; showScreen('setup'); showSetup(); return; }
   $('#load-msg').textContent='Conectando ao mestre e à sua conta…';
-  const [sample,db,user]=await Promise.all([
+  const [sample,db,user,downloads]=await Promise.all([
     withTimeout(window.claude.use('sample').catch(()=>null),20000),
     withTimeout(window.claude.use('db').catch(()=>null),20000),
-    withTimeout(window.claude.use('user').catch(()=>null),20000)]);
-  ctx.sample=sample; ctx.db=db;
+    withTimeout(window.claude.use('user').catch(()=>null),20000),
+    withTimeout(window.claude.use('downloads').catch(()=>null),20000)]);
+  ctx.sample=sample; ctx.db=db; ctx.downloads=downloads;
   try{ ctx.uid=user?await user.id():null; }catch(_){ ctx.uid=null; }
   updateControls();
   if(!attachDoc()){ showScreen('setup'); showSetup(); }

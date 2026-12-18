@@ -1,41 +1,58 @@
 'use strict';
 // Claude simulado para os testes. A função `instalar` roda DENTRO da página (addInitScript),
-// por isso é autocontida. Imita `claude.use('sample' | 'db' | 'user')`.
-// Cenários pelo texto da jogada: "XSS" faz o mestre responder com HTML malicioso.
+// por isso é autocontida. Imita `claude.use('sample' | 'db' | 'user' | 'downloads')`.
+// O banco guarda tudo no localStorage da página, então sobrevive a recarregar (como o real, na conta).
+// Cenários pelo texto da jogada: "XSS" faz o mestre responder com HTML malicioso;
+// "FALHA" faz o mestre falhar depois de rolar os dados.
+// Ganchos de teste: window.__store (documentos), window.__prompts, window.__downloads,
+// window.__remoto(path, dados) simula outro aparelho gravando.
 function instalar() {
-  const store = {};
-  const listeners = [];
+  const CHAVE = '__mock_db';
+  const lerTudo = () => { try { return JSON.parse(localStorage.getItem(CHAVE) || '{}'); } catch (_) { return {}; } };
+  const gravarTudo = o => localStorage.setItem(CHAVE, JSON.stringify(o));
+  const store = new Proxy({}, {
+    get: (_, k) => lerTudo()[k],
+    ownKeys: () => Object.keys(lerTudo()),
+    getOwnPropertyDescriptor: (_, k) => (k in lerTudo() ? { enumerable: true, configurable: true, value: lerTudo()[k] } : undefined),
+  });
+  const ouvintes = [];
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   window.__store = store;
   window.__prompts = [];
+  window.__downloads = [];
 
-  const snap = (path, fromCache) => ({
-    exists: !!store[path],
-    data: () => store[path],
-    metadata: { fromCache: !!fromCache, hasPendingWrites: false },
-  });
+  const snap = path => {
+    const d = lerTudo()[path];
+    return { exists: d !== undefined, data: () => (d === undefined ? undefined : JSON.parse(JSON.stringify(d))), metadata: { fromCache: false, hasPendingWrites: false } };
+  };
+  const avisar = path => ouvintes.filter(o => o.path === path).forEach(o => setTimeout(() => o.next(snap(path)), 5));
   const docRef = path => ({
-    set: async d => {
-      store[path] = JSON.parse(JSON.stringify(d));
-      setTimeout(() => listeners.forEach(f => f(snap(path))), 10);
+    path,
+    get: async () => snap(path),
+    set: async d => { const t = lerTudo(); t[path] = JSON.parse(JSON.stringify(d)); gravarTudo(t); avisar(path); },
+    delete: async () => { const t = lerTudo(); delete t[path]; gravarTudo(t); avisar(path); },
+    onSnapshot: next => {
+      const o = { path, next }; ouvintes.push(o);
+      setTimeout(() => next(snap(path)), 20);
+      return () => { const k = ouvintes.indexOf(o); if (k >= 0) ouvintes.splice(k, 1); };
     },
-    delete: async () => {
-      delete store[path];
-      listeners.forEach(f => f(snap(path)));
-    },
-    onSnapshot: n => {
-      listeners.push(n);
-      setTimeout(() => n(snap(path)), 30);
-      return () => {};
-    },
+    collection: nome => ({
+      doc: id => docRef(path + '/' + nome + '/' + id),
+      get: async () => {
+        const pre = path + '/' + nome + '/', t = lerTudo();
+        return { docs: Object.keys(t).filter(k => k.startsWith(pre) && !k.slice(pre.length).includes('/')).map(k => ({ id: k.slice(pre.length), data: () => JSON.parse(JSON.stringify(t[k])) })) };
+      },
+    }),
   });
+  window.__remoto = (path, dados) => docRef(path).set(dados);
 
   const sample = async (input, opts) => {
     window.__prompts.push(input);
-    if (!opts || !opts.tools) return { text: 'Resumo novo.' };
+    if (!opts || !opts.tools) return { text: 'Resumo novo da campanha até aqui.' };
     const T = Object.fromEntries(opts.tools.map(t => [t.name, t]));
+    const agora = input.split('=== AGORA ===')[1] || '';
     let texto;
-    if (/SESSÃO ZERO CONCLUÍDA/.test(input)) {
+    if (/SESSÃO ZERO CONCLUÍDA/.test(agora)) {
       await T.write_secrets.execute({ text: 'O prefeito vendeu a água ao inimigo.' });
       await T.update_state.execute({
         location: 'Poço seco de Santa Rita',
@@ -44,8 +61,13 @@ function instalar() {
         clock: { name: 'A seca chega ao fim', value: 1, max: 6 },
       });
       texto = 'O vento sobe do poço seco e arranha a lona da barraca. *Algo* respira lá embaixo.\n\nO rádio vibra. **Ninguém** responde.\n\nO que você faz?';
-    } else if (/XSS/.test(input)) {
+    } else if (/FORA DO PERSONAGEM/.test(agora)) {
+      texto = 'Claro: o relógio só avança quando o tempo passa.';
+    } else if (/XSS/.test(agora)) {
       texto = 'Cuidado: <img src=x onerror="window.__xss=1"> <script>window.__xss=2</script> fim.';
+    } else if (/FALHA/.test(agora)) {
+      await T.roll_check.execute({ attribute: 'Corpo', reason: 'forçar a porta', stakes: 'barulho' });
+      throw { code: 'sampling_disabled' };
     } else {
       await T.roll_check.execute({ attribute: 'Furtividade', reason: 'entrar sem ser visto', stakes: 'ser descoberto' });
       await T.ask_oracle.execute({ question: 'Há guarda na porta?' });
@@ -58,14 +80,17 @@ function instalar() {
       texto = 'A porta cede sem barulho. Lá dentro, alguém conta moedas.\n\nO que você faz?';
     }
     for (let i = 10; i <= texto.length + 9; i += 10) {
+      if (opts.signal && opts.signal.aborted) throw { code: 'cancelled' };
       if (opts.onText) opts.onText({ text: texto.slice(0, i), delta: '' });
-      await sleep(20);
+      await sleep(15);
     }
     return { text: texto };
   };
+  sample.json = async () => ({ itens: [] });
 
+  const downloads = { save: async ({ filename, data }) => { window.__downloads.push({ filename, data }); } };
   window.claude = {
-    use: async n => ({ sample, db: { doc: docRef }, user: { id: async () => 'u1' } })[n] || null,
+    use: async n => ({ sample, db: { doc: docRef }, user: { id: async () => 'u1' }, downloads })[n] || null,
   };
 }
 module.exports = { instalar };

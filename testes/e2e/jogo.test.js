@@ -8,6 +8,7 @@ const { instalar } = require('./mock-claude');
 
 const PAGINA = 'file://' + path.resolve(__dirname, '../../app/index.html');
 const SAIDA = path.resolve(__dirname, 'saida');
+const DOC = 'data/users/u1/campanha';
 const TELAS = [
   { nome: 'celular', viewport: { width: 390, height: 780 } },
   { nome: 'pc', viewport: { width: 1280, height: 800 } },
@@ -18,13 +19,24 @@ function confere(ok, msg) {
   console.log((ok ? 'ok   ' : 'FALHA') + ' ' + msg);
   if (!ok) falhas++;
 }
-async function esperaJogadaTerminar(page, qtdGm) {
-  await page.waitForFunction(
-    n => document.querySelectorAll('.gm').length >= n && !document.querySelector('#b-stop:not(.hidden)'),
-    qtdGm,
-  );
-  await page.waitForTimeout(300);
+// A jogada acabou quando não há botão Parar nem "pensando".
+async function esperaParar(page) {
+  await page.waitForTimeout(150);
+  await page.waitForFunction(() => !document.querySelector('#b-stop:not(.hidden)') && !document.querySelector('.thinking'));
+  await page.waitForTimeout(250);
 }
+async function jogar(page, texto) {
+  await page.fill('#input', texto);
+  await page.click('#b-send');
+  await esperaParar(page);
+}
+const salvo = (page, chave = DOC) => page.evaluate(k => window.__store[k], chave);
+async function esperaSalvar(page, cond) {
+  await page.waitForFunction(([k, c]) => { const d = window.__store[k]; return d && new Function('d', 'return ' + c)(d); }, [DOC, cond], { timeout: 8000 });
+}
+const pips = page => page.locator('.pip.on').count();
+async function abreMenu(page) { await page.click('#b-menu'); await page.waitForSelector('#menu:not(.hidden)'); }
+const botaoMenu = (page, texto) => page.locator('#menu-box button', { hasText: texto });
 
 (async () => {
   fs.mkdirSync(SAIDA, { recursive: true });
@@ -44,19 +56,18 @@ async function esperaJogadaTerminar(page, qtdGm) {
     // Sessão zero e abertura
     await page.click('#presets .chip:nth-child(2)');
     await page.click('#b-start');
-    await esperaJogadaTerminar(page, 1);
-    confere(await page.locator('.pip.on').count() === 6, 'vida começa em 6');
+    await page.waitForFunction(() => document.querySelectorAll('.gm').length >= 1);
+    await esperaParar(page);
+    confere(await pips(page) === 6, 'vida começa em 6');
     confere((await page.textContent('#sheet')).includes('Poço seco de Santa Rita'), 'local definido pelo mestre aparece na ficha');
     confere((await page.textContent('#sheet')).includes('facão'), 'itens do mestre aparecem na ficha');
 
-    // Uma jogada com teste, oráculo e dano
-    await page.fill('#input', 'Eu rastejo até a porta dos fundos da casa do prefeito.');
-    await page.click('#b-send');
-    await esperaJogadaTerminar(page, 2);
+    // Jogada com teste, oráculo e dano
+    await jogar(page, 'Eu rastejo até a porta dos fundos da casa do prefeito.');
     confere(await page.locator('.roll').count() === 1, 'cartão de rolagem aparece');
-    const d = await page.$$eval('.roll .die', n => n.map(x => Number(x.textContent)));
-    confere(d.length === 2 && d.every(v => v >= 1 && v <= 6), 'dados entre 1 e 6');
-    confere(await page.locator('.pip.on').count() === 4, 'vida cai de 6 para 4');
+    const dados1 = await page.$$eval('.roll .die', n => n.map(x => Number(x.textContent)));
+    confere(dados1.length === 2 && dados1.every(v => v >= 1 && v <= 6), 'dados entre 1 e 6');
+    confere(await pips(page) === 4, 'vida cai de 6 para 4');
     confere((await page.textContent('#diary')).includes('Prefeito Valdemar'), 'NPC vai para o diário');
     await page.screenshot({ path: path.join(SAIDA, tela.nome + '-jogo.png') });
 
@@ -65,29 +76,94 @@ async function esperaJogadaTerminar(page, qtdGm) {
     confere(!corpo.includes('vendeu a água'), 'segredo do mestre não aparece na tela');
     const ultimoPrompt = await page.evaluate(() => window.__prompts[window.__prompts.length - 1]);
     confere(ultimoPrompt.includes('vendeu a água'), 'segredo é enviado ao mestre no prompt');
-    confere(!/AÇÃO DO JOGADOR:[\s\S]*vendeu a água/.test(ultimoPrompt.split('=== AGORA ===')[1] || ''), 'segredo fica fora do trecho da jogada');
+    confere(!(ultimoPrompt.split('=== AGORA ===')[1] || '').includes('vendeu a água'), 'segredo fica fora do trecho da jogada');
 
-    // Salvamento
-    await page.waitForTimeout(1200);
-    const salvo = await page.evaluate(() => Object.values(window.__store)[0]);
-    confere(!!salvo && salvo.hero.hp === 4 && salvo.secrets.includes('prefeito'), 'campanha salva com vida 4 e segredos');
-    confere(JSON.stringify(salvo).length < 256 * 1024, 'documento salvo cabe em 256 KiB');
+    // Salvamento no documento principal
+    await esperaSalvar(page, 'd.hero.hp===4');
+    const doc = await salvo(page);
+    confere(doc.v === 2 && doc.hero.hp === 4 && doc.secrets.includes('prefeito') && doc.rev >= 1, 'campanha salva no documento principal (vida 4, segredos, revisão)');
+    confere(JSON.stringify(doc).length < 256 * 1024, 'documento salvo cabe em 256 KiB');
+    confere(await page.locator('#syncwarn.hidden').count() === 1, 'sem aviso de falha ao salvar');
+
+    // Conversa fora do personagem não gasta a jogada
+    const turnoAntes = (await salvo(page)).turn;
+    await jogar(page, '((o relógio da seca avança sozinho?))');
+    confere(await page.locator('.oocgm').count() === 1, 'resposta fora do personagem aparece em caixa própria');
+    confere(await page.locator('.roll').count() === 1 && await pips(page) === 4, 'conversa fora do personagem não rola dados nem mexe na vida');
+    await esperaSalvar(page, 'd.log.some(e=>e.kind==="oocgm")');
+    confere((await salvo(page)).turn === turnoAntes, 'conversa fora do personagem não conta como turno');
+
+    // Falha do mestre: a jogada volta, os dados já rolados ficam guardados
+    await jogar(page, 'FALHA forçar a porta');
+    confere(await page.locator('#err:not(.hidden)').count() === 1, 'erro do mestre aparece');
+    confere((await page.inputValue('#input')) === 'FALHA forçar a porta', 'texto da jogada volta para a caixa');
+    confere(await page.locator('.roll').count() === 1, 'a jogada que falhou sai do registro');
+    await esperaSalvar(page, 'd.diceQueue.length===2');
+    const fila = (await salvo(page)).diceQueue.map(x => x.value);
+    await page.fill('#input', 'Entro pela porta dos fundos.');
+    await page.click('#b-send'); await esperaParar(page);
+    const dados2 = await page.$$eval('.roll .die', n => n.map(x => Number(x.textContent)));
+    confere(dados2.slice(-2).join() === fila.join(), 'refazer a jogada usa os mesmos dados já rolados (sem rolar de novo para escolher)');
+    confere(await pips(page) === 2, 'vida cai de 4 para 2 na jogada refeita');
 
     // Resposta maliciosa do mestre vira texto
-    await page.fill('#input', 'XSS');
-    await page.click('#b-send');
-    await esperaJogadaTerminar(page, 3);
-    const xss = await page.evaluate(() => window.__xss);
-    confere(xss === undefined, 'HTML do mestre não executa script');
+    await jogar(page, 'XSS');
+    confere(await page.evaluate(() => window.__xss) === undefined, 'HTML do mestre não executa script');
     confere(await page.locator('.gm img, .gm script').count() === 0, 'HTML do mestre não cria elementos');
     confere((await page.textContent('#log-col')).includes('<img src=x'), 'HTML do mestre aparece como texto');
 
+    // Desfazer a última jogada
+    const gmAntes = await page.locator('.gm').count();
+    await abreMenu(page);
+    confere(await botaoMenu(page, 'Desfazer última jogada').count() === 1, 'menu oferece desfazer');
+    await botaoMenu(page, 'Desfazer última jogada').click();
+    confere(await page.locator('.gm').count() === gmAntes - 1, 'desfazer tira a resposta do mestre');
+    confere((await page.inputValue('#input')) === 'XSS', 'desfazer devolve o texto à caixa');
+    await page.fill('#input', '');
+
+    // Recarregar abre a mesma campanha
+    await esperaSalvar(page, 'd.hero.hp===2');
+    const logAntes = await page.locator('#log-col > *').count();
+    await page.reload();
+    await page.waitForSelector('#s-game:not(.hidden)');
+    confere(await pips(page) === 2 && await page.locator('#log-col > *').count() === logAntes, 'recarregar reabre a campanha como estava');
+    confere(await page.locator('#review:not(.hidden)').count() === 0, 'campanha nova não pede revisão do diário');
+
+    // Exportar
+    await abreMenu(page); await botaoMenu(page, 'Exportar campanha').click();
+    await page.waitForFunction(() => window.__downloads.length === 1);
+    const exp = await page.evaluate(() => window.__downloads[0]);
+    const json = JSON.parse(exp.data);
+    confere(/^mesa-de-rpg-.*\.json$/.test(exp.filename) && json.app === 'mesa-de-rpg' && json.campanha.hero.hp === 2, 'exportar gera arquivo com a campanha');
+
+    // Outro aparelho avançou a campanha: esta página adota a versão mais nova
+    const base = await salvo(page);
+    await page.evaluate(([k, d]) => window.__remoto(k, d), [DOC, { ...base, rev: base.rev + 5, by: 'outro-aparelho', hero: { ...base.hero, hp: 1 } }]);
+    await page.waitForFunction(() => document.querySelectorAll('.pip.on').length === 1, null, { timeout: 5000 });
+    confere((await page.textContent('#notice')).includes('outro aparelho'), 'campanha avançada em outro aparelho é adotada, com aviso');
+
+    // Painéis no celular
     if (tela.nome === 'celular') {
       await page.click('#b-sheet');
       await page.waitForTimeout(400);
       const x = await page.evaluate(() => document.querySelector('#sheet').getBoundingClientRect().left);
       confere(x >= 0, 'painel da ficha abre no celular');
+      await page.click('#sheet .close');
     }
+
+    // Nova campanha guarda a atual; dá para reabrir
+    await abreMenu(page);
+    await botaoMenu(page, 'Nova campanha').click();
+    await botaoMenu(page, 'Toque de novo').click();
+    await page.waitForSelector('#s-setup:not(.hidden)');
+    const guardadas = await page.evaluate(() => Object.keys(window.__store).filter(k => k.startsWith('data/users/u1/campanha/guardadas/')));
+    confere(guardadas.length === 1, 'nova campanha guarda a anterior em vez de apagar');
+    await abreMenu(page);
+    await botaoMenu(page, 'Campanhas guardadas').click();
+    await page.locator('#saved-list button', { hasText: 'Abrir' }).first().click();
+    await page.waitForSelector('#s-game:not(.hidden)');
+    confere(await pips(page) === 1, 'campanha guardada reabre com o estado dela');
+
     confere(erros.length === 0, 'sem erros no console' + (erros.length ? ': ' + erros.join(' | ') : ''));
     await page.context().close();
   }

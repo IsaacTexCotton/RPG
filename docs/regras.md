@@ -27,4 +27,4 @@ Barras de 2 a 12 segmentos (padrão 6). Avançam quando o tempo passa ou o jogad
 O mestre pode rolar `NdX` (até 10 dados, 2 a 100 lados) para dano ou tabelas. Sempre pela ferramenta, nunca de cabeça.
 
 ## Memória
-O mestre registra fatos, pessoas e fios abertos. Passando de 48 entradas no log, as 24 mais antigas viram um resumo de até 300 palavras.
+O mestre registra fatos, pessoas e fios abertos. Com 49 entradas no log, tudo menos as 24 mais novas vira um resumo de até 350 palavras (até 4000 caracteres). Limites: 60 fatos, 20 fios abertos, 40 NPCs, 8 relógios.

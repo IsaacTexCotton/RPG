@@ -5,17 +5,20 @@ que o Isaac abre no celular e no PC. O Claude narra; o código rola os dados, gu
 O planejamento está em `docs/plano.md`; este arquivo é o resumo para quem implementa.
 
 ## Onde fica cada peça
-- `app/index.html`: a página (tela, rede e salvamento). JavaScript puro, sem build.
-- `app/nucleo/`: regras puras, sem tela e sem rede, que rodam no navegador e no Node: `dados.js` (dados, 2d6, oráculo),
-  `estado.js` (campanha, atualização, limites de tamanho), `prompt.js` (prompt do mestre), `formato.js` (texto do mestre).
+- `app/index.html`: a página (tela, ferramentas do mestre, salvamento e sincronização). JavaScript puro, sem build.
+- `app/engine.js`: o motor, só regras e estado, sem tela e sem rede; vale no navegador (`Engine`) e no Node (`require`).
+  Tem o formato do save, as mudanças de estado, os dados, o prompt do mestre, o resumo, exportar e importar, a revisão do diário.
   Regra nova de jogo entra aqui, com teste, e não dentro do `index.html`.
-- `testes/unitarios/`: `node --test`, 43 testes do núcleo.
-- `testes/e2e/`: Playwright com um Claude simulado (`mock-claude.js`). Celular e PC.
+- **O artefato publicado é a referência** (D11). O Isaac pode mexer nele fora do repositório; antes de mexer em `app/`,
+  leia a versão ao vivo e traga as diferenças para cá (`docs/publicar.md`).
+- `testes/unitarios/`: `node --test`, 28 testes do motor (`motor.test.js`).
+- `testes/e2e/`: Playwright com um Claude simulado (`mock-claude.js`: banco com `get`, `collection`, tempo real e guardado entre
+  recargas; `downloads`; `sample.json`). Celular e PC.
 - `docs/`: `plano.md`, `regras.md`, `contrato-mestre.md`, `decisoes.md`, `pesquisa.md`, `publicar.md`, `playtest.md`.
 - `exemplos/`: campanhas e personagens inventados.
 
 ## Comandos
-- Núcleo: `npm run test:unit` (ou `node --test "testes/unitarios/*.test.js"`). Roda só com Node.
+- Motor: `npm run test:unit` (ou `node --test "testes/unitarios/*.test.js"`). Roda só com Node.
 - Página: `npm run test:e2e` (precisa do Playwright e do Chromium; já vêm na sessão do Claude Code web).
 - Os dois: `npm test`.
 - Antes de dizer que uma tarefa está pronta, os dois passam e o `CHANGELOG.md` está atualizado.
