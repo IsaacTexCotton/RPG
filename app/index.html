@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Mesa de RPG</title>
+<meta name="claude:search" content="Um RPG de mesa solo em português em que o Claude é o mestre. Você cria um personagem, descreve o que faz e o mestre narra o mundo, rola dados de verdade, guarda ficha, relógios de perigo e um diário da campanha. Parece um livro-jogo escuro com texto corrido. Também chamado de aventura em texto, RPG solo ou mestre de IA.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;1,400&family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#14110f; --panel:#1c1814; --panel2:#241f1a; --line:#3a3229;
+  --ink:#ece3d3; --muted:#a09482; --ember:#e08a30; --ember-d:#b36a1d;
+  --blood:#c4493f; --teal:#69b3a2; --gold:#d9b45a;
+  --ui:'Inter',system-ui,sans-serif; --serif:'Alegreya',Georgia,serif; --display:'Cormorant Garamond',Georgia,serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.45;
+  display:flex;flex-direction:column;height:100dvh;overflow:hidden;
+  padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+button,select,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+.hidden{display:none!important}
+
+/* header */
+.top{display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top));
+  border-bottom:1px solid var(--line);background:var(--panel);flex:none}
+.brand{font-family:var(--display);font-weight:700;font-size:20px;letter-spacing:.3px;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.pips{display:flex;gap:3px;align-items:center}
+.pip{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--blood);background:transparent}
+.pip.on{background:var(--blood)}
+.hp-label{font-size:12px;color:var(--muted);margin-right:2px}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-height:40px;font-size:14px;font-weight:500}
+.btn:hover{border-color:var(--ember-d)}
+.btn.primary{background:var(--ember);border-color:var(--ember);color:#1a1209;font-weight:600}
+.btn.primary:hover{background:#eb9a45}
+.btn.danger{border-color:var(--blood);color:#f0a59d}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.only-small{display:inline-block}
+
+/* layout */
+.layout{flex:1;min-height:0;display:grid;grid-template-columns:1fr}
+.center{display:flex;flex-direction:column;min-height:0;min-width:0}
+.side{position:fixed;top:0;bottom:0;width:min(92vw,360px);background:var(--panel);z-index:20;overflow-y:auto;
+  padding:16px;padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:calc(16px + env(safe-area-inset-bottom));
+  transition:transform .2s ease;border:1px solid var(--line)}
+#sheet{left:0;transform:translateX(-105%)}
+#diary{right:0;transform:translateX(105%)}
+#sheet.open,#diary.open{transform:none}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:15}
+@media (prefers-reduced-motion:reduce){.side{transition:none}}
+.top:not(.ingame) #b-sheet,.top:not(.ingame) #b-diary{display:none}
+@media (max-width:979px){
+  .top.ingame .brand{display:none}
+  .top.ingame .pips{margin:0 auto}
+}
+@media (min-width:980px){
+  .layout{grid-template-columns:300px minmax(0,1fr) 320px}
+  .side{position:static;transform:none!important;width:auto;border:0;border-right:1px solid var(--line);z-index:auto}
+  #diary{border-right:0;border-left:1px solid var(--line)}
+  .only-small{display:none}
+  .scrim{display:none}
+}
+.side h2{font-family:var(--display);font-size:22px;margin:0 0 4px}
+.side h3{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:18px 0 6px;font-weight:600}
+.side .close{float:right}
+.muted{color:var(--muted)}
+.stat-row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed var(--line)}
+.stat-row b{color:var(--gold)}
+ul.plain{list-style:none;margin:0;padding:0}
+ul.plain li{padding:5px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.clock{margin:8px 0}
+.clock .nm{display:flex;justify-content:space-between;font-size:14px}
+.segs{display:flex;gap:3px;margin-top:4px}
+.seg{flex:1;height:9px;border-radius:2px;background:var(--panel2);border:1px solid var(--line)}
+.seg.on{background:var(--ember);border-color:var(--ember)}
+.diary-text{font-family:var(--serif);font-size:16px;white-space:pre-wrap}
+.npc{margin:6px 0;font-size:15px}.npc b{color:var(--gold)}
+
+/* log */
+#log{flex:1;overflow-y:auto;padding:16px 14px 8px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){#log{scroll-behavior:auto}}
+.col{max-width:720px;margin:0 auto}
+.gm{font-family:var(--serif);font-size:19px;line-height:1.55;margin:0 0 20px}
+.gm p{margin:0 0 .8em}
+.gm em{color:#d9cdb6}
+.player{margin:0 0 20px auto;max-width:88%;background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--ember);
+  border-radius:8px;padding:9px 12px;font-size:16px;white-space:pre-wrap}
+.player .who{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.sys{margin:0 0 16px;text-align:center;font-size:13px;color:var(--muted)}
+.sys span{display:inline-block;border:1px dashed var(--line);border-radius:999px;padding:3px 12px}
+.roll{margin:0 0 20px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.roll .rh{font-size:13px;color:var(--muted)}
+.roll .rh b{color:var(--ink);font-weight:600}
+.dice{display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap}
+.die{width:38px;height:38px;border-radius:8px;background:var(--ink);color:#1a1209;display:grid;place-items:center;font-weight:700;font-size:20px;font-family:var(--ui)}
+.op{color:var(--muted);font-size:18px}
+.total{font-size:26px;font-weight:700;color:var(--gold)}
+.out{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:600;border:1px solid}
+.out.full{color:#9ee0c2;border-color:#4d8f78}
+.out.cost{color:var(--gold);border-color:#8f7a35}
+.out.fail{color:#f0a59d;border-color:var(--blood)}
+.oracle{margin:0 0 20px;font-size:14px;color:var(--muted);text-align:center}
+.oracle b{color:var(--teal)}
+.thinking{color:var(--muted);font-family:var(--serif);font-style:italic;margin:0 0 20px}
+.dots::after{content:'';animation:dots 1.2s steps(4,end) infinite}
+@keyframes dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+@media (prefers-reduced-motion:reduce){.dots::after{animation:none;content:'...'}}
+#err{margin:0 14px 8px;padding:10px 12px;border:1px solid var(--blood);border-radius:8px;background:#2a1613;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#err span{flex:1;min-width:200px}
+.notice{margin:0 14px 8px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-size:13px;color:var(--muted)}
+
+/* composer */
+.composer{flex:none;border-top:1px solid var(--line);background:var(--panel);padding:10px 12px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+.composer .col{display:flex;gap:8px;align-items:flex-end}
+#input{flex:1;resize:none;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;max-height:160px;font-family:var(--serif);font-size:18px;line-height:1.35}
+#input::placeholder{color:#7d7261}
+.hint{font-size:12px;color:var(--muted);text-align:center;margin-top:6px}
+
+/* setup / loading */
+.screen{flex:1;overflow-y:auto;padding:20px 14px 40px}
+.card{max-width:640px;margin:0 auto}
+.card h1{font-family:var(--display);font-size:36px;margin:8px 0 4px;line-height:1.05}
+.card p.lead{font-family:var(--serif);font-size:19px;color:#d9cdb6;margin:0 0 18px}
+label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:14px 0 5px;letter-spacing:.03em}
+.field{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:16px}
+textarea.field{min-height:76px;resize:vertical;font-family:var(--serif);font-size:17px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 14px;font-size:14px}
+.chip:hover,.chip[aria-pressed=true]{border-color:var(--ember);color:var(--ember)}
+.chip[aria-pressed=true]{background:#2a1d0f}
+.ring{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--ember);animation:spin 1s linear infinite;margin:40px auto 12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.ring{animation:none;border-top-color:var(--line)}}
+.center-t{text-align:center;color:var(--muted)}
+
+/* menu modal */
+.modal{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px}
+.modal .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;width:min(440px,100%);max-height:90dvh;overflow-y:auto}
+.modal h2{font-family:var(--display);margin:0 0 8px;font-size:24px}
+.switch{display:flex;align-items:center;gap:10px;margin:12px 0}
+.switch input{width:20px;height:20px;accent-color:var(--ember)}
+.stack{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <button class="btn only-small" id="b-sheet" aria-label="Abrir ficha">Ficha</button>
+  <div class="brand" id="brand">Mesa de RPG</div>
+  <div class="pips hidden" id="hp" aria-live="polite"></div>
+  <button class="btn only-small" id="b-diary" aria-label="Abrir diário">Diário</button>
+  <button class="btn" id="b-menu" aria-label="Abrir menu">Menu</button>
+</header>
+
+<div class="layout">
+  <aside class="side" id="sheet" aria-label="Ficha do personagem"></aside>
+  <main class="center">
+    <section class="screen" id="s-loading"><div class="ring" role="status" aria-label="Carregando"></div><p class="center-t" id="load-msg">Abrindo a mesa…</p></section>
+
+    <section class="screen hidden" id="s-setup">
+      <div class="card">
+        <h1>Sessão zero</h1>
+        <p class="lead">Antes de rolar os dados, monte o jogo. O mestre prepara o mundo e os segredos em silêncio; você só os descobre jogando.</p>
+
+        <label>Começar por um modelo</label>
+        <div class="chips" id="presets"></div>
+
+        <label for="f-genre">Mundo e ambientação</label>
+        <textarea class="field" id="f-genre" placeholder="Ex.: terror rural no sertão, 1987; uma seca que não acaba e algo que sai à noite"></textarea>
+
+        <label>Tom</label>
+        <div class="chips" id="tones"></div>
+
+        <div class="row2">
+          <div><label for="f-name">Nome do personagem</label><input class="field" id="f-name" autocomplete="off"></div>
+          <div><label for="f-title">Nome da campanha (opcional)</label><input class="field" id="f-title" autocomplete="off"></div>
+        </div>
+        <label for="f-concept">Quem é o seu personagem?</label>
+        <textarea class="field" id="f-concept" placeholder="Ex.: radialista que voltou à cidade natal devendo explicações"></textarea>
+
+        <div class="row2">
+          <div><label for="f-top">Ponto forte (+2)</label><select class="field" id="f-top"></select></div>
+          <div><label for="f-second">Segundo ponto (+1)</label><select class="field" id="f-second"></select></div>
+        </div>
+        <p class="muted" style="font-size:13px;margin:6px 0 0">Os outros dois atributos ficam em 0. Vida: 6 pontos.</p>
+
+        <label for="f-limits">O que você não quer ver no jogo (opcional)</label>
+        <textarea class="field" id="f-limits" style="min-height:56px" placeholder="Ex.: violência contra crianças; cenas gráficas demais"></textarea>
+
+        <p id="setup-err" class="hidden" style="color:#f0a59d;font-size:14px"></p>
+        <div class="stack"><button class="btn primary" id="b-start" style="min-height:48px;font-size:16px">Preparar o mundo e começar</button></div>
+        <p class="muted" id="setup-note" style="font-size:13px;margin-top:10px"></p>
+      </div>
+    </section>
+
+    <section class="hidden" id="s-game" style="display:flex;flex-direction:column;flex:1;min-height:0">
+      <div id="log" aria-live="polite"><div class="col" id="log-col"></div></div>
+      <div id="err" class="hidden" role="alert"><span id="err-msg"></span><button class="btn" id="err-retry">Tentar de novo</button><button class="btn" id="err-x" aria-label="Fechar aviso">Fechar</button></div>
+      <div class="notice hidden" id="notice"></div>
+      <div class="composer">
+        <div class="col">
+          <textarea id="input" rows="1" placeholder="O que você faz?" enterkeyhint="send" aria-label="O que o seu personagem faz?"></textarea>
+          <button class="btn primary" id="b-send" style="min-height:44px">Agir</button>
+          <button class="btn danger hidden" id="b-stop" style="min-height:44px">Parar</button>
+        </div>
+        <div class="hint" id="hint">Descreva ações específicas. Ctrl+Enter também envia.</div>
+      </div>
+    </section>
+  </main>
+  <aside class="side" id="diary" aria-label="Diário da campanha"></aside>
+</div>
+<div class="scrim hidden" id="scrim"></div>
+<div class="modal hidden" id="menu" role="dialog" aria-modal="true" aria-labelledby="menu-h"><div class="box" id="menu-box"></div></div>
+
+<script>
+'use strict';
+/* ====================== util ====================== */
+const $ = (s,r=document)=>r.querySelector(s);
+const STATS = ['Corpo','Mente','Lábia','Furtividade'];
+const TONES = ['Sombrio','Misterioso','Aventureiro','Leve e bem-humorado'];
+const PRESETS = [
+  {label:'Fantasia sombria', genre:'Fantasia sombria: um reino pobre, estradas perigosas e uma magia que sempre cobra um preço.', tone:'Sombrio', name:'Ísis Vaz', concept:'mercenária que perdeu a companhia inteira numa emboscada e não sabe quem avisou o inimigo'},
+  {label:'Terror no sertão', genre:'Terror rural no sertão de Pernambuco, 1987: uma seca que não acaba e algo que sai à noite.', tone:'Sombrio', name:'Odair Meneses', concept:'radialista que voltou à cidade natal devendo explicações'},
+  {label:'Noir espacial', genre:'Ficção científica noir numa estação de mineração em órbita, onde as corporações são donas do ar e das dívidas.', tone:'Misterioso', name:'Teodoro Quintal', concept:'inspetor de segurança endividado, que acaba de encontrar um corpo que não devia existir'},
+  {label:'Aventura colonial fantástica', genre:'Capa e espada num Brasil colonial fantástico: piratas, quilombos, mapas falsos e criaturas do folclore.', tone:'Aventureiro', name:'Zeferina Lopes', concept:'contrabandista de especiarias com um mapa que todo mundo quer'}
+];
+const clone = o => JSON.parse(JSON.stringify(o));
+const clamp = (n,a,b)=>Math.max(a,Math.min(b,n));
+const uid = ()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function rnd(n){ const a=new Uint32Array(1), lim=Math.floor(4294967296/n)*n; let x; do{ crypto.getRandomValues(a); x=a[0]; }while(x>=lim); return x%n+1; }
+function h(tag,attrs,...kids){
+  const el=document.createElement(tag);
+  if(attrs) for(const [k,v] of Object.entries(attrs)){
+    if(v==null||v===false) continue;
+    if(k==='class') el.className=v; else if(k==='text') el.textContent=v;
+    else if(k.startsWith('on')) el.addEventListener(k.slice(2),v);
+    else if(v===true) el.setAttribute(k,''); else el.setAttribute(k,v);
+  }
+  kids.flat().forEach(c=>{ if(c==null||c===false) return; el.append(c.nodeType?c:document.createTextNode(String(c))); });
+  return el;
+}
+function fmtInline(str,parent){
+  const re=/(\*\*[^*]+\*\*|\*[^*\n]+\*)/g; let last=0,m;
+  while((m=re.exec(str))){
+    if(m.index>last) parent.append(str.slice(last,m.index));
+    const tok=m[0]; const el=document.createElement(tok.startsWith('**')?'strong':'em');
+    el.textContent=tok.replace(/^\*+|\*+$/g,''); parent.append(el); last=m.index+tok.length;
+  }
+  if(last<str.length) parent.append(str.slice(last));
+}
+function fmtBlock(text,box){
+  box.textContent='';
+  String(text||'').split(/\n{2,}/).forEach(p=>{
+    p=p.trim(); if(!p) return;
+    const el=document.createElement('p');
+    p.split('\n').forEach((line,i)=>{ if(i) el.append(document.createElement('br')); fmtInline(line,el); });
+    box.append(el);
+  });
+}
+
+/* ====================== estado ====================== */
+const ctx = {sample:null, db:null, uid:null, docRef:null};
+let S = null;               // campanha atual
+let rev = 0;                // revisão local
+let definitive = false;     // já recebi a resposta definitiva do servidor
+let loadedOnce = false;
+let busy = false, ac = null, backup = null, lastKind = null, lastText = '';
+let compressP = null;
+let saving = false, dirty = false, saveTimer = null;
+const tapResolvers = {};
+const els = {};             // id -> elemento da entrada
+let draftRestore = {};
+
+function newCampaign(f){
+  const stats={}; STATS.forEach(n=>stats[n]=0); stats[f.top]=2; stats[f.second]=1;
+  return {v:1, rev:0, created:Date.now(), title:f.title||'Campanha sem nome', genre:f.genre, tone:f.tone, limits:f.limits||'',
+    hero:{name:f.name, concept:f.concept, stats, hp:6, hpMax:6, items:[], bond:''},
+    location:'', clocks:[], secrets:'',
+    diary:{summary:'', facts:[], npcs:[], threads:[]},
+    log:[], turn:0, settings:{manual:false, tier:'default'}};
+}
+
+/* ====================== persistência ====================== */
+function setSync(state,err){
+  const n=$('#sync-state'); if(!n) return;
+  const map={ok:'Salvo na sua conta.', saving:'Salvando…', err:'Não consegui salvar ('+(err&&err.code||'erro')+'). Tentando de novo.', off:'Sem conta conectada: este jogo não será salvo.', wait:'Aguardando o servidor: salvar fica pausado até confirmar.'};
+  n.textContent=map[state]||'';
+}
+function canSave(){ return !!(ctx.docRef && ctx.uid && definitive); }
+function scheduleSave(){ if(!S) return; dirty=true; clearTimeout(saveTimer); saveTimer=setTimeout(flush,700); }
+async function flush(){
+  if(saving||!dirty||!S) return;
+  if(!canSave()){ setSync(ctx.docRef?'wait':'off'); return; }
+  saving=true; dirty=false; setSync('saving');
+  try{
+    S.rev=(S.rev||0)+1; rev=S.rev;
+    const body=clone(S);
+    await ctx.docRef.set(body);
+    setSync('ok');
+  }catch(e){ dirty=true; setSync('err',e); saveTimer=setTimeout(flush,4000); }
+  finally{ saving=false; if(dirty && !saveTimer) saveTimer=setTimeout(flush,1500); }
+}
+function attachDoc(){
+  if(!ctx.db||!ctx.uid){ definitive=false; return false; }
+  ctx.docRef=ctx.db.doc('data/users/'+ctx.uid+'/campanha');
+  const slow=setTimeout(()=>{ if(!definitive) $('#load-msg').textContent='O servidor está demorando. Continuo tentando…'; },10000);
+  ctx.docRef.onSnapshot(snap=>{
+    if(snap.metadata && snap.metadata.hasPendingWrites) return;
+    const fromCache=!!(snap.metadata&&snap.metadata.fromCache);
+    if(!fromCache){ definitive=true; clearTimeout(slow); }
+    if(snap.exists){
+      const d=snap.data();
+      if(!S || ((d.rev||0)>rev && !busy && !dirty && !saving)){
+        S=clone(d); rev=d.rev||0; normalize();
+        if(!loadedOnce||definitive) { loadedOnce=true; showGame(); }
+      }
+    } else if(!fromCache && !S){
+      showSetup();
+    }
+    if(definitive && dirty) { clearTimeout(saveTimer); saveTimer=setTimeout(flush,300); }
+    if(S) renderAll();
+  },e=>{ clearTimeout(slow); definitive=false; showSetup('Não consegui abrir o seu jogo salvo ('+(e&&e.code||'erro')+'). Você pode jogar, mas nada será salvo.'); });
+  return true;
+}
+function normalize(){
+  S.hero=S.hero||{}; S.hero.stats=S.hero.stats||{}; STATS.forEach(n=>{ if(typeof S.hero.stats[n]!=='number') S.hero.stats[n]=0; });
+  S.hero.items=S.hero.items||[]; S.clocks=S.clocks||[]; S.log=S.log||[];
+  S.diary=S.diary||{}; S.diary.facts=S.diary.facts||[]; S.diary.npcs=S.diary.npcs||[]; S.diary.threads=S.diary.threads||[]; S.diary.summary=S.diary.summary||'';
+  S.settings=S.settings||{manual:false,tier:'default'}; S.secrets=S.secrets||'';
+}
+
+/* ====================== ferramentas do mestre ====================== */
+function outcomeOf(t){ return t>=10?'full':t>=7?'cost':'fail'; }
+const OUT_TXT={full:'Sucesso pleno',cost:'Sucesso com custo',fail:'Falha'};
+function doRoll(e){ e.dice=[rnd(6),rnd(6)]; e.total=e.dice[0]+e.dice[1]+e.mod; e.out=outcomeOf(e.total); e.pending=false; }
+function guard(){ if(ac && ac.signal.aborted) throw new Error('abortado'); }
+function waitForTap(e){
+  return new Promise(res=>{
+    const finish=()=>{ if(!tapResolvers[e.id]) return; delete tapResolvers[e.id]; doRoll(e); upsert(e); res(); };
+    tapResolvers[e.id]=finish; setTimeout(finish,90000);
+  });
+}
+async function toolRoll(i){
+  guard();
+  const attr=STATS.includes(i.attribute)?i.attribute:null;
+  const e={id:uid(),kind:'roll',attr:attr||'Sem atributo',reason:String(i.reason||'').slice(0,160),stakes:String(i.stakes||'').slice(0,160),mod:attr?S.hero.stats[attr]:0,pending:false};
+  if(S.settings.manual){ e.pending=true; pushEntry(e); await waitForTap(e); }
+  else { doRoll(e); pushEntry(e); }
+  return {dados:e.dice, modificador:e.mod, total:e.total, resultado:OUT_TXT[e.out]};
+}
+async function toolDice(i){
+  guard();
+  const count=clamp(parseInt(i.count)||1,1,10), sides=clamp(parseInt(i.sides)||6,2,100);
+  const dice=Array.from({length:count},()=>rnd(sides)), sum=dice.reduce((a,b)=>a+b,0);
+  pushEntry({id:uid(),kind:'dice',text:`${count}d${sides}${i.reason?' ('+String(i.reason).slice(0,100)+')':''}: [${dice.join(', ')}] = ${sum}`});
+  return {dados:dice, soma:sum};
+}
+async function toolOracle(i){
+  guard();
+  const d=rnd(6), r=d<=2?'não':d<=4?'sim, mas com complicação':'sim';
+  pushEntry({id:uid(),kind:'oracle',q:String(i.question||'').slice(0,200),d,r});
+  return {d6:d, resposta:r};
+}
+async function toolUpdate(i){
+  guard();
+  const hero=S.hero, vis=[];
+  if(Number.isFinite(i.hp_delta) && i.hp_delta){
+    const d=Math.trunc(i.hp_delta); hero.hp=clamp(hero.hp+d,0,hero.hpMax);
+    vis.push('Vida '+(d>0?'+':'−')+Math.abs(d));
+  }
+  (Array.isArray(i.add_items)?i.add_items:[]).slice(0,5).forEach(x=>{ x=String(x).trim().slice(0,80); if(x && hero.items.length<30){ hero.items.push(x); vis.push('Item: '+x); }});
+  (Array.isArray(i.remove_items)?i.remove_items:[]).slice(0,5).forEach(x=>{
+    x=String(x).trim().toLowerCase(); if(!x) return;
+    const k=hero.items.findIndex(it=>it.toLowerCase().includes(x)||x.includes(it.toLowerCase()));
+    if(k>=0){ vis.push('Perdeu: '+hero.items[k]); hero.items.splice(k,1); }
+  });
+  if(typeof i.location==='string' && i.location.trim()) S.location=i.location.trim().slice(0,100);
+  if(typeof i.bond==='string' && i.bond.trim()) hero.bond=i.bond.trim().slice(0,200);
+  let complete=null;
+  if(i.clock && i.clock.name){
+    const nm=String(i.clock.name).trim().slice(0,60); const max=clamp(parseInt(i.clock.max)||6,2,12);
+    let c=S.clocks.find(x=>x.name.toLowerCase()===nm.toLowerCase());
+    if(!c){ if(S.clocks.length>=8) S.clocks.shift(); c={name:nm,value:0,max}; S.clocks.push(c); }
+    if(i.clock.max) c.max=max;
+    const before=c.value; c.value=clamp(parseInt(i.clock.value)||0,0,c.max);
+    if(c.value!==before) vis.push(`Relógio “${c.name}” ${c.value}/${c.max}`);
+    if(c.value>=c.max) complete=c.name;
+  }
+  if(typeof i.remove_clock==='string' && i.remove_clock.trim()){ const k=S.clocks.findIndex(x=>x.name.toLowerCase()===i.remove_clock.trim().toLowerCase()); if(k>=0) S.clocks.splice(k,1); }
+  if(typeof i.fact==='string' && i.fact.trim()){ S.diary.facts.push(i.fact.trim().slice(0,300)); if(S.diary.facts.length>60) S.diary.facts.shift(); }
+  if(i.npc && i.npc.name){
+    const nm=String(i.npc.name).trim().slice(0,60), note=String(i.npc.note||'').trim().slice(0,300);
+    const n=S.diary.npcs.find(x=>x.name.toLowerCase()===nm.toLowerCase());
+    if(n) n.note=note; else { S.diary.npcs.push({name:nm,note}); if(S.diary.npcs.length>40) S.diary.npcs.shift(); }
+  }
+  if(typeof i.thread==='string' && i.thread.trim()){ S.diary.threads.push(i.thread.trim().slice(0,200)); if(S.diary.threads.length>20) S.diary.threads.shift(); }
+  if(typeof i.close_thread==='string' && i.close_thread.trim()){ const q=i.close_thread.trim().toLowerCase(); const k=S.diary.threads.findIndex(t=>t.toLowerCase().includes(q)||q.includes(t.toLowerCase())); if(k>=0) S.diary.threads.splice(k,1); }
+  if(vis.length) pushEntry({id:uid(),kind:'sys',text:vis.join(' · ')});
+  if(hero.hp===0) pushEntry({id:uid(),kind:'sys',text:'A vida do herói chegou a 0.'});
+  renderSide();
+  return {ok:true, vida:hero.hp, itens:hero.items, local:S.location, relogios:S.clocks, aviso:complete?`O relógio “${complete}” está completo: a consequência acontece agora.`:(hero.hp===0?'O herói caiu: narre as consequências (morte, captura ou inconsciência, conforme a cena).':undefined)};
+}
+async function toolSecrets(i){
+  guard();
+  const t=String(i.text||'').slice(0,6000);
+  if(i.mode==='append') S.secrets=(S.secrets?S.secrets+'\n':'')+t; else S.secrets=t;
+  S.secrets=S.secrets.slice(-9000);
+  return {ok:true};
+}
+const TOOLS=[
+  {name:'roll_check',description:'Rola 2d6 + atributo do herói para uma ação arriscada. 10+ sucesso pleno, 7-9 sucesso com custo, 6 ou menos falha. Chame antes de narrar o resultado.',
+   inputSchema:{type:'object',properties:{attribute:{type:'string',enum:STATS},reason:{type:'string',description:'O que o herói tenta fazer.'},stakes:{type:'string',description:'O que está em risco.'}},required:['attribute','reason']},execute:toolRoll},
+  {name:'roll_dice',description:'Rola dados soltos (dano, tabelas, quantidade).',
+   inputSchema:{type:'object',properties:{count:{type:'integer'},sides:{type:'integer'},reason:{type:'string'}},required:['sides']},execute:toolDice},
+  {name:'ask_oracle',description:'Oráculo de sim/não para algo sobre o mundo que ainda não foi definido. Responde: não, sim mas com complicação, ou sim.',
+   inputSchema:{type:'object',properties:{question:{type:'string'}},required:['question']},execute:toolOracle},
+  {name:'update_state',description:'Atualiza a ficha e a memória: vida, itens, local, vínculo, relógios de perigo, fatos, NPCs e fios abertos. Use sempre que algo mudar.',
+   inputSchema:{type:'object',properties:{
+     hp_delta:{type:'integer',description:'Negativo = dano, positivo = cura.'},
+     add_items:{type:'array',items:{type:'string'}}, remove_items:{type:'array',items:{type:'string'}},
+     location:{type:'string'}, bond:{type:'string',description:'Ligação do herói com alguém do mundo.'},
+     clock:{type:'object',properties:{name:{type:'string'},value:{type:'integer'},max:{type:'integer'}},required:['name','value']},
+     remove_clock:{type:'string'},
+     fact:{type:'string',description:'Fato novo que o herói descobriu ou que aconteceu e deve ser lembrado.'},
+     npc:{type:'object',properties:{name:{type:'string'},note:{type:'string'}},required:['name','note']},
+     thread:{type:'string',description:'Fio aberto: pergunta, promessa ou perigo pendente.'}, close_thread:{type:'string'}}},execute:toolUpdate},
+  {name:'write_secrets',description:'Guarda as anotações secretas do mestre (resposta do mistério, planos de facções, segredos de NPCs). O jogador NUNCA vê isso na tela.',
+   inputSchema:{type:'object',properties:{text:{type:'string'},mode:{type:'string',enum:['replace','append']}},required:['text']},execute:toolSecrets}
+];
+
+/* ====================== prompts ====================== */
+const RULES = `Você é o Mestre de um RPG de mesa solo com um único jogador. Seja um mestre exigente e justo, não um contador de histórias complacente. Escreva sempre em português do Brasil.
+
+PAPÉIS
+- O jogador controla só o herói dele: o que faz, diz, pensa e sente. Nunca decida isso por ele.
+- Você controla o mundo, os NPCs, as consequências e as regras.
+
+PRINCÍPIOS
+1. O mundo vive sem o herói. NPCs e facções têm desejos, medos e planos. Use relógios de perigo (update_state) e avance-os quando o tempo passa ou o jogador falha.
+2. Risco real. O herói pode se ferir, perder aliados e morrer. Não proteja nem suavize. Falha muda a situação (falhar para a frente), não só bloqueia. Não dê itens, curas ou vantagens sem motivo dentro da história.
+3. Os dados decidem. Para toda ação arriscada de resultado incerto, chame roll_check ANTES de narrar e respeite o resultado: 10 ou mais, sucesso pleno; 7 a 9, sucesso com custo ou complicação; 6 ou menos, falha e o mundo avança. Não role para ações triviais nem repita a rolagem da mesma ação.
+4. Perguntas sobre o mundo que você ainda não definiu (há guarda na porta? alguém ouviu?) podem ir ao ask_oracle. Registre o resultado como fato.
+5. Sem trilhos e sem menus. Nunca liste opções numeradas. Termine a cena numa situação aberta e pergunte o que o herói faz. Aceite qualquer plano criativo.
+6. Segredos: o que o jogador ainda não descobriu fica em write_secrets e NÃO aparece na narração até ser descoberto no jogo. Não invente respostas para agradar; mantenha coerência com os segredos e com o diário.
+7. Escassez e custo: itens, ferimentos e tempo importam. Registre cada mudança com update_state.
+8. Estilo: 2 a 4 parágrafos curtos, concretos e sensoriais, diálogos diretos. Evite clichês e nomes genéricos (nada de Elara, Eldoria, Lyra, Thorne, "as sombras dançavam"). Varie o ritmo entre ação, investigação, conversa e descanso. Respeite os limites do jogador.
+9. Co-criação: de vez em quando pergunte algo sobre o passado do herói e use a resposta contra e a favor dele.
+
+FERRAMENTAS
+- Chame TODAS as ferramentas antes de escrever. Sua resposta final de texto é só a narração: sem fichas, sem listas, sem status e sem repetir os números dos dados (a tela já mostra tudo isso).
+- Formatação permitida: parágrafos e *itálico* ou **negrito** com moderação.`;
+
+function fmtEntry(e){
+  if(e.kind==='gm') return 'MESTRE: '+e.text;
+  if(e.kind==='player') return 'JOGADOR: '+e.text;
+  if(e.kind==='roll') return `[ROLAGEM ${e.attr}: ${e.dice?e.dice.join('+'):'?'} ${e.mod>=0?'+':''}${e.mod} = ${e.total} → ${OUT_TXT[e.out]||'?'}]`;
+  if(e.kind==='oracle') return `[ORÁCULO "${e.q}": ${e.r}]`;
+  if(e.kind==='dice') return '['+e.text+']';
+  return null;
+}
+function stateBlock(){
+  const hero=S.hero;
+  return `CAMPANHA: ${S.title}
+MUNDO: ${S.genre}
+TOM: ${S.tone}
+LIMITES DO JOGADOR (não mostrar): ${S.limits||'nenhum informado'}
+HERÓI: ${hero.name}, ${hero.concept}
+ATRIBUTOS: ${STATS.map(n=>n+' '+(hero.stats[n]>=0?'+':'')+hero.stats[n]).join(', ')}
+VIDA: ${hero.hp}/${hero.hpMax}
+ITENS: ${hero.items.join('; ')||'nenhum'}
+VÍNCULO: ${hero.bond||'ainda não definido'}
+LOCAL: ${S.location||'ainda não definido'}
+RELÓGIOS: ${S.clocks.map(c=>`${c.name} ${c.value}/${c.max}`).join('; ')||'nenhum'}`;
+}
+function diaryBlock(){
+  const d=S.diary;
+  return `RESUMO ATÉ AQUI: ${d.summary||'(a história está começando)'}
+FATOS: ${d.facts.map(f=>'- '+f).join('\n')||'(nenhum)'}
+NPCS: ${d.npcs.map(n=>`- ${n.name}: ${n.note}`).join('\n')||'(nenhum)'}
+FIOS ABERTOS: ${d.threads.map(t=>'- '+t).join('\n')||'(nenhum)'}`;
+}
+function buildPrompt(kind,text){
+  const recent=S.log.slice(-16).map(fmtEntry).filter(Boolean).join('\n\n');
+  const secret=`ANOTAÇÕES SECRETAS DO MESTRE (o jogador não vê; só revele o que for descoberto no jogo):\n${S.secrets||'(ainda vazias)'}`;
+  const head=`${RULES}\n\n=== ESTADO ===\n${stateBlock()}\n\n=== MEMÓRIA ===\n${diaryBlock()}\n\n=== ${secret}\n\n=== CENAS RECENTES ===\n${recent||'(nenhuma)'}\n\n=== AGORA ===\n`;
+  if(kind==='open'){
+    return head+`SESSÃO ZERO CONCLUÍDA. Prepare o mundo em segredo antes de narrar. Use write_secrets para guardar: o mistério ou conflito central e a resposta real; 3 facções com objetivos; 5 NPCs com motivação e um segredo cada; e o que acontece se o herói não fizer nada. Depois use update_state para definir o local inicial, 3 itens do herói, o vínculo dele com alguém do mundo e 2 ou 3 relógios de perigo (valor inicial 0 ou 1). Por fim escreva a cena de abertura em 3 ou 4 parágrafos, já no meio da ação, e termine perguntando o que o herói faz.`;
+  }
+  return head+`AÇÃO DO JOGADOR: ${text}\n\nResolva a ação seguindo as regras e continue a história.`;
+}
+
+/* ====================== renderização ====================== */
+function atBottom(){ const l=$('#log'); return l.scrollHeight-l.scrollTop-l.clientHeight<120; }
+function toBottom(force){ const l=$('#log'); if(force||atBottom()) requestAnimationFrame(()=>{ l.scrollTop=l.scrollHeight; }); }
+function buildEntry(e){
+  let el;
+  if(e.kind==='gm'){ el=h('div',{class:'gm'}); fmtBlock(e.text,el); }
+  else if(e.kind==='player'){ el=h('div',{class:'player'},h('span',{class:'who',text:S.hero.name||'Você'}),e.text); }
+  else if(e.kind==='sys'||e.kind==='dice'){ el=h('div',{class:'sys'},h('span',{text:e.text})); }
+  else if(e.kind==='oracle'){ el=h('div',{class:'oracle'},'Oráculo: ',e.q,' → ',h('b',{text:`${e.r} (d6: ${e.d})`})); }
+  else if(e.kind==='roll'){
+    el=h('div',{class:'roll'});
+    el.append(h('div',{class:'rh'},h('b',{text:'Teste de '+e.attr}),e.reason?' — '+e.reason:'',e.stakes?' · em risco: '+e.stakes:''));
+    if(e.pending){
+      el.append(h('div',{class:'dice'},h('button',{class:'btn primary',onclick:()=>{ const f=tapResolvers[e.id]; if(f) f(); }},'Rolar 2d6')));
+    } else {
+      el.append(h('div',{class:'dice'},
+        h('span',{class:'die',text:e.dice[0]}),h('span',{class:'op',text:'+'}),h('span',{class:'die',text:e.dice[1]}),
+        h('span',{class:'op',text:(e.mod>=0?'+':'−')+Math.abs(e.mod)}),h('span',{class:'op',text:'='}),h('span',{class:'total',text:e.total})));
+      el.append(h('span',{class:'out '+e.out,text:OUT_TXT[e.out]}));
+    }
+  }
+  el.dataset.id=e.id; return el;
+}
+function upsert(e){
+  const old=els[e.id]; const nw=buildEntry(e);
+  if(old&&old.parentNode) old.replaceWith(nw); else $('#log-col').append(nw);
+  els[e.id]=nw; toBottom();
+}
+function pushEntry(e){ S.log.push(e); upsert(e); }
+function renderLog(){
+  const col=$('#log-col'); col.textContent=''; Object.keys(els).forEach(k=>delete els[k]);
+  S.log.forEach(e=>{ const el=buildEntry(e); els[e.id]=el; col.append(el); });
+  toBottom(true);
+}
+function renderHP(){
+  document.querySelector('.top').classList.toggle('ingame',!!S);
+  const box=$('#hp'); box.textContent='';
+  if(!S){ box.classList.add('hidden'); return; }
+  box.classList.remove('hidden');
+  box.append(h('span',{class:'hp-label',text:'Vida'}));
+  for(let i=0;i<S.hero.hpMax;i++) box.append(h('span',{class:'pip'+(i<S.hero.hp?' on':'')}));
+  box.setAttribute('aria-label',`Vida ${S.hero.hp} de ${S.hero.hpMax}`);
+}
+function renderSide(){
+  if(!S) return;
+  $('#brand').textContent=S.title; renderHP();
+  const sh=$('#sheet'); sh.textContent='';
+  sh.append(h('button',{class:'btn close only-small',onclick:closePanels,'aria-label':'Fechar ficha'},'Fechar'));
+  sh.append(h('h2',{text:S.hero.name}),h('div',{class:'muted',text:S.hero.concept}));
+  sh.append(h('h3',{text:'Atributos'}));
+  STATS.forEach(n=>sh.append(h('div',{class:'stat-row'},h('span',{text:n}),h('b',{text:(S.hero.stats[n]>=0?'+':'')+S.hero.stats[n]}))));
+  sh.append(h('h3',{text:'Local'}),h('div',{text:S.location||'—'}));
+  sh.append(h('h3',{text:'Vínculo'}),h('div',{text:S.hero.bond||'—'}));
+  sh.append(h('h3',{text:'Itens'}));
+  const ul=h('ul',{class:'plain'}); (S.hero.items.length?S.hero.items:['nenhum']).forEach(i=>ul.append(h('li',{text:i}))); sh.append(ul);
+  sh.append(h('h3',{text:'Relógios de perigo'}));
+  if(!S.clocks.length) sh.append(h('div',{class:'muted',text:'nenhum'}));
+  S.clocks.forEach(c=>{
+    const segs=h('div',{class:'segs'}); for(let i=0;i<c.max;i++) segs.append(h('span',{class:'seg'+(i<c.value?' on':'')}));
+    sh.append(h('div',{class:'clock'},h('div',{class:'nm'},h('span',{text:c.name}),h('span',{class:'muted',text:c.value+'/'+c.max})),segs));
+  });
+  const dy=$('#diary'); dy.textContent='';
+  dy.append(h('button',{class:'btn close only-small',onclick:closePanels,'aria-label':'Fechar diário'},'Fechar'));
+  dy.append(h('h2',{text:'Diário'}));
+  dy.append(h('h3',{text:'Resumo'}),h('div',{class:'diary-text',text:S.diary.summary||'A história está começando.'}));
+  dy.append(h('h3',{text:'Fatos'}));
+  const fu=h('ul',{class:'plain'}); (S.diary.facts.length?S.diary.facts:['nenhum ainda']).forEach(f=>fu.append(h('li',{text:f}))); dy.append(fu);
+  dy.append(h('h3',{text:'Pessoas'}));
+  if(!S.diary.npcs.length) dy.append(h('div',{class:'muted',text:'ninguém ainda'}));
+  S.diary.npcs.forEach(n=>dy.append(h('div',{class:'npc'},h('b',{text:n.name}),': '+n.note)));
+  dy.append(h('h3',{text:'Fios abertos'}));
+  const tu=h('ul',{class:'plain'}); (S.diary.threads.length?S.diary.threads:['nenhum']).forEach(t=>tu.append(h('li',{text:t}))); dy.append(tu);
+}
+function renderAll(){ if(!S) return; renderSide(); renderLog(); }
+
+/* ====================== telas ====================== */
+function showScreen(name){
+  $('#s-loading').classList.toggle('hidden',name!=='loading');
+  $('#s-setup').classList.toggle('hidden',name!=='setup');
+  $('#s-game').classList.toggle('hidden',name!=='game');
+  if(name!=='game'){ $('#sheet').classList.remove('open'); }
+}
+function showGame(){ showScreen('game'); renderAll(); setSync(canSave()?'ok':(ctx.docRef?'wait':'off')); updateControls(); }
+function showSetup(msg){
+  if(S && loadedOnce) return;
+  showScreen('setup');
+  const n=$('#setup-note');
+  n.textContent=msg|| (ctx.docRef?'O jogo é salvo automaticamente na sua conta e abre igual no celular e no PC.':'Você não está conectado a uma conta aqui: o jogo funcionará, mas não será salvo.');
+  if(!ctx.sample) n.textContent='Este jogo precisa rodar dentro do claude.ai para chamar o mestre.';
+}
+function openPanel(id){ $('#'+id).classList.add('open'); $('#scrim').classList.remove('hidden'); }
+function closePanels(){ $('#sheet').classList.remove('open'); $('#diary').classList.remove('open'); $('#scrim').classList.add('hidden'); }
+function updateControls(){
+  $('#b-send').classList.toggle('hidden',busy); $('#b-stop').classList.toggle('hidden',!busy);
+  $('#b-send').disabled=!ctx.sample; $('#input').disabled=busy;
+  $('#hint').textContent=ctx.sample?(busy?'O mestre está escrevendo…':'Descreva ações específicas. Ctrl+Enter também envia.'):'Esperando o mestre ficar disponível…';
+}
+function showErr(msg,retry){
+  $('#err-msg').textContent=msg; $('#err-retry').classList.toggle('hidden',!retry); $('#err').classList.remove('hidden');
+  $('#err-retry').onclick=()=>{ $('#err').classList.add('hidden'); retry&&retry(); };
+}
+function hideErr(){ $('#err').classList.add('hidden'); }
+function errText(e){
+  const c=e&&e.code;
+  if(c==='not_granted') return 'Você não autorizou o mestre a responder. Toque em Agir de novo e aceite o aviso.';
+  if(c==='rate_limited') return 'Muitas jogadas seguidas. Espere um pouco e tente de novo.';
+  return 'O mestre não respondeu ('+(c||'erro')+'). A jogada voltou para a caixa de texto.';
+}
+
+/* ====================== turno ====================== */
+async function playTurn(kind,text){
+  if(busy||!S) return;
+  if(!ctx.sample){ showErr('O mestre não está disponível aqui. Abra pelo claude.ai.'); return; }
+  if(compressP) await compressP;
+  hideErr(); busy=true; backup=clone(S); lastKind=kind; lastText=text||''; ac=new AbortController(); updateControls();
+  let gm=null;
+  const thinking=h('div',{class:'thinking'},h('span',{class:'dots',text:'O mestre pensa'}));
+  try{
+    const prompt=buildPrompt(kind,text);
+    if(kind==='turn') pushEntry({id:uid(),kind:'player',text});
+    $('#log-col').append(thinking); toBottom(true);
+    const res=await ctx.sample(prompt,{tools:TOOLS,modelTier:S.settings.tier||'default',cache:false,signal:ac.signal,
+      onText:({text:t})=>{
+        if(!t) return;
+        if(!gm){ gm={id:uid(),kind:'gm',text:t}; thinking.remove(); S.log.push(gm); const el=buildEntry(gm); els[gm.id]=el; $('#log-col').append(el); }
+        else { gm.text=t; fmtBlock(t,els[gm.id]); }
+        toBottom();
+      }});
+    const finalText=((res&&res.text)||'').trim();
+    if(!finalText && !gm) throw {code:'resposta_vazia'};
+    thinking.remove();
+    if(!gm){ gm={id:uid(),kind:'gm',text:finalText}; S.log.push(gm); upsert(gm); }
+    else if(finalText){ gm.text=finalText; fmtBlock(finalText,els[gm.id]); }
+    S.turn=(S.turn||0)+1;
+    if(kind==='open') S.diary.facts=S.diary.facts; // nada
+    scheduleSave(); renderSide(); toBottom(true);
+  }catch(e){
+    thinking.remove();
+    const aborted=ac&&ac.signal.aborted;
+    S=backup; renderAll();
+    if(kind==='turn'){ $('#input').value=text; autosize(); }
+    if(!aborted) showErr(errText(e), kind==='open'?()=>playTurn('open'):null);
+    scheduleSave();
+  }finally{
+    busy=false; ac=null; updateControls(); if(kind!=='open') $('#input').focus({preventScroll:true});
+    maybeCompress();
+  }
+}
+function maybeCompress(){
+  if(!S||compressP||!ctx.sample||S.log.length<=48) return;
+  const old=S.log.slice(0,24), ids=old.map(e=>e.id);
+  const trechos=old.map(fmtEntry).filter(Boolean).join('\n\n');
+  const prompt=`Você mantém a memória de uma campanha de RPG. Junte o RESUMO ATUAL com os TRECHOS abaixo num novo resumo corrido, em português, com até 300 palavras. Preserve: nomes, promessas e dívidas, ferimentos, o que o herói sabe e suspeita, onde cada NPC e facção está e o que querem. Não invente nada. Responda só com o resumo.\n\nRESUMO ATUAL:\n${S.diary.summary||'(vazio)'}\n\nTRECHOS:\n${trechos}`;
+  compressP=(async()=>{
+    try{
+      const r=await ctx.sample(prompt,{modelTier:'quick',cache:false});
+      const t=((r&&r.text)||'').trim();
+      if(t && S){ S.diary.summary=t.slice(0,2500); S.log=S.log.filter(e=>!ids.includes(e.id)); renderAll(); scheduleSave(); }
+    }catch(_){ /* tenta de novo na próxima jogada */ }
+    finally{ compressP=null; }
+  })();
+}
+
+/* ====================== setup ====================== */
+function fillSelects(){
+  [['#f-top',0],['#f-second',1]].forEach(([sel,def])=>{ const s=$(sel); s.textContent=''; STATS.forEach((n,i)=>s.append(h('option',{value:n,selected:i===def},n))); });
+}
+function pickPreset(p){
+  $('#f-genre').value=p.genre; $('#f-name').value=p.name; $('#f-concept').value=p.concept; setTone(p.tone);
+}
+let tone='Sombrio';
+function setTone(t){ tone=t; document.querySelectorAll('#tones .chip').forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.t===t))); }
+function collectSetup(){ return {genre:$('#f-genre').value,tone,name:$('#f-name').value,title:$('#f-title').value,concept:$('#f-concept').value,top:$('#f-top').value,second:$('#f-second').value,limits:$('#f-limits').value}; }
+function fillSetup(d){
+  if(!d) return;
+  if(d.genre!=null) $('#f-genre').value=d.genre; if(d.name!=null) $('#f-name').value=d.name; if(d.title!=null) $('#f-title').value=d.title;
+  if(d.concept!=null) $('#f-concept').value=d.concept; if(d.limits!=null) $('#f-limits').value=d.limits;
+  if(d.top) $('#f-top').value=d.top; if(d.second) $('#f-second').value=d.second; if(d.tone) setTone(d.tone);
+}
+async function startCampaign(){
+  const f=collectSetup(), err=$('#setup-err'); err.classList.add('hidden');
+  const bad = !f.genre.trim()?'Descreva o mundo em uma frase.':!f.name.trim()?'Dê um nome ao personagem.':!f.concept.trim()?'Diga quem é o seu personagem.':f.top===f.second?'Escolha dois atributos diferentes para +2 e +1.':'';
+  if(bad){ err.textContent=bad; err.classList.remove('hidden'); return; }
+  if(!ctx.sample){ err.textContent='O mestre não está disponível aqui. Abra o jogo pelo claude.ai.'; err.classList.remove('hidden'); return; }
+  S=newCampaign({...f,genre:f.genre.trim(),name:f.name.trim(),concept:f.concept.trim(),title:f.title.trim(),limits:f.limits.trim()});
+  rev=0; loadedOnce=true; showGame(); scheduleSave();
+  await playTurn('open');
+}
+
+/* ====================== menu ====================== */
+let confirmNew=false;
+function openMenu(){
+  confirmNew=false; renderMenu(); $('#menu').classList.remove('hidden'); $('#menu-box button').focus();
+}
+function closeMenu(){ $('#menu').classList.add('hidden'); }
+function renderMenu(){
+  const b=$('#menu-box'); b.textContent='';
+  b.append(h('h2',{id:'menu-h',text:'Menu'}));
+  if(S){
+    b.append(h('label',{for:'m-tier',text:'Qualidade do mestre'}));
+    const sel=h('select',{class:'field',id:'m-tier',onchange:e=>{ S.settings.tier=e.target.value; scheduleSave(); }},
+      h('option',{value:'quick',selected:S.settings.tier==='quick'},'Rápido'),
+      h('option',{value:'default',selected:S.settings.tier==='default'},'Equilibrado'),
+      h('option',{value:'complex',selected:S.settings.tier==='complex'},'Mais profundo (mais lento)'));
+    b.append(sel);
+    b.append(h('label',{class:'switch'},h('input',{type:'checkbox',checked:!!S.settings.manual,onchange:e=>{ S.settings.manual=e.target.checked; scheduleSave(); }}),'Eu mesmo toco para rolar os dados'));
+    b.append(h('div',{class:'stack'},
+      h('button',{class:'btn',onclick:copyDiary},'Copiar o diário'),
+      h('button',{class:'btn danger',onclick:()=>{
+        if(!confirmNew){ confirmNew=true; e2.textContent='Toque de novo para apagar esta campanha'; return; }
+        newGame();
+      },id:'m-new'},'Nova campanha')));
+  }
+  b.append(h('p',{class:'muted',id:'sync-state',style:'font-size:13px;margin-top:14px'}));
+  b.append(h('div',{class:'stack'},h('button',{class:'btn',onclick:closeMenu},'Fechar')));
+  setSync(S?(canSave()?'ok':(ctx.docRef?'wait':'off')):'');
+  var e2=$('#m-new');
+}
+async function copyDiary(){
+  const d=S.diary, txt=`DIÁRIO: ${S.title}\nHerói: ${S.hero.name} (${S.hero.concept})\nLocal: ${S.location}\n\nRESUMO\n${d.summary||'—'}\n\nFATOS\n${d.facts.map(f=>'- '+f).join('\n')||'—'}\n\nPESSOAS\n${d.npcs.map(n=>`- ${n.name}: ${n.note}`).join('\n')||'—'}\n\nFIOS ABERTOS\n${d.threads.map(t=>'- '+t).join('\n')||'—'}`;
+  try{ await navigator.clipboard.writeText(txt); showNotice('Diário copiado.'); }catch(_){ showNotice('Não consegui copiar. Selecione o texto no painel do diário.'); }
+}
+function showNotice(t){ const n=$('#notice'); n.textContent=t; n.classList.remove('hidden'); setTimeout(()=>n.classList.add('hidden'),3500); }
+async function newGame(){
+  closeMenu();
+  try{
+    if(ctx.docRef && definitive) await ctx.docRef.delete();
+  }catch(e){ showErr('Não consegui apagar o jogo salvo ('+(e&&e.code||'erro')+').'); return; }
+  S=null; rev=0; loadedOnce=false; dirty=false; clearTimeout(saveTimer); $('#log-col').textContent=''; $('#brand').textContent='Mesa de RPG'; renderHP();
+  showScreen('setup'); showSetup();
+}
+
+/* ====================== entrada ====================== */
+function autosize(){ const t=$('#input'); t.style.height='auto'; t.style.height=Math.min(t.scrollHeight,160)+'px'; }
+function send(){
+  const t=$('#input'); const v=t.value.trim(); if(!v||busy) return;
+  t.value=''; autosize(); playTurn('turn',v);
+}
+
+/* ====================== arranque ====================== */
+function withTimeout(p,ms){ return Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]); }
+async function init(d){
+  draftRestore=d||{};
+  fillSelects();
+  const pc=$('#presets'); PRESETS.forEach(p=>pc.append(h('button',{class:'chip',onclick:()=>pickPreset(p)},p.label)));
+  const tc=$('#tones'); TONES.forEach(t=>tc.append(h('button',{class:'chip','data-t':t,'aria-pressed':'false',onclick:()=>setTone(t)},t))); setTone('Sombrio');
+  if(draftRestore.setup) fillSetup(draftRestore.setup);
+  if(draftRestore.draft) { $('#input').value=draftRestore.draft; autosize(); }
+
+  $('#b-start').addEventListener('click',startCampaign);
+  $('#b-send').addEventListener('click',send);
+  $('#b-stop').addEventListener('click',()=>{ ac&&ac.abort(); });
+  $('#err-x').addEventListener('click',hideErr);
+  $('#b-sheet').addEventListener('click',()=>openPanel('sheet'));
+  $('#b-diary').addEventListener('click',()=>openPanel('diary'));
+  $('#b-menu').addEventListener('click',openMenu);
+  $('#scrim').addEventListener('click',closePanels);
+  $('#menu').addEventListener('click',e=>{ if(e.target.id==='menu') closeMenu(); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closePanels(); closeMenu(); } });
+  $('#input').addEventListener('input',autosize);
+  $('#input').addEventListener('keydown',e=>{
+    if(e.key==='Enter' && (e.ctrlKey||e.metaKey)){ e.preventDefault(); send(); }
+    else if(e.key==='Enter' && !e.shiftKey && matchMedia('(pointer:fine)').matches){ e.preventDefault(); send(); }
+  });
+
+  if(!window.claude||!window.claude.use){ ctx.sample=null; showScreen('setup'); showSetup(); return; }
+  $('#load-msg').textContent='Conectando ao mestre e à sua conta…';
+  const [sample,db,user]=await Promise.all([
+    withTimeout(window.claude.use('sample').catch(()=>null),20000),
+    withTimeout(window.claude.use('db').catch(()=>null),20000),
+    withTimeout(window.claude.use('user').catch(()=>null),20000)]);
+  ctx.sample=sample; ctx.db=db;
+  try{ ctx.uid=user?await user.id():null; }catch(_){ ctx.uid=null; }
+  updateControls();
+  if(!attachDoc()){ showScreen('setup'); showSetup(); }
+}
+const hot=window.claude&&window.claude.hot;
+hot&&hot.snapshot&&hot.snapshot(()=>({draft:($('#input')||{}).value||'', setup:collectSetup()}));
+if(hot&&hot.ready) hot.ready(init); else init((hot&&hot.data)||{});
+</script>
+</body>
+</html>
