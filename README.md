@@ -16,10 +16,12 @@ toque em "Preparar o mundo e começar". Na primeira jogada o claude.ai pede auto
 
 ## Como testar
 ```bash
-node testes/e2e/jogo.test.js
+npm run test:unit   # regras do núcleo (Node)
+npm run test:e2e    # a página, com um Claude simulado, em tela de celular e de PC
+npm test            # os dois
 ```
-Usa Playwright com um Claude simulado (`testes/e2e/mock-claude.js`), em tela de celular e de PC.
-Não testa o mestre de verdade: isso é o playtest (`docs/playtest.md`).
+O e2e usa Playwright e um Claude simulado (`testes/e2e/mock-claude.js`).
+Nada disso testa o mestre de verdade: isso é o playtest (`docs/playtest.md`).
 
 ## Documentação
 `docs/plano.md` (fases e tarefas) · `docs/regras.md` · `docs/contrato-mestre.md` · `docs/decisoes.md` · `docs/pesquisa.md`

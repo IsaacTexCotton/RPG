@@ -10,3 +10,5 @@
 | D6 | Estado numa só `campanha` em `data/users/<id>/`, privada até do dono | Sincroniza celular e PC; o log antigo vira resumo para caber em 256 KiB. |
 | D7 | Sistema 2d6 + atributo (10+ pleno, 7–9 custo, 6− falha), vida 6, relógios de perigo, oráculo d6 | Simples, jogável no celular, falha avança o mundo (`regras.md`). |
 | D8 | Sem licença por enquanto | Privado, todos os direitos reservados. Rever se o repositório for aberto. |
+| D9 | O núcleo fica em `app/nucleo/`, em scripts clássicos que valem no navegador (`window.RPG`) e no Node (`require`) | A plataforma serve a página e seus arquivos por caminho relativo, então o núcleo precisa morar ao lado do `index.html`; sem build. |
+| D10 | Rede de segurança de tamanho: `aparar` descarta as cenas mais antigas se o documento passar de 200 KiB | O teste de pior caso mostrou que cenas longas de 8 mil caracteres estourariam os 256 KiB; o resumo automático sozinho não garante. |

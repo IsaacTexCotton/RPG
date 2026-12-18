@@ -5,16 +5,20 @@ que o Isaac abre no celular e no PC. O Claude narra; o código rola os dados, gu
 O planejamento está em `docs/plano.md`; este arquivo é o resumo para quem implementa.
 
 ## Onde fica cada peça
-- `app/`: a página. Hoje um `index.html` só; a fase 2 separa em arquivos pequenos (JavaScript puro, sem build).
-- `nucleo/`: (fase 2) regras puras sem tela: dados, resultado 2d6, atualização de estado, montagem do prompt. Roda no Node.
-- `testes/unitarios/`: (fase 2) `node --test`.
+- `app/index.html`: a página (tela, rede e salvamento). JavaScript puro, sem build.
+- `app/nucleo/`: regras puras, sem tela e sem rede, que rodam no navegador e no Node: `dados.js` (dados, 2d6, oráculo),
+  `estado.js` (campanha, atualização, limites de tamanho), `prompt.js` (prompt do mestre), `formato.js` (texto do mestre).
+  Regra nova de jogo entra aqui, com teste, e não dentro do `index.html`.
+- `testes/unitarios/`: `node --test`, 43 testes do núcleo.
 - `testes/e2e/`: Playwright com um Claude simulado (`mock-claude.js`). Celular e PC.
 - `docs/`: `plano.md`, `regras.md`, `contrato-mestre.md`, `decisoes.md`, `pesquisa.md`, `publicar.md`, `playtest.md`.
 - `exemplos/`: campanhas e personagens inventados.
 
 ## Comandos
-- Teste da página: `node testes/e2e/jogo.test.js` (precisa do Playwright e do Chromium; já vêm na sessão do Claude Code web).
-- Antes de dizer que uma tarefa está pronta, o teste passa e o `CHANGELOG.md` está atualizado.
+- Núcleo: `npm run test:unit` (ou `node --test "testes/unitarios/*.test.js"`). Roda só com Node.
+- Página: `npm run test:e2e` (precisa do Playwright e do Chromium; já vêm na sessão do Claude Code web).
+- Os dois: `npm test`.
+- Antes de dizer que uma tarefa está pronta, os dois passam e o `CHANGELOG.md` está atualizado.
 
 ## Regras que nunca mudam
 - Os dados são rolados pelo código da página. O modelo só recebe o resultado e nunca inventa uma rolagem.

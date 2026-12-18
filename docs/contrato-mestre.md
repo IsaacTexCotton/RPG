@@ -1,6 +1,6 @@
 # Contrato do mestre
 
-O texto completo do prompt está em `app/index.html` (constante `RULES`). Este arquivo descreve o contrato; mudou um, mude o outro.
+O texto completo do prompt está em `app/nucleo/prompt.js` (constante `RULES` e função `montar`). Este arquivo descreve o contrato; mudou um, mude o outro. O teste `testes/unitarios/prompt.test.js` guarda as frases centrais.
 
 ## Como cada jogada é montada
 O `sample` do claude.ai não tem memória. A cada jogada a página envia, numa só mensagem:
