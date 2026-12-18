@@ -3,7 +3,9 @@
 // por isso é autocontida. Imita `claude.use('sample' | 'db' | 'user' | 'downloads')`.
 // O banco guarda tudo no localStorage da página, então sobrevive a recarregar (como o real, na conta).
 // Cenários pelo texto da jogada: "XSS" faz o mestre responder com HTML malicioso;
-// "FALHA" faz o mestre falhar depois de rolar os dados.
+// "FALHA" faz o mestre falhar depois de rolar os dados. Etapa 2: "DESESPERADO" pede um teste desesperado,
+// "PODER" usa a primeira habilidade, "DESCANSO" descansa, "MORTE" zera a vida (última chance).
+// A abertura cria 1 habilidade e 1 missão; o pedido de conversão e o de sugestões têm respostas fixas.
 // Ganchos de teste: window.__store (documentos), window.__prompts, window.__downloads,
 // window.__remoto(path, dados) simula outro aparelho gravando.
 function instalar() {
@@ -59,17 +61,35 @@ function instalar() {
         add_items: ['facão', 'lanterna', 'rádio quebrado'],
         bond: 'Irmã Doralice, dona da pensão',
         clock: { name: 'A seca chega ao fim', value: 1, max: 6 },
+        add_abilities: [{ name: 'Faísca', effect: 'acende o que tocar', cost: 1 }],
+        mission: { goal: 'Achar a água', reward: 'a gratidão da vila', failure: 'a vila parte', deadline: 6 },
       });
       texto = 'O vento sobe do poço seco e arranha a lona da barraca. *Algo* respira lá embaixo.\n\nO rádio vibra. **Ninguém** responde.\n\nO que você faz?';
+    } else if (/O HERÓI ANTERIOR MORREU/.test(agora)) {
+      await T.update_state.execute({ location: 'Cemitério de Santa Rita', add_items: ['vela'] });
+      texto = 'A terra ainda está mole sobre a cova. Alguém deixou flores.';
     } else if (/FORA DO PERSONAGEM/.test(agora)) {
       texto = 'Claro: o relógio só avança quando o tempo passa.';
     } else if (/XSS/.test(agora)) {
       texto = 'Cuidado: <img src=x onerror="window.__xss=1"> <script>window.__xss=2</script> fim.';
     } else if (/FALHA/.test(agora)) {
-      await T.roll_check.execute({ attribute: 'Corpo', reason: 'forçar a porta', stakes: 'barulho' });
+      await T.roll_check.execute({ attribute: 'Corpo', reason: 'forçar a porta', risk: 'risky', consequence: 'barulho', harm: 'complication' });
       throw { code: 'sampling_disabled' };
+    } else if (/DESESPERADO/.test(agora)) {
+      await T.roll_check.execute({ attribute: 'Corpo', reason: 'pular entre os telhados', risk: 'desperate', consequence: 'cair na rua', harm: 'hp' });
+      texto = 'As telhas estalam sob os pés.';
+    } else if (/PODER/.test(agora)) {
+      const id = Number((input.match(/HABILIDADES: #(\d+)/) || [])[1]);
+      const r = await T.use_power.execute({ ability: id });
+      texto = r.ok ? 'A faísca pula dos dedos.' : 'Nada acontece.';
+    } else if (/DESCANSO/.test(agora)) {
+      await T.update_state.execute({ rest: true });
+      texto = 'A noite passa devagar.';
+    } else if (/MORTE/.test(agora)) {
+      await T.update_state.execute({ hp_delta: -99 });
+      texto = 'Tudo escurece.';
     } else {
-      await T.roll_check.execute({ attribute: 'Furtividade', reason: 'entrar sem ser visto', stakes: 'ser descoberto' });
+      await T.roll_check.execute({ attribute: 'Furtividade', reason: 'entrar sem ser visto', risk: 'risky', consequence: 'ser descoberto', harm: 'complication' });
       await T.ask_oracle.execute({ question: 'Há guarda na porta?' });
       await T.update_state.execute({
         hp_delta: -2,
@@ -86,7 +106,12 @@ function instalar() {
     }
     return { text: texto };
   };
-  sample.json = async () => ({ itens: [] });
+  sample.json = async input => {
+    window.__prompts.push(input);
+    if (/vai ganhar regras novas/.test(input)) return { habilidades: [{ name: 'Passo sombrio', effect: 'some nas sombras', cost: 2 }], perdidos: 2, motivo: 'O herói já mostrou isso no beco.' };
+    if (/pode aprender uma habilidade nova/.test(input)) return { habilidades: [{ name: 'Muralha', effect: 'segura um golpe', cost: 2 }, { name: 'Eco', effect: 'ouve longe', cost: 1 }, { name: 'Sopro', effect: 'apaga o fogo', cost: 1 }] };
+    return { itens: [] };
+  };
 
   const downloads = { save: async ({ filename, data }) => { window.__downloads.push({ filename, data }); } };
   window.claude = {

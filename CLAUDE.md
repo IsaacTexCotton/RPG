@@ -11,7 +11,8 @@ O planejamento está em `docs/plano.md`; este arquivo é o resumo para quem impl
   Regra nova de jogo entra aqui, com teste, e não dentro do `index.html`.
 - **O artefato publicado é a referência** (D11). O Isaac pode mexer nele fora do repositório; antes de mexer em `app/`,
   leia a versão ao vivo e traga as diferenças para cá (`docs/publicar.md`).
-- `testes/unitarios/`: `node --test`, 28 testes do motor (`motor.test.js`).
+- `testes/unitarios/`: `node --test`, 47 testes do motor (`motor.test.js` e `modulos.test.js`, da etapa 2).
+- `testes/fumaca/`: a página com jsdom e o Claude simulado, sem navegador (`npm run test:fumaca`, precisa de `npm install`).
 - `testes/e2e/`: Playwright com um Claude simulado (`mock-claude.js`: banco com `get`, `collection`, tempo real e guardado entre
   recargas; `downloads`; `sample.json`). Celular e PC.
 - `docs/`: `plano.md`, `regras.md`, `contrato-mestre.md`, `decisoes.md`, `pesquisa.md`, `publicar.md`, `playtest.md`.

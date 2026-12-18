@@ -6,6 +6,8 @@ no celular e no PC, e guarda a campanha na conta de quem joga.
 ## O que a página faz
 - **Sessão zero:** você escolhe mundo, tom e personagem. O mestre prepara os segredos sem mostrá-los.
 - **Dados de verdade:** 2d6 mais atributo, rolados pelo código. O Claude só recebe o resultado.
+- **Risco antes do dado:** o mestre declara o risco e a consequência; o código aplica. Determinação para subir o resultado.
+- **Módulos:** letalidade, poder e progressão escolhidos na Sessão Zero, com sugestão por gênero.
 - **Ficha e diário:** vida, itens, local, vínculo, relógios de perigo, fatos, pessoas e fios abertos.
 - **Memória:** o jogo é salvo na conta e abre igual nos dois aparelhos. Cenas antigas viram resumo.
 - **Controles:** Parar, tentar de novo, rolar os dados você mesmo, copiar o diário, nova campanha.
@@ -17,6 +19,7 @@ toque em "Preparar o mundo e começar". Na primeira jogada o claude.ai pede auto
 ## Como testar
 ```bash
 npm run test:unit   # regras do motor (Node)
+npm run test:fumaca # a página com jsdom e um Claude simulado, sem navegador (npm install antes)
 npm run test:e2e    # a página, com um Claude simulado, em tela de celular e de PC
 npm test            # os dois
 ```

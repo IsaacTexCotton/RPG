@@ -1,6 +1,16 @@
 # Mudanças
 
 ## Não publicado
+- **Etapa 2: núcleo de risco e módulos** (branch `claude/etapa2-modulos`, ainda não publicada no artefato).
+  - O mestre declara o risco (controlado, arriscado, desesperado) e a consequência antes do dado; o cartão mostra os dois, e o código aplica o dano.
+  - Risco desesperado para a jogada: Rolar 2d6 ou Mudar de ideia (a ação volta para a caixa).
+  - Determinação: depois do dado, gastar 1 sobe o resultado um nível.
+  - Ferimentos com nome (−1 no atributo; com 3 abertos, o próximo zera a vida), descanso (recupera, mas os relógios andam), última chance rolada pelo código, sequela, perda grave, epílogo e outro herói no mesmo mundo.
+  - Módulos na Sessão Zero: letalidade (heroica, dramática, brutal), poder (nenhum, energia, usos, custo pessoal, livre com preço, energia e custo pessoal) e progressão (níveis e missões, marcos, nenhuma), com sugestão por gênero. Ferramenta nova `use_power`.
+  - Melhorias escolhidas na ficha: +1 em atributo, habilidade nova (o mestre sugere três) ou +1 na reserva.
+  - Sessão Zero com três perguntas sobre o herói e o campo "só acontece fora de cena".
+  - Campanha antiga: janela "Regras novas para esta campanha", com proposta do mestre e cópia guardada antes.
+  - Testes: 19 testes novos do motor (47 no total) e teste de fumaça da página com jsdom (`npm run test:fumaca`, 31 checagens). O e2e com navegador foi ajustado, mas não rodou aqui (sem Chromium nesta sessão).
 - Repositório criado com a documentação base (`CLAUDE.md`, `README.md`, `docs/`).
 - Página v1 importada em `app/index.html` e teste de ponta a ponta com Claude simulado.
 - Repositório alinhado com a **versão nova do artefato** (`1797624667-891a`): a página agora é `app/index.html` + `app/engine.js`.

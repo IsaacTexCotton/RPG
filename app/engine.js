@@ -6,6 +6,48 @@ const Engine = (() => {
   const SUMMARY_MAX = 4000, COMPACT_AT = 49, COMPACT_KEEP = 24, WORDS_MAX = 180, PARAS_MAX = 3, SCENE_MAX = 3;
   const OUT_TXT = { full: 'Sucesso pleno', cost: 'Sucesso com custo', fail: 'Falha' };
   const KINDS = ['gm', 'player', 'roll', 'oracle', 'dice', 'sys', 'ooc', 'oocgm'];
+  const MOD_LIMITS = { abilities: 8, missions: 6, wounds: 3, level: 10, xpPerLevel: 5, statMax: 3, statMin: -3, poolMax: 12 };
+
+  /* ---------- núcleo de risco e módulos da campanha ---------- */
+  const RISKS = { controlled: 'Controlado', risky: 'Arriscado', desperate: 'Desesperado' };
+  const HARMS = ['complication', 'hp', 'wound', 'clock', 'item', 'capture'];
+  const LETHALITY = {
+    heroic: { label: 'Heroica', hp: 6, det: 3, last: { full: 'escape', cost: 'sequel', fail: 'loss' } },
+    dramatic: { label: 'Dramática', hp: 6, det: 2, last: { full: 'escape', cost: 'sequel', fail: 'death' } },
+    brutal: { label: 'Brutal', hp: 4, det: 1, last: { full: 'sequel', cost: 'death', fail: 'death' } } };
+  const POWER = { none: 'Nenhum', energy: 'Energia', uses: 'Usos por descanso', personal: 'Custo pessoal', free: 'Livre com preço', mixed: 'Energia e custo pessoal' };
+  const PROGRESSION = { levels: 'Níveis e missões', milestones: 'Marcos', none: 'Nenhuma' };
+  const LAST_TXT = { escape: 'Escapa por pouco', sequel: 'Sobrevive com sequela', loss: 'Perda grave, sem morte', death: 'Morte' };
+  // Sugestão por gênero (docs/regras.md). O jogador pode trocar qualquer módulo na Sessão Zero.
+  const GENRES = [
+    { key: 'sombria', label: 'Fantasia sombria', power: 'uses', progression: 'milestones', lethality: 'dramatic' },
+    { key: 'heroica', label: 'Aventura e fantasia heroica', power: 'energy', energyName: 'mana', progression: 'levels', lethality: 'heroic' },
+    { key: 'terror', label: 'Terror e investigação', power: 'personal', personalName: 'sanidade', progression: 'none', lethality: 'brutal' },
+    { key: 'noir', label: 'Noir e suspense realista', power: 'none', progression: 'milestones', lethality: 'dramatic' },
+    { key: 'super', label: 'Super-herói e anime', power: 'energy', energyName: 'energia', progression: 'levels', lethality: 'heroic' },
+    { key: 'oculto', label: 'Ocultismo urbano', power: 'free', progression: 'milestones', lethality: 'dramatic' },
+    { key: 'sistema', label: 'Sistema ou Janela', power: 'mixed', energyName: 'energia', personalName: 'memória', progression: 'levels', lethality: 'dramatic' }];
+  // Campanha que ainda não escolheu os módulos: só o núcleo, sem poderes nem progressão.
+  const LEGACY = { genre: '', lethality: 'heroic', power: 'none', progression: 'none', energyName: 'energia', personalName: 'sanidade' };
+  const hasEnergy = r => r.power === 'energy' || r.power === 'mixed';
+  const hasPersonal = r => r.power === 'personal' || r.power === 'mixed';
+  const rulesOf = S => S.rules || LEGACY;
+  function normRules(r) {
+    if (!isObj(r)) return null;
+    const g = GENRES.find(x => x.key === r.genre);
+    return { genre: g ? g.key : '', lethality: LETHALITY[r.lethality] ? r.lethality : 'dramatic', power: POWER[r.power] ? r.power : 'none',
+      progression: PROGRESSION[r.progression] ? r.progression : 'none',
+      energyName: (str(r.energyName) || 'energia').slice(0, 30), personalName: (str(r.personalName) || 'sanidade').slice(0, 30) };
+  }
+  function rulesFor(key) { const g = GENRES.find(x => x.key === key) || GENRES[1]; return normRules({ ...g, genre: g.key }); }
+  // Gênero sugerido pelo texto do mundo, para a conversão de uma campanha antiga.
+  function guessGenre(text) {
+    const t = normName(text);
+    const tests = [['sistema', /sistema|janela|status|isekai|level|nivel/], ['terror', /terror|horror|assombr|investiga/], ['super', /super.?heroi|anime|poderes/],
+      ['oculto', /ocult|magia urbana|bruxa|demon/], ['noir', /noir|detetive|policial|crime/], ['sombria', /sombri|dark/]];
+    const hit = tests.find(([, re]) => re.test(t)); return hit ? hit[0] : 'heroica';
+  }
+  const statOf = (S, n) => S.hero.stats[n] - arr(S.hero.wounds).filter(w => w.stat === n).length;
 
   const clone = o => JSON.parse(JSON.stringify(o));
   const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
@@ -31,7 +73,7 @@ const Engine = (() => {
     h.hpMax = clamp(int(h.hpMax, 6), 1, 20); h.hp = clamp(int(h.hp, h.hpMax), 0, h.hpMax);
     h.items = arr(h.items).map(String);
     let next = int(S.nextId, 1);
-    const all = [...arr(S.clocks), ...arr(S.diary?.facts), ...arr(S.diary?.threads), ...arr(S.diary?.npcs)];
+    const all = [...arr(S.clocks), ...arr(S.diary?.facts), ...arr(S.diary?.threads), ...arr(S.diary?.npcs), ...arr(h.wounds), ...arr(h.abilities), ...arr(h.missions)];
     all.forEach(x => { if (isObj(x) && Number.isInteger(x.id)) next = Math.max(next, x.id + 1); });
     const id = x => Number.isInteger(x.id) ? x.id : next++;
     const texts = l => arr(l).map(x => typeof x === 'string' ? { text: x } : x).filter(x => isObj(x) && x.text != null).map(x => ({ id: id(x), text: String(x.text) }));
@@ -43,6 +85,7 @@ const Engine = (() => {
       if (!e.id) e.id = 'm' + i; else e.id = String(e.id);
       if (['gm', 'player', 'dice', 'sys', 'ooc', 'oocgm'].includes(e.kind)) e.text = String(e.text ?? '');
       return e; });
+    fillModules(S, id);
     S.nextId = next; S.sceneTurns = int(S.sceneTurns, 0);
     const dice = l => arr(l).filter(x => isObj(x) && Number.isInteger(x.sides) && Number.isInteger(x.value)).map(x => ({ sides: x.sides, value: x.value }));
     S.turnDice = dice(S.turnDice); S.diceQueue = dice(S.diceQueue);
@@ -50,14 +93,61 @@ const Engine = (() => {
     S.reviewed = old ? false : S.reviewed !== false;
     return S;
   }
-  function newCampaign(f) {
+  // Ficha e regras dos módulos. Campos que a página antiga não conhece são guardados sem mudar nada nela.
+  function fillModules(S, id) {
+    S.rules = normRules(S.rules);
+    const R = rulesOf(S), L = LETHALITY[R.lethality], h = S.hero, inner = isObj(S.inner) ? S.inner : {};
+    S.inner = { matters: String(inner.matters ?? ''), fears: String(inner.fears ?? ''), wants: String(inner.wants ?? '') };
+    S.veils = String(S.veils ?? '');
+    if (S.rules) { h.hpMax = L.hp; h.hp = clamp(h.hp, 0, h.hpMax); }
+    h.detMax = S.rules ? L.det : 0; h.det = clamp(int(h.det, h.detMax), 0, h.detMax);
+    h.wounds = arr(h.wounds).filter(w => isObj(w) && w.name && STATS.includes(w.stat)).slice(0, MOD_LIMITS.wounds)
+      .map(w => ({ id: id(w), name: String(w.name).slice(0, 60), stat: w.stat, grave: !!w.grave }));
+    h.energyMax = hasEnergy(R) ? clamp(int(h.energyMax, 6), 1, MOD_LIMITS.poolMax) : 0; h.energy = clamp(int(h.energy, h.energyMax), 0, h.energyMax);
+    h.personalMax = hasPersonal(R) ? clamp(int(h.personalMax, 6), 1, MOD_LIMITS.poolMax) : 0; h.personal = clamp(int(h.personal, h.personalMax), 0, h.personalMax);
+    h.abilities = arr(h.abilities).filter(a => isObj(a) && a.name).slice(0, MOD_LIMITS.abilities)
+      .map(a => ({ id: id(a), name: String(a.name).slice(0, 60), effect: String(a.effect ?? '').slice(0, 200), cost: clamp(int(a.cost, 1), 1, 3), used: !!a.used }));
+    h.level = clamp(int(h.level, 1), 1, MOD_LIMITS.level); h.xp = clamp(int(h.xp, 0), 0, MOD_LIMITS.xpPerLevel - 1);
+    h.advances = clamp(int(h.advances, 0), 0, 20);
+    h.missions = arr(h.missions).filter(m => isObj(m) && m.goal).slice(0, MOD_LIMITS.missions)
+      .map(m => ({ id: id(m), goal: String(m.goal).slice(0, 160), reward: String(m.reward ?? '').slice(0, 160), failure: String(m.failure ?? '').slice(0, 160), clock: Number.isInteger(m.clock) ? m.clock : null }));
+    h.sequels = arr(h.sequels).filter(x => isObj(x) && STATS.includes(x.stat)).map(x => ({ stat: x.stat, text: String(x.text ?? '').slice(0, 200) }));
+    h.debtClock = Number.isInteger(h.debtClock) ? h.debtClock : null;
+    for (const k of ['dead', 'pendingSequel', 'pendingLoss']) h[k] = !!h[k];
+  }
+  function heroFrom(f, rules) {
     const stats = {}; stats[f.top] = 2; stats[f.second] = 1;
+    const L = LETHALITY[(rules || LEGACY).lethality];
+    return { name: f.name, concept: f.concept, stats, hp: L.hp, hpMax: L.hp, items: [], bond: '' };
+  }
+  const innerFrom = f => ({ matters: str(f.matters).slice(0, 200), fears: str(f.fears).slice(0, 200), wants: str(f.wants).slice(0, 200) });
+  function newCampaign(f) {
+    const rules = normRules(f.rules) || rulesFor('heroica');
     return migrate({ v: 2, rev: f.rev || 0, created: f.created || 0, title: f.title || 'Campanha sem nome', genre: f.genre, tone: f.tone, limits: f.limits,
-      hero: { name: f.name, concept: f.concept, stats, hp: 6, hpMax: 6, items: [], bond: '' } });
+      veils: str(f.veils).slice(0, 300), inner: innerFrom(f), rules, hero: heroFrom(f, rules) });
+  }
+  // Herói morto: outro herói no mesmo mundo, com diário, NPCs, relógios e segredos mantidos.
+  function newHero(S, f) {
+    const old = S.hero, N = clone(S);
+    if (N.diary.facts.length < LIMITS.facts) N.diary.facts.push({ id: N.nextId++, text: `${old.name} morreu.` });
+    N.hero = heroFrom(f, N.rules); N.inner = innerFrom(f); N.sceneTurns = 0;
+    return migrate(N);
+  }
+  // Campanha antiga ganha módulos. A cópia de antes fica guardada pela página.
+  function convertRules(S, rules, proposal) {
+    const N = clone(S), r = normRules(rules); if (!r) return null;
+    N.rules = r; const h = N.hero;
+    for (const k of ['det', 'detMax', 'energy', 'energyMax', 'personal', 'personalMax', 'level', 'xp', 'advances']) delete h[k];
+    const M = migrate(N), p = isObj(proposal) ? proposal : {};
+    arr(p.abilities).slice(0, MOD_LIMITS.abilities).forEach(a => { if (isObj(a) && str(a.name) && M.rules.power !== 'none')
+      M.hero.abilities.push({ id: M.nextId++, name: str(a.name).slice(0, 60), effect: str(a.effect).slice(0, 200), cost: clamp(int(a.cost, 1), 1, 3), used: false }); });
+    if (hasPersonal(M.rules)) M.hero.personal = clamp(M.hero.personalMax - clamp(int(p.lost, 0), 0, M.hero.personalMax - 1), 1, M.hero.personalMax);
+    M.hero.abilities = M.hero.abilities.slice(0, MOD_LIMITS.abilities);
+    return M;
   }
 
   /* ---------- mudanças de estado pedidas pelo mestre ---------- */
-  function applyUpdate(S, i) {
+  function applyUpdate(S, i, opts = {}) {
     const visible = [], warnings = [], completed = []; let sceneChanged = false;
     const done = () => ({ visible, warnings, completed, sceneChanged });
     if (!isObj(i)) return done();
@@ -89,9 +179,7 @@ const Engine = (() => {
       if (ok) {
         if (q.id != null && nm) c.name = nm;
         if (q.max != null) c.max = clamp(int(q.max, c.max), 2, 12);
-        const was = c.value; c.value = clamp(int(q.value, c.value), 0, c.max);
-        if (c.value !== was) visible.push(`Relógio “${c.name}” ${c.value}/${c.max}`);
-        if (c.value >= c.max) { completed.push(c.name); S.clocks.splice(S.clocks.indexOf(c), 1); d.facts.push({ id: S.nextId++, text: `O relógio “${c.name}” se completou.` }); }
+        setClock(S, c, int(q.value, c.value), visible, completed);
       }
     }
 
@@ -118,7 +206,171 @@ const Engine = (() => {
       else if (nm) { if (d.npcs.length >= LIMITS.npcs) warnings.push(`Já existem ${LIMITS.npcs} NPCs. Remova algum antes de criar "${nm}".`); else { n = { id: S.nextId++, name: nm, want: '', view: '', note: '' }; d.npcs.push(n); } }
       if (n) for (const k of ['want', 'view', 'note']) if (str(q[k])) { if (str(q[k]).length > 300) warnings.push(`A anotação "${k}" de ${n.name} passou de 300 caracteres. Reescreva mais curta.`); else n[k] = str(q[k]); }
     }
+    applyModules(S, i, opts, visible, warnings, completed);
     return done();
+  }
+  function setClock(S, c, value, visible, completed) {
+    const was = c.value; c.value = clamp(value, 0, c.max);
+    if (c.value !== was) visible.push(`Relógio “${c.name}” ${c.value}/${c.max}`);
+    if (c.value >= c.max) { completed.push(c.name); S.clocks.splice(S.clocks.indexOf(c), 1);
+      if (S.hero.debtClock === c.id) S.hero.debtClock = null;
+      S.diary.facts.push({ id: S.nextId++, text: `O relógio “${c.name}” se completou.` }); }
+  }
+  function addWound(S, w, visible, warnings) {
+    const hero = S.hero, name = str(w && w.name).slice(0, 60) || 'Ferimento', stat = STATS.includes(w && w.stat) ? w.stat : null;
+    if (!stat) { warnings.push(`Ferimento "${name}" sem atributo válido (${STATS.join(', ')}). Não foi guardado.`); return; }
+    if (hero.wounds.length >= MOD_LIMITS.wounds) { hero.hp = 0; visible.push(`${name}: com ${MOD_LIMITS.wounds} ferimentos abertos, a vida zerou`); return; }
+    hero.wounds.push({ id: S.nextId++, name, stat, grave: !!w.grave }); visible.push(`Ferimento ${w.grave ? 'grave' : 'leve'}: ${name} (${stat} −1)`);
+  }
+  function gainXp(S, n, visible) {
+    const h = S.hero; h.xp += n; visible.push(`XP +${n}`);
+    while (h.xp >= MOD_LIMITS.xpPerLevel && h.level < MOD_LIMITS.level) { h.xp -= MOD_LIMITS.xpPerLevel; h.level++; h.advances++; visible.push(`Nível ${h.level}: escolha uma melhoria na ficha`); }
+    h.xp = Math.min(h.xp, MOD_LIMITS.xpPerLevel - 1);
+  }
+  // Descanso: recupera, mas o mundo anda (docs/regras.md).
+  function rest(S, visible, completed) {
+    const h = S.hero, R = rulesOf(S); visible.push('Descanso');
+    if (h.hp < h.hpMax) { const n = Math.min(2, h.hpMax - h.hp); h.hp += n; visible.push('Vida +' + n); }
+    if (h.det < h.detMax) { h.det++; visible.push('Determinação +1'); }
+    const light = h.wounds.filter(w => !w.grave); if (light.length) { h.wounds = h.wounds.filter(w => w.grave); visible.push('Curou: ' + light.map(w => w.name).join(', ')); }
+    if (hasEnergy(R) && h.energy < h.energyMax) { h.energy = h.energyMax; visible.push(`${R.energyName} cheia`); }
+    if (h.abilities.some(a => a.used)) { h.abilities.forEach(a => { a.used = false; }); visible.push('Habilidades de volta'); }
+    [...S.clocks].filter(c => c.id !== h.debtClock).forEach(c => setClock(S, c, c.value + 1, visible, completed));
+  }
+  function applyModules(S, i, opts, visible, warnings, completed) {
+    const h = S.hero, R = rulesOf(S), d = S.diary;
+    const fact = t => { if (d.facts.length < LIMITS.facts) d.facts.push({ id: S.nextId++, text: t.slice(0, LIMITS.factLen) }); };
+    if (isObj(i.wound)) addWound(S, i.wound, visible, warnings);
+    arr(i.heal_wounds).forEach(x => { const k = h.wounds.findIndex(w => w.id === toId(x)); if (k >= 0) visible.push('Curou: ' + h.wounds.splice(k, 1)[0].name); else warnings.push(`Não existe ferimento ${x}.`); });
+    if (i.rest === true) rest(S, visible, completed);
+    if (isObj(i.xp)) { if (R.progression !== 'levels') warnings.push('Esta campanha não usa XP.'); else gainXp(S, clamp(int(i.xp.amount, 1), 1, 3), visible); }
+    if (isObj(i.mission)) {
+      const m = i.mission, goal = str(m.goal).slice(0, 160);
+      if (R.progression !== 'levels') warnings.push('Esta campanha não usa missões. Use um fio aberto.');
+      else if (!goal) warnings.push('Missão sem objetivo.');
+      else if (h.missions.length >= MOD_LIMITS.missions) warnings.push(`Já existem ${MOD_LIMITS.missions} missões. Cumpra ou encerre alguma antes.`);
+      else if (h.missions.some(x => sameName(x.goal, goal))) warnings.push('Essa missão já existe.');
+      else { let clock = null; const dl = int(m.deadline, 0);
+        if (dl) { if (S.clocks.length >= LIMITS.clocks) warnings.push('Sem espaço para o relógio de prazo da missão.'); else { const c = { id: S.nextId++, name: ('Prazo: ' + goal).slice(0, 60), value: 0, max: clamp(dl, 2, 12) }; S.clocks.push(c); clock = c.id; } }
+        h.missions.push({ id: S.nextId++, goal, reward: str(m.reward).slice(0, 160), failure: str(m.failure).slice(0, 160), clock }); visible.push('Missão: ' + goal); }
+    }
+    const endMission = (x, won) => { const k = h.missions.findIndex(m => m.id === toId(x)); if (k < 0) { warnings.push(`Não existe missão ${x}.`); return null; }
+      const m = h.missions.splice(k, 1)[0], c = S.clocks.findIndex(c => c.id === m.clock); if (c >= 0) S.clocks.splice(c, 1);
+      fact(won ? `Missão cumprida: ${m.goal}.` : `Missão falhou: ${m.goal}.${m.failure ? ' Consequência: ' + m.failure : ''}`); visible.push((won ? 'Missão cumprida: ' : 'Missão falhou: ') + m.goal); return m; };
+    if (i.complete_mission != null && endMission(i.complete_mission, true) && R.progression === 'levels') gainXp(S, clamp(int(i.mission_xp, 1), 1, 3), visible);
+    if (i.fail_mission != null) endMission(i.fail_mission, false);
+    if (str(i.milestone)) { if (R.progression !== 'milestones') warnings.push('Esta campanha não usa marcos.'); else { h.advances++; fact('Marco: ' + str(i.milestone)); visible.push('Marco alcançado: escolha uma melhoria na ficha'); } }
+    if (isObj(i.sequel)) { const st = i.sequel.stat;
+      if (!h.pendingSequel) warnings.push('Não há sequela pendente.');
+      else if (!STATS.includes(st)) warnings.push(`Sequela precisa de um atributo: ${STATS.join(', ')}.`);
+      else { h.stats[st] = Math.max(MOD_LIMITS.statMin, h.stats[st] - 1); const t = str(i.sequel.reason).slice(0, 200); h.sequels.push({ stat: st, text: t }); h.pendingSequel = false;
+        fact(`Sequela de ${h.name}: ${st} −1${t ? ' (' + t + ')' : ''}.`); visible.push(`Sequela: ${st} −1 para sempre`); } }
+    if (str(i.grave_loss)) { if (!h.pendingLoss) warnings.push('Não há perda grave pendente.'); else { h.pendingLoss = false; fact('Perda grave: ' + str(i.grave_loss)); visible.push('Perda grave: ' + str(i.grave_loss).slice(0, 80)); } }
+    if (arr(i.add_abilities).length) {
+      if (!opts.setup) warnings.push('Habilidade nova só vem de uma melhoria que o jogador escolhe na ficha.');
+      else if (R.power === 'none') warnings.push('Esta campanha não tem poderes.');
+      else arr(i.add_abilities).slice(0, 3).forEach(a => { const nm = str(a && a.name).slice(0, 60); if (!nm) return;
+        if (h.abilities.length >= MOD_LIMITS.abilities) warnings.push(`O limite é de ${MOD_LIMITS.abilities} habilidades.`);
+        else if (h.abilities.some(x => sameName(x.name, nm))) warnings.push(`A habilidade "${nm}" já existe.`);
+        else { h.abilities.push({ id: S.nextId++, name: nm, effect: str(a.effect).slice(0, 200), cost: clamp(int(a.cost, 1), 1, 3), used: false }); visible.push('Habilidade: ' + nm); } });
+    }
+  }
+
+  /* ---------- teste com risco declarado ---------- */
+  // Dano que o código aplica, pelo risco, pelo resultado e pelo tipo declarado antes do dado.
+  const HARM_TABLE = {
+    fail: { controlled: { clock: ['clock', 1] }, risky: { hp: ['hp', 1], wound: ['wound', false], clock: ['clock', 2], item: ['item'] },
+      desperate: { hp: ['hp', 2], wound: ['wound', true], clock: ['clock', 3], capture: ['capture'], item: ['item'] } },
+    cost: { controlled: {}, risky: { clock: ['clock', 1] }, desperate: { hp: ['hp', 1], wound: ['wound', false], clock: ['clock', 2] } } };
+  function consequenceOf(risk, out, harm) {
+    if (out === 'full') return null;
+    const c = ((HARM_TABLE[out] || {})[RISKS[risk] ? risk : 'risky'] || {})[harm];
+    return c ? { kind: c[0], n: c[1] } : { kind: 'complication' };
+  }
+  const canPush = (S, e) => !!S.rules && !e.last && !e.pushed && e.out !== 'full' && S.hero.det > 0 && !S.hero.dead;
+  function pushCheck(S, e) {
+    if (!canPush(S, e)) return false;
+    S.hero.det--; e.pushed = e.out; e.out = e.out === 'fail' ? 'cost' : 'full'; return true;
+  }
+  function applyCheck(S, e) {
+    const c = consequenceOf(e.risk, e.out, e.harm), visible = [], warnings = [], completed = [], h = S.hero;
+    const done = (kind, text) => ({ kind, text, visible, warnings, completed });
+    const what = str(e.consequence);
+    if (!c) return done('none', 'Sucesso pleno: nenhuma consequência.');
+    if (c.kind === 'hp') { const n = Math.min(c.n, h.hp); h.hp -= n; visible.push('Vida −' + c.n); return done('hp', `O herói perdeu ${c.n} de vida${what ? ': ' + what : ''}.`); }
+    if (c.kind === 'wound') { const before = h.wounds.length; addWound(S, { name: e.wound || what || 'Ferimento', stat: STATS.includes(e.wound_stat) ? e.wound_stat : STATS.includes(e.attr) ? e.attr : 'Corpo', grave: c.n }, visible, warnings);
+      return done('wound', h.wounds.length > before ? `Ferimento ${c.n ? 'grave' : 'leve'}: ${h.wounds.at(-1).name}.` : 'Ferimento demais: a vida do herói zerou.'); }
+    if (c.kind === 'clock') { const cl = S.clocks.find(x => x.id === toId(e.clock));
+      if (cl) { setClock(S, cl, cl.value + c.n, visible, completed); return done('clock', `O relógio “${cl.name}” avançou ${c.n}.`); }
+      warnings.push(`O relógio ${e.clock ?? ''} não existe; a consequência virou complicação.`); }
+    if (c.kind === 'item') { const x = str(e.item).toLowerCase(), k = x ? h.items.findIndex(it => it.toLowerCase().includes(x) || x.includes(it.toLowerCase())) : -1;
+      if (k >= 0) { const it = h.items.splice(k, 1)[0]; visible.push('Perdeu: ' + it); return done('item', `O herói perdeu ${it}.`); }
+      warnings.push(`O herói não tem o item "${e.item ?? ''}"; a consequência virou complicação.`); }
+    if (c.kind === 'capture') return done('capture', `Captura: ${what || 'o herói é capturado'}. Narre agora.`);
+    return done('complication', `${e.out === 'cost' && e.risk !== 'desperate' ? 'Complicação pequena' : 'Complicação'}: ${what || 'invente uma complicação real'}. Narre agora.`);
+  }
+  // Vida (ou custo pessoal) zerada abre a última chance: 2d6 sem atributo e sem Determinação.
+  function downed(S) {
+    const h = S.hero; if (h.dead) return null;
+    if (h.hp <= 0) return 'hp';
+    if (hasPersonal(rulesOf(S)) && h.personalMax && h.personal <= 0) return 'personal';
+    return null;
+  }
+  function lastChance(S, dice, by) {
+    const h = S.hero, total = dice[0] + dice[1], out = outcomeOf(total), res = LETHALITY[rulesOf(S).lethality].last[out];
+    const back = () => { if (by === 'personal') h.personal = 1; else h.hp = 1; };
+    if (res === 'death') h.dead = true; else back();
+    if (res === 'sequel') h.pendingSequel = true;
+    if (res === 'loss') h.pendingLoss = true;
+    if (S.diary.facts.length < LIMITS.facts) S.diary.facts.push({ id: S.nextId++, text: `Última chance de ${h.name}: ${LAST_TXT[res].toLowerCase()}.` });
+    return { total, out, res, text: LAST_TXT[res] };
+  }
+  const LAST_ORDER = { escape: 'O herói escapa por pouco, com 1 de vida. Narre como.', sequel: 'O herói sobrevive com 1 de vida, mas com sequela: aplique agora update_state.sequel com o atributo e o motivo.',
+    loss: 'O herói não morre, mas sofre uma perda grave (um aliado, algo precioso, a liberdade). Narre e registre com update_state.grave_loss.',
+    death: 'O herói morreu. Não salve o herói. Escreva agora um epílogo de até 3 parágrafos: o que a morte muda no mundo e quem lembra dele. Não pergunte o que ele faz.' };
+
+  /* ---------- poderes ---------- */
+  function usePower(S, i) {
+    const R = rulesOf(S), h = S.hero, visible = [], warnings = [], completed = [];
+    const out = (ok, text) => ({ ok, text, visible, warnings, completed });
+    if (R.power === 'none') { warnings.push('Esta campanha não tem poderes.'); return out(false); }
+    if (R.power === 'free') {
+      const eff = str(i.effect).slice(0, 160), price = str(i.price).slice(0, 160);
+      if (!eff || !price) { warnings.push('No poder livre, diga o efeito (effect) e o preço (price) antes do teste.'); return out(false); }
+      let c = S.clocks.find(x => x.id === h.debtClock);
+      if (!c) { if (S.clocks.length >= LIMITS.clocks) { warnings.push('Sem espaço para o relógio da dívida. Remova ou junte um relógio.'); return out(false); }
+        c = { id: S.nextId++, name: 'Dívida do poder', value: 0, max: 6 }; S.clocks.push(c); h.debtClock = c.id; }
+      visible.push(`Poder: ${eff} · preço: ${price}`); setClock(S, c, c.value + 1, visible, completed);
+      return out(true, completed.length ? 'A dívida se completou: cobre o preço maior agora.' : `A dívida está em ${c.value}/${c.max}.`);
+    }
+    const a = h.abilities.find(x => x.id === toId(i.ability)) || h.abilities.find(x => sameName(x.name, i.ability));
+    if (!a) { warnings.push(`O herói não tem a habilidade "${i.ability ?? ''}". Habilidades: ${h.abilities.map(x => '#' + x.id + ' ' + x.name).join(', ') || 'nenhuma'}.`); return out(false); }
+    const payPersonal = () => { h.personal = Math.max(0, h.personal - 1); visible.push(`${a.name}: ${R.personalName} −1`); return out(true, `Custou 1 de ${R.personalName} (${h.personal}/${h.personalMax}).`); };
+    if (R.power === 'uses') { if (a.used) { warnings.push(`${a.name} já foi usada. Volta ao descansar.`); return out(false); } a.used = true; visible.push(`${a.name}: usada até descansar`); return out(true, 'Usada até o próximo descanso.'); }
+    if (R.power === 'personal') return payPersonal();
+    if (h.energy >= a.cost) { h.energy -= a.cost; visible.push(`${a.name}: ${R.energyName} −${a.cost}`); return out(true, `Custou ${a.cost} de ${R.energyName} (${h.energy}/${h.energyMax}).`); }
+    if (R.power === 'mixed') return payPersonal();
+    warnings.push(`Sem ${R.energyName} para ${a.name} (precisa de ${a.cost}, tem ${h.energy}). Só volta ao descansar.`); return out(false);
+  }
+
+  /* ---------- melhorias escolhidas pelo jogador ---------- */
+  function applyAdvance(S, c) {
+    const h = S.hero, R = rulesOf(S);
+    if (h.advances < 1) return { ok: false, erro: 'Não há melhoria para escolher agora.' };
+    if (c.type === 'stat') { if (!STATS.includes(c.stat)) return { ok: false, erro: 'Escolha um atributo.' };
+      if (h.stats[c.stat] >= MOD_LIMITS.statMax) return { ok: false, erro: `${c.stat} já está no máximo (+${MOD_LIMITS.statMax}).` }; h.stats[c.stat]++; }
+    else if (c.type === 'ability') { const nm = str(c.name).slice(0, 60);
+      if (R.power === 'none') return { ok: false, erro: 'Esta campanha não tem poderes.' };
+      if (!nm || !str(c.effect)) return { ok: false, erro: 'Dê nome e efeito à habilidade.' };
+      if (h.abilities.length >= MOD_LIMITS.abilities) return { ok: false, erro: `O limite é de ${MOD_LIMITS.abilities} habilidades.` };
+      if (h.abilities.some(x => sameName(x.name, nm))) return { ok: false, erro: 'Essa habilidade já existe.' };
+      h.abilities.push({ id: S.nextId++, name: nm, effect: str(c.effect).slice(0, 200), cost: clamp(int(c.cost, 1), 1, 3), used: false }); }
+    else if (c.type === 'pool') {
+      if (hasEnergy(R)) { if (h.energyMax >= MOD_LIMITS.poolMax) return { ok: false, erro: 'A reserva já está no máximo.' }; h.energyMax++; h.energy++; }
+      else if (hasPersonal(R)) { if (h.personalMax >= MOD_LIMITS.poolMax) return { ok: false, erro: 'A reserva já está no máximo.' }; h.personalMax++; h.personal++; }
+      else return { ok: false, erro: 'Esta campanha não tem reserva de poder.' }; }
+    else return { ok: false, erro: 'Escolha uma melhoria.' };
+    h.advances--; return { ok: true };
   }
   function applySecrets(S, i) {
     const t = str(i?.text), next = i?.mode === 'append' && S.secrets ? S.secrets + '\n' + t : t;
@@ -158,11 +410,11 @@ PAPÉIS
 PRINCÍPIOS
 1. O mundo vive sem o herói. NPCs e facções têm desejos, medos e planos. Use relógios de perigo (update_state) e avance-os quando o tempo passa ou o jogador falha. Prazo citado na história vira relógio.
 2. Risco real. O herói pode se ferir, perder aliados e morrer. Não proteja nem suavize. Falha muda a situação (falhar para a frente), não só bloqueia. Não dê itens, curas ou vantagens sem motivo dentro da história.
-3. Os dados decidem. Para toda ação arriscada de resultado incerto, chame roll_check ANTES de narrar e respeite o resultado: 10 ou mais, sucesso pleno; 7 a 9, sucesso com custo ou complicação; 6 ou menos, falha e o mundo avança. Só role quando a falha mudar alguma coisa. Não role para ações triviais nem repita a rolagem do mesmo objetivo se nada mudou.
+3. Os dados decidem, e o risco vem antes do dado. Para toda ação arriscada de resultado incerto, chame roll_check ANTES de narrar, declarando o risco (controlled, risky ou desperate), a consequência em palavras (consequence) e o tipo de dano (harm). Escolha o risco pela situação, não pela vontade de ajudar: desperate é quando dar errado custa muito. O código aplica o dano conforme o risco e o resultado; não aplique de novo com update_state. Respeite o resultado final que a ferramenta devolver: 10 ou mais, sucesso pleno; 7 a 9, sucesso com custo ou complicação; 6 ou menos, falha e o mundo avança. O jogador pode gastar Determinação para subir o resultado um nível. Só role quando a falha mudar alguma coisa. Uma tentativa, um teste: não role para ações triviais nem repita a rolagem do mesmo objetivo na cena se nada mudou.
 4. Perguntas sobre o mundo que você ainda não definiu (há guarda na porta? alguém ouviu?) podem ir ao ask_oracle. Registre o resultado como fato.
 5. Sem trilhos e sem menus. Nunca liste opções. Termine numa situação aberta: uma fala, uma ameaça, uma descoberta ou, às vezes, uma pergunta. Não use sempre a mesma frase final. Faça no máximo uma pergunta por mensagem. Aceite qualquer plano criativo.
 6. Segredos: o que o jogador ainda não descobriu fica em write_secrets e NÃO aparece na narração até ser descoberto no jogo. Não invente respostas para agradar; mantenha coerência com os segredos e com o diário.
-7. Escassez e custo: itens, ferimentos e tempo importam. Registre cada mudança com update_state.
+7. Escassez e custo: itens, ferimentos e tempo importam. Registre cada mudança com update_state. Ferimento tem nome e atributo. Descanso (rest) recupera o herói, mas cada relógio avança 1 e uma facção age: narre o que ela fez.
 8. Estilo: no máximo 3 parágrafos e cerca de 180 palavras, concretos e sensoriais, com diálogos diretos. Não recapitule quem está onde se nada mudou. Não repita a mesma imagem ou o mesmo som em cenas seguidas. Evite clichês e nomes genéricos (nada de Elara, Eldoria, Lyra, Thorne, "as sombras dançavam"). Varie o ritmo entre ação, investigação, conversa e descanso. Respeite os limites do jogador.
 9. Co-criação: de vez em quando pergunte algo sobre o passado do herói e use a resposta contra e a favor dele. Nessa mensagem, não pergunte mais nada.
 
@@ -183,7 +435,7 @@ FERRAMENTAS
     if (e.kind === 'player') return 'JOGADOR: ' + e.text;
     if (e.kind === 'ooc') return '[FORA DO PERSONAGEM, jogador: ' + e.text + ']';
     if (e.kind === 'oocgm') return '[FORA DO PERSONAGEM, mestre: ' + e.text + ']';
-    if (e.kind === 'roll') return `[ROLAGEM ${e.attr}${e.reason ? ' (' + e.reason + ')' : ''}: ${arr(e.dice).join('+') || '?'} ${e.mod >= 0 ? '+' : ''}${e.mod} = ${e.total} → ${OUT_TXT[e.out] || '?'}]`;
+    if (e.kind === 'roll') return `[ROLAGEM ${e.attr}${e.reason ? ' (' + e.reason + ')' : ''}${RISKS[e.risk] ? ', risco ' + RISKS[e.risk].toLowerCase() : ''}: ${arr(e.dice).join('+') || '?'} ${e.mod >= 0 ? '+' : ''}${e.mod} = ${e.total} → ${OUT_TXT[e.out] || '?'}${e.pushed ? ' (com Determinação; era ' + OUT_TXT[e.pushed] + ')' : ''}${e.lastText ? ': ' + e.lastText : ''}${e.applied ? '. ' + e.applied : ''}]`;
     if (e.kind === 'oracle') return `[ORÁCULO "${e.q}": ${e.r}]`;
     if (e.kind === 'dice') return '[' + e.text + ']';
     return null;
@@ -195,14 +447,61 @@ FERRAMENTAS
 MUNDO: ${S.genre}
 TOM: ${S.tone}
 LIMITES DO JOGADOR (não mostrar): ${S.limits || 'nenhum informado'}
+SÓ FORA DE CENA (pode existir na história, mas não é mostrado): ${S.veils || 'nada informado'}
 HERÓI: ${h.name}, ${h.concept}
-ATRIBUTOS: ${STATS.map(n => n + ' ' + (h.stats[n] >= 0 ? '+' : '') + h.stats[n]).join(', ')}
+ATRIBUTOS: ${STATS.map(n => { const e = statOf(S, n); return n + ' ' + sign(e) + (e !== h.stats[n] ? ` (base ${sign(h.stats[n])})` : ''); }).join(', ')}
 VIDA: ${h.hp}/${h.hpMax}
+${moduleState(S)}
 ITENS: ${h.items.join('; ') || 'nenhum'}
 VÍNCULO: ${h.bond || 'ainda não definido'}
 LOCAL: ${S.location || 'ainda não definido'}
 RELÓGIOS: ${S.clocks.map(c => `#${c.id} ${c.name} ${c.value}/${c.max}`).join('; ') || 'nenhum'}`;
   }
+  const sign = n => (n >= 0 ? '+' : '') + n;
+  function moduleState(S) {
+    const h = S.hero, R = rulesOf(S), l = [];
+    if (S.rules) l.push(`DETERMINAÇÃO: ${h.det}/${h.detMax}`);
+    l.push('FERIMENTOS: ' + (h.wounds.map(w => `#${w.id} ${w.name} (${w.stat} −1, ${w.grave ? 'grave' : 'leve'})`).join('; ') || 'nenhum'));
+    if (hasEnergy(R)) l.push(`${R.energyName.toUpperCase()}: ${h.energy}/${h.energyMax}`);
+    if (hasPersonal(R)) l.push(`${R.personalName.toUpperCase()} (custo pessoal): ${h.personal}/${h.personalMax}`);
+    if (R.power !== 'none' && R.power !== 'free') l.push('HABILIDADES: ' + (h.abilities.map(a => `#${a.id} ${a.name}: ${a.effect}${hasEnergy(R) ? ` (custa ${a.cost})` : ''}${a.used ? ' [usada]' : ''}`).join('; ') || 'nenhuma'));
+    if (R.progression === 'levels') {
+      l.push(`NÍVEL ${h.level}, XP ${h.xp}/${MOD_LIMITS.xpPerLevel}`);
+      l.push('MISSÕES: ' + (h.missions.map(m => `#${m.id} ${m.goal}${m.reward ? ' | recompensa: ' + m.reward : ''}${m.failure ? ' | se falhar: ' + m.failure : ''}${m.clock ? ' | prazo: relógio #' + m.clock : ''}`).join('; ') || 'nenhuma'));
+    }
+    if (h.sequels.length) l.push('SEQUELAS: ' + h.sequels.map(x => `${x.stat} −1 (${x.text || 'sem motivo anotado'})`).join('; '));
+    if (h.dead) l.push('O HERÓI ESTÁ MORTO.');
+    if (h.pendingSequel) l.push('PENDENTE: aplicar a sequela com update_state.sequel.');
+    if (h.pendingLoss) l.push('PENDENTE: narrar e registrar a perda grave com update_state.grave_loss.');
+    return l.join('\n');
+  }
+  // O que cada módulo significa para o mestre. Só entra o que está ativo.
+  function moduleRules(S) {
+    const R = rulesOf(S), L = LETHALITY[R.lethality];
+    if (!S.rules) return 'REGRAS DESTA CAMPANHA: só o núcleo (risco, ferimentos, descanso, última chance). Sem poderes, sem progressão e sem Determinação até o jogador escolher os módulos.';
+    const p = {
+      none: 'Não há poderes: o herói é uma pessoa comum em perigo.',
+      energy: `Poder por ${R.energyName}: cada habilidade custa de 1 a 3 pontos de uma reserva. Sem ${R.energyName}, não usa até descansar. Antes de narrar um poder, chame use_power com o número da habilidade.`,
+      uses: 'Poder por usos: cada habilidade funciona uma vez e volta ao descansar. Antes de narrar um poder, chame use_power com o número da habilidade.',
+      personal: `Poder com custo pessoal: cada uso custa 1 de ${R.personalName}, que não volta com descanso, só por algo que aconteça na história. Cada ponto perdido deixa marca na narração. Antes de narrar um poder, chame use_power.`,
+      free: 'Poder livre com preço: o jogador descreve o efeito e você diz o preço ANTES do teste. Depois chame use_power com effect e price; a dívida vira um relógio e, quando completa, cobra caro.',
+      mixed: `Poder por ${R.energyName} e ${R.personalName}: cada habilidade custa ${R.energyName}; quando ela acaba, cada uso custa 1 de ${R.personalName}, que não volta com descanso. Antes de narrar um poder, chame use_power.` }[R.power];
+    const g = {
+      levels: 'Progressão por níveis e missões: missão cumprida dá 1 a 3 XP (complete_mission com mission_xp) e descoberta importante dá 1 (xp). A cada 5 XP o herói sobe de nível e o jogador escolhe a melhoria. Missão tem objetivo, recompensa, consequência de falhar e prazo opcional (mission).',
+      milestones: 'Progressão por marcos: ao fechar um arco da história, registre milestone; o jogador escolhe a melhoria.',
+      none: 'Sem progressão: o herói muda por itens, vínculos e cicatrizes.' }[R.progression];
+    return `REGRAS DESTA CAMPANHA
+- Letalidade ${L.label.toLowerCase()}: vida ${L.hp}, Determinação ${L.det}. Vida zerada abre a última chance, rolada pelo código.
+- ${p}
+- ${g}
+- Você não cria habilidades no meio do jogo: elas vêm das melhorias que o jogador escolhe.`;
+  }
+  function innerBlock(S) {
+    const i = S.inner, l = [['Quem ainda importa para o herói', i.matters], ['O que ele teme perder', i.fears], ['O que ele quer no fim', i.wants]];
+    return 'O HERÓI POR DENTRO (respostas do jogador; em branco, você decide em segredo):\n' + l.map(([q, a]) => `- ${q}: ${a || '(em branco)'}`).join('\n')
+      + '\nTransforme isso em vínculo, ameaça e objetivo, e use nos segredos' + (rulesOf(S).progression === 'levels' ? ' e nas missões.' : '.');
+  }
+  const abilityAsk = S => { const R = rulesOf(S); return S.rules && R.power !== 'none' && R.power !== 'free' ? ', 2 habilidades iniciais (add_abilities) com nome, efeito curto' + (hasEnergy(R) ? ' e custo de 1 a 3' : '') + ', ligadas ao conceito do herói' : ''; };
   function diaryBlock(S) {
     const d = S.diary;
     return `RESUMO ATÉ AQUI: ${d.summary || '(a história está começando)'}
@@ -229,12 +528,48 @@ ${numbered(d.threads)}`;
   }
   function buildPrompt(S, kind, text) {
     const recent = S.log.map(fmtEntry).filter(Boolean).join('\n\n');
-    const head = `${RULES}\n\n=== ESTADO ===\n${stateBlock(S)}\n\n=== MEMÓRIA ===\n${diaryBlock(S)}\n\n=== ANOTAÇÕES SECRETAS DO MESTRE (o jogador não vê; só revele o que for descoberto no jogo) ===\n${S.secrets || '(ainda vazias)'}\n\n=== CENAS DEPOIS DO RESUMO ===\n${recent || '(nenhuma)'}\n\n=== AGORA ===\n`;
-    if (kind === 'open') return head + `SESSÃO ZERO CONCLUÍDA. Prepare o mundo em segredo antes de narrar. Use write_secrets para guardar: o mistério ou conflito central e a resposta real; 3 facções com objetivos; 5 NPCs com motivação e um segredo cada; e o que acontece se o herói não fizer nada. Depois use update_state para definir o local inicial, 3 itens do herói, o vínculo dele com alguém do mundo e 2 ou 3 relógios de perigo (valor inicial 0 ou 1). Por fim escreva a cena de abertura em até 3 parágrafos, já no meio da ação, numa situação que peça uma reação do herói.`;
+    const head = `${RULES}\n\n${moduleRules(S)}\n\n=== ESTADO ===\n${stateBlock(S)}\n\n=== MEMÓRIA ===\n${diaryBlock(S)}\n\n=== ANOTAÇÕES SECRETAS DO MESTRE (o jogador não vê; só revele o que for descoberto no jogo) ===\n${S.secrets || '(ainda vazias)'}\n\n=== CENAS DEPOIS DO RESUMO ===\n${recent || '(nenhuma)'}\n\n=== AGORA ===\n`;
+    if (kind === 'hero') return head + `O HERÓI ANTERIOR MORREU. O jogador criou outro herói neste mesmo mundo: ${S.hero.name}, ${S.hero.concept}.\n${innerBlock(S)}\nAtualize os segredos com write_secrets se o novo herói muda algo. Com update_state, defina o local inicial, 3 itens do herói e o vínculo dele com alguém do mundo${abilityAsk(S)}. Escreva a cena de entrada em até 3 parágrafos, depois do que aconteceu, numa situação que peça uma reação do herói.`;
+    if (kind === 'open') return head + `${innerBlock(S)}\n\nSESSÃO ZERO CONCLUÍDA. Prepare o mundo em segredo antes de narrar. Use write_secrets para guardar: o mistério ou conflito central e a resposta real; 3 facções com objetivos; 5 NPCs com motivação e um segredo cada; e o que acontece se o herói não fizer nada. Depois use update_state para definir o local inicial, 3 itens do herói, o vínculo dele com alguém do mundo e 2 ou 3 relógios de perigo (valor inicial 0 ou 1)${abilityAsk(S)}${rulesOf(S).progression === 'levels' ? ', e 1 missão inicial (mission) ligada ao que o herói quer' : ''}. Por fim escreva a cena de abertura em até 3 parágrafos, já no meio da ação, numa situação que peça uma reação do herói.`;
     if (kind === 'ooc') return head + `O JOGADOR FALA COM VOCÊ FORA DO PERSONAGEM: ${text}\n\nResponda como mestre, direto, em até 3 frases. Não narre cena nova, não faça o tempo passar e não revele segredos. Se ele apontar um erro no diário, corrija com fix_diary.`;
     const hints = narrationHints(S);
     return head + `AÇÃO DO JOGADOR: ${text}\n\nResolva a ação seguindo as regras e continue a história.${hints.length ? '\n\nATENÇÃO NESTA RESPOSTA\n' + hints.map(x => '- ' + x).join('\n') : ''}`;
   }
+
+  /* ---------- conversão e sugestões de habilidade ---------- */
+  function conversionPrompt(S, rules) {
+    const R = normRules(rules), T = { ...S, rules: R };
+    return `Uma campanha de RPG em andamento vai ganhar regras novas. Leia o que já aconteceu e proponha a ficha nova do herói, sem inventar fatos. Responda só com JSON, sem texto em volta, no formato:
+{"habilidades":[{"name":"nome","effect":"efeito em até 20 palavras","cost":1}],"perdidos":0,"motivo":"uma frase para o jogador"}
+- habilidades: até 4, só poderes ou técnicas que o herói JÁ mostrou na história. cost de 1 a 3 pelo tamanho do efeito.${R.power === 'none' || R.power === 'free' ? ' Nesta campanha, deixe a lista vazia.' : ''}
+- perdidos: ${hasPersonal(R) ? `quantos pontos de ${R.personalName} (de 6) o herói já perdeu pelo que aconteceu. Zero se nada indica perda. No máximo 5.` : '0.'}
+- motivo: explique em uma frase de onde veio a proposta. Não revele segredos.
+
+${moduleRules(T)}
+
+${stateBlock(T)}
+
+${diaryBlock(S)}
+
+CENAS:
+${S.log.map(fmtEntry).filter(Boolean).slice(-30).join('\n\n')}`;
+  }
+  function parseConversion(raw) {
+    const o = isObj(raw) ? raw : {};
+    const abilities = arr(o.habilidades).filter(a => isObj(a) && str(a.name)).slice(0, 4)
+      .map(a => ({ name: str(a.name).slice(0, 60), effect: str(a.effect).slice(0, 200), cost: clamp(int(a.cost, 1), 1, 3) }));
+    return { abilities, lost: clamp(int(o.perdidos, 0), 0, 5), reason: str(o.motivo).slice(0, 300) };
+  }
+  function abilityPrompt(S) {
+    return `Você é o mestre de uma campanha de RPG. O herói ganhou uma melhoria e pode aprender uma habilidade nova. Sugira 3 habilidades ligadas ao que aconteceu no jogo, diferentes das que ele já tem. Responda só com JSON, sem texto em volta: {"habilidades":[{"name":"nome","effect":"efeito em até 20 palavras","cost":1}]}. cost de 1 a 3 pelo tamanho do efeito. Não revele segredos.
+
+${moduleRules(S)}
+
+${stateBlock(S)}
+
+${diaryBlock(S)}`;
+  }
+  const parseAbilities = raw => parseConversion(raw).abilities.slice(0, 3);
 
   /* ---------- resumo ---------- */
   function compactPlan(S) {
@@ -306,7 +641,10 @@ ${S.log.map(fmtEntry).filter(Boolean).join('\n\n')}`;
     });
   }
 
-  return { STATS, LIMITS, OUT_TXT, clone, clamp, normName, outcomeOf, migrate, newCampaign, applyUpdate, applySecrets, beginTurn, keepBefore, drawDie, rollback, afterTurn, parseInput,
-    buildPrompt, narrationHints, compactPlan, applySummary, saveDecision, exportSave, importSave, codeReview, parseReview, reviewPrompt, applyReview };
+  return { STATS, LIMITS, MOD_LIMITS, OUT_TXT, RISKS, HARMS, LETHALITY, POWER, PROGRESSION, GENRES, LAST_TXT, LAST_ORDER,
+    clone, clamp, normName, outcomeOf, migrate, newCampaign, applyUpdate, applySecrets, beginTurn, keepBefore, drawDie, rollback, afterTurn, parseInput,
+    buildPrompt, narrationHints, compactPlan, applySummary, saveDecision, exportSave, importSave, codeReview, parseReview, reviewPrompt, applyReview,
+    normRules, rulesFor, rulesOf, guessGenre, hasEnergy, hasPersonal, statOf, newHero, convertRules, consequenceOf, canPush, pushCheck, applyCheck,
+    downed, lastChance, usePower, applyAdvance, conversionPrompt, parseConversion, abilityPrompt, parseAbilities, moduleRules };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;

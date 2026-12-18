@@ -1,9 +1,11 @@
-# Regras do jogo (v0.1)
+# Regras do jogo (v0.2: núcleo fixo + módulos)
 
 ## Personagem
-- Quatro atributos: Corpo, Mente, Lábia, Furtividade. Um vale +2, outro +1, os dois restantes 0.
-- Vida: 6 pontos. Em 0, o herói caiu; o mestre narra morte, captura ou inconsciência conforme a cena.
+- Quatro atributos: Corpo, Mente, Lábia, Furtividade. Um vale +2, outro +1, os dois restantes 0. Máximo +3 com melhorias.
+- Vida e Determinação vêm do módulo de letalidade. Vida zerada abre a última chance (abaixo).
 - Itens (até 30), um vínculo com alguém do mundo, e o local atual.
+- O herói por dentro (opcional, na Sessão Zero): quem ainda importa para ele, o que teme perder, o que quer no fim. Em branco, o mestre decide em segredo.
+- Limites: o que não aparece no jogo, e o que só acontece fora de cena.
 
 ## Teste
 Role 2d6 e some o atributo.
@@ -14,8 +16,76 @@ Role 2d6 e some o atributo.
 | 7 a 9 | Sucesso com custo ou complicação |
 | 6 ou menos | Falha, e o mundo avança |
 
-O mestre só pede teste para ação arriscada com resultado incerto, e nunca repete a rolagem da mesma ação.
+O mestre só pede teste quando a falha muda alguma coisa. Uma tentativa, um teste: repetir o mesmo objetivo na cena exige que algo tenha mudado.
 Com "Eu mesmo toco para rolar os dados" ligado, a rolagem espera o toque do jogador (ou 90 s).
+
+### Risco antes do dado (núcleo, igual em toda campanha)
+1. O mestre declara o risco e a consequência antes do dado. Os dois aparecem no cartão do teste.
+2. Risco desesperado: o jogo para e o jogador escolhe entre **Rolar 2d6** e **Mudar de ideia**. Mudar de ideia desfaz a jogada e devolve a ação para a caixa de texto. Sem resposta em 2 minutos, a jogada também é desfeita.
+3. O código aplica a consequência declarada; o mestre não consegue esquecer ou suavizar a falha.
+4. Depois do dado, se o resultado não for sucesso pleno, o jogador pode gastar 1 Determinação para subir um nível (ou aceitar; sem toque em 90 s, aceita). Nunca na última chance.
+
+| Risco | Na falha | No sucesso com custo |
+|---|---|---|
+| Controlado | Complicação ou 1 segmento de relógio | Complicação pequena |
+| Arriscado | 1 de vida, ferimento leve, 2 segmentos ou perda de item | 1 segmento ou complicação |
+| Desesperado | 2 de vida, ferimento grave, 3 segmentos ou captura | 1 de vida, ferimento leve ou 2 segmentos |
+
+O mestre escolhe o tipo de dano (`harm`); o tamanho vem da tabela. Dano que não cabe no nível vira complicação.
+
+### Ferimentos, descanso e morte
+- **Ferimento** tem nome e tira 1 de um atributo enquanto estiver aberto. O leve sai com descanso; o grave exige tratamento e tempo. Com 3 ferimentos abertos, o próximo zera a vida.
+- **Descanso** recupera 2 de vida, 1 Determinação, os ferimentos leves, a energia e os usos de habilidade. Em troca, cada relógio de perigo avança 1 (menos o da dívida de poder) e uma facção age.
+- **Vida zerada** abre a última chance: 2d6 sem atributo e sem Determinação, rolados pelo código. O resultado segue a letalidade.
+- **Se o herói morrer**, o mestre escreve um epílogo. Depois, o jogador pode criar outro herói no mesmo mundo, com diário, NPCs, relógios e segredos mantidos, ou encerrar pela opção Nova campanha.
+
+## Módulos (escolhidos na Sessão Zero)
+
+### Letalidade
+| Nível | Vida | Determinação | Última chance: 10+ | 7 a 9 | 6 ou menos |
+|---|---|---|---|---|---|
+| Heroica | 6 | 3 | Escapa com 1 de vida | Sobrevive com sequela | Perda grave, sem morte |
+| Dramática | 6 | 2 | Escapa com 1 de vida | Sobrevive com sequela | Morre |
+| Brutal | 4 | 1 | Sobrevive com sequela | Morre | Morre |
+
+Sequela é a perda permanente de 1 ponto em um atributo, com um motivo na história (o mestre escolhe e registra). Na última chance, 6 ou menos sai em 15 de 36 combinações (42%).
+
+### Poder (o nome do recurso é livre: mana, chakra, fé, bateria)
+| Tipo | Como se paga | Quando acaba |
+|---|---|---|
+| Nenhum | Não há poderes | – |
+| Energia | 1 a 3 pontos por uso, de uma reserva de 6 | Não usa até descansar |
+| Usos por descanso | Cada habilidade funciona uma vez | Volta ao descansar |
+| Custo pessoal | 1 ponto de sanidade, memória ou humanidade, de 6 | Não volta com descanso; em 0, abre a última chance |
+| Livre com preço | O jogador descreve o efeito e o mestre diz o preço antes do teste | Não acaba; a dívida vira um relógio de 6 |
+| Energia e custo pessoal | Energia; quando ela acaba, o custo pessoal paga | Como os dois |
+
+Cada habilidade tem nome, efeito e custo na ficha. Limite: 8. O mestre só cria habilidades na abertura (e na conversão); depois, elas vêm das melhorias.
+
+### Progressão
+| Tipo | Como o herói cresce |
+|---|---|
+| Níveis e missões | Missão cumprida dá 1 a 3 XP; descoberta importante dá 1. A cada 5 XP, um nível, até o 10 |
+| Marcos | Uma melhoria ao fechar cada arco da história |
+| Nenhuma | O herói muda por itens, vínculos e cicatrizes |
+
+Ao subir de nível ou fechar um marco, o jogador escolhe na ficha: +1 em um atributo (máximo +3), uma habilidade nova (o mestre sugere três, ou o jogador descreve a sua) ou +1 na reserva de poder. Missão tem objetivo, recompensa, consequência de falhar e prazo opcional em relógio (até 6 missões).
+
+### Sugestão por gênero
+| Gênero | Poder | Progressão | Letalidade |
+|---|---|---|---|
+| Fantasia sombria | Usos por descanso | Marcos | Dramática |
+| Aventura e fantasia heroica | Energia (mana) | Níveis e missões | Heroica |
+| Terror e investigação | Custo pessoal (sanidade) | Nenhuma | Brutal |
+| Noir e suspense realista | Nenhum | Marcos | Dramática |
+| Super-herói e anime | Energia | Níveis e missões | Heroica |
+| Ocultismo urbano | Livre com preço | Marcos | Dramática |
+| Sistema ou Janela | Energia e custo pessoal (memória) | Níveis e missões | Dramática |
+
+A ficha mostra só os módulos ativos.
+
+## Campanha de antes da etapa 2
+Ao abrir, a página oferece "Regras novas para esta campanha": sugere o gênero pelo texto do mundo, o mestre propõe as habilidades que o herói já mostrou e quanto do custo pessoal já perdeu, e o jogador confirma ou desmarca. Antes de aplicar, uma cópia vai para Campanhas guardadas. O herói começa no nível 1; vida, turno, diário e história ficam iguais. "Agora não" mantém só o núcleo (sem Determinação, poderes nem progressão) e a pergunta volta na próxima abertura ou pelo menu.
 
 ## Oráculo
 Pergunta de sim ou não sobre algo que o mundo ainda não definiu. Role 1d6: 1–2 não; 3–4 sim, mas com complicação; 5–6 sim.

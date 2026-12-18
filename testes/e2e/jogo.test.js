@@ -19,10 +19,15 @@ function confere(ok, msg) {
   console.log((ok ? 'ok   ' : 'FALHA') + ' ' + msg);
   if (!ok) falhas++;
 }
-// A jogada acabou quando não há botão Parar nem "pensando".
+// A jogada acabou quando não há botão Parar nem "pensando". Se o jogo oferecer Determinação, aceita o resultado.
 async function esperaParar(page) {
   await page.waitForTimeout(150);
-  await page.waitForFunction(() => !document.querySelector('#b-stop:not(.hidden)') && !document.querySelector('.thinking'));
+  for (let i = 0; i < 400; i++) {
+    const aceitar = page.locator('#log-col button', { hasText: 'Aceitar' });
+    if (await aceitar.count()) await aceitar.first().click();
+    if (await page.evaluate(() => !document.querySelector('#b-stop:not(.hidden)') && !document.querySelector('.thinking'))) break;
+    await page.waitForTimeout(50);
+  }
   await page.waitForTimeout(250);
 }
 async function jogar(page, texto) {
@@ -55,6 +60,7 @@ const botaoMenu = (page, texto) => page.locator('#menu-box button', { hasText: t
 
     // Sessão zero e abertura
     await page.click('#presets .chip:nth-child(2)');
+    await page.selectOption('#f-kind', 'heroica');   // vida 6, como nos testes de antes da etapa 2
     await page.click('#b-start');
     await page.waitForFunction(() => document.querySelectorAll('.gm').length >= 1);
     await esperaParar(page);

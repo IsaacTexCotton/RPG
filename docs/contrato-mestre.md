@@ -1,20 +1,21 @@
 # Contrato do mestre
 
-O texto completo do prompt está em `app/engine.js` (constante `RULES` e funções `buildPrompt`, `narrationHints`, `compactPlan`, `reviewPrompt`). Este arquivo descreve o contrato; mudou um, mude o outro. Os testes de prompt em `testes/unitarios/motor.test.js` guardam as frases centrais.
+O texto completo do prompt está em `app/engine.js` (constante `RULES` e funções `buildPrompt`, `moduleRules`, `moduleState`, `narrationHints`, `compactPlan`, `reviewPrompt`, `conversionPrompt`, `abilityPrompt`). Este arquivo descreve o contrato; mudou um, mude o outro. Os testes de prompt em `testes/unitarios/motor.test.js` guardam as frases centrais.
 
 ## Como cada jogada é montada
 O `sample` do claude.ai não tem memória. A cada jogada a página envia, numa só mensagem:
-regras, estado visível (herói, vida, itens, local, relógios), memória (resumo, fatos, pessoas, fios abertos),
+regras, regras desta campanha (só os módulos ativos), estado visível (herói, atributos já com ferimentos, vida, Determinação, ferimentos, poder, habilidades, nível e missões, itens, local, relógios), memória (resumo, fatos, pessoas, fios abertos),
 anotações secretas do mestre, as cenas depois do resumo (até 48 entradas) e a ação do jogador. Se a última narração foi longa, as duas últimas
 terminaram com a mesma pergunta ou a cena está parada há 3 turnos, a página acrescenta um aviso curto em "ATENÇÃO NESTA RESPOSTA".
 
 ## Ferramentas (executadas pela página)
 | Ferramenta | O que faz | Efeito |
 |---|---|---|
-| `roll_check(attribute, reason, stakes)` | 2d6 + atributo | Cartão de rolagem na tela; devolve dados, modificador, total e resultado |
+| `roll_check(attribute, reason, risk, consequence, harm, clock?, item?, wound?, wound_stat?)` | 2d6 + atributo, com risco declarado | Cartão com risco e consequência; no desesperado, o jogador pode mudar de ideia; depois do dado, pode gastar Determinação. O código aplica o dano e devolve dados, total, resultado final e `consequencia_aplicada` |
+| `use_power(ability, effect?, price?)` | Usa um poder (só se a campanha tiver poder) | Cobra energia, uso, custo pessoal ou dívida; `ok:false` se não puder |
 | `roll_dice(count, sides, reason)` | Dados soltos | Linha na tela; devolve dados e soma |
 | `ask_oracle(question)` | d6 de sim/não | Linha na tela; devolve a resposta |
-| `update_state(...)` | Vida, itens, local, vínculo, relógios, fatos, NPCs, fios | Atualiza ficha e diário; linha na tela para mudanças visíveis |
+| `update_state(...)` | Vida, itens, local, vínculo, relógios, fatos, NPCs, fios; ferimentos (`wound`, `heal_wounds`), descanso (`rest`), XP e missões (`xp`, `mission`, `complete_mission`, `mission_xp`, `fail_mission`), marcos (`milestone`), sequela e perda grave pedidas pela última chance (`sequel`, `grave_loss`), habilidades iniciais só na abertura (`add_abilities`) | Atualiza ficha e diário; linha na tela para mudanças visíveis. Vida ou custo pessoal zerado rola a última chance e devolve `ultima_chance` e `aconteceu` |
 | `write_secrets(text, mode)` | Anotações secretas (até 9000 caracteres) | Nunca aparece na tela |
 | `fix_diary(...)` | Só na conversa fora do personagem: corrige NPC, fato ou fio do diário | Não muda a história nem a ficha |
 
@@ -22,11 +23,20 @@ O jogador fala com o mestre fora do personagem escrevendo entre `((  ))`. Isso n
 
 ## Regras de conduta do mestre
 1. Nunca decide o que o herói faz, diz ou sente.
-2. Chama as ferramentas antes de narrar; a resposta final é só narração, sem números de dados nem ficha.
-3. Falha muda a situação; não dá vantagem sem motivo; o mundo e os relógios avançam.
-4. Não lista opções; termina perguntando o que o herói faz.
-5. Não revela segredo antes de o jogador descobrir.
-6. Cenas de até 3 parágrafos e cerca de 180 palavras; sem nomes e frases batidas; respeita os limites do jogador.
+2. Declara o risco e a consequência antes do dado e não aplica de novo o dano que o teste já aplicou. Respeita o resultado final (com Determinação).
+3. Chama as ferramentas antes de narrar; a resposta final é só narração, sem números de dados nem ficha.
+4. Falha muda a situação; não dá vantagem sem motivo; o mundo e os relógios avançam.
+5. Não lista opções; termina perguntando o que o herói faz.
+6. Não revela segredo antes de o jogador descobrir.
+7. Cenas de até 3 parágrafos e cerca de 180 palavras; sem nomes e frases batidas; respeita os limites do jogador.
 
 ## Falhas tratadas pela página
 Erro do mestre: o estado volta ao de antes da jogada e o texto volta para a caixa; os dados já rolados ficam guardados e são usados de novo na repetição. Botão Parar cancela. Resposta vazia conta como erro.
+
+## Aberturas
+- `open`: Sessão Zero concluída. Recebe as respostas do herói por dentro; prepara segredos, local, itens, vínculo, relógios e, conforme os módulos, 2 habilidades iniciais e 1 missão.
+- `hero`: o herói anterior morreu; apresenta o novo herói no mesmo mundo.
+
+## Pedidos em JSON (fora da jogada)
+- Conversão de campanha antiga (`conversionPrompt`): `{"habilidades":[...],"perdidos":n,"motivo":"..."}`. Só habilidades que o herói já mostrou; o jogador confirma cada uma.
+- Sugestão de habilidade na melhoria (`abilityPrompt`): `{"habilidades":[3 itens]}`. O jogador escolhe ou descreve a sua.
