@@ -166,3 +166,29 @@ test('C3: recompensa de missão cumprida fica no fato e num fio aberto até ser 
   const T = nova('sistema'), n = missao(T, { reward: '' }); E.applyUpdate(T, { complete_mission: n.id });
   assert.equal(T.diary.threads.length, 0, 'sem recompensa, sem fio');
 });
+
+const pordentro = { matters: 'a irmã Júlia', fears: 'esquecer o rosto da irmã', wants: 'pagar a cura dela' };
+
+test('C4: "o herói por dentro" vai ao mestre em toda jogada, não só na abertura', () => {
+  const S = nova('sistema', pordentro);
+  for (const [kind, txt] of [['turn', 'x'], ['ooc', 'dúvida']]) {
+    const p = E.buildPrompt(S, kind, txt);
+    assert.match(p, /O HERÓI POR DENTRO \(respostas do jogador; use contra e a favor dele\): importa: a irmã Júlia · teme perder: esquecer o rosto da irmã · quer no fim: pagar a cura dela/, kind);
+  }
+  const abertura = E.buildPrompt(S, 'open');
+  assert.equal(abertura.split('esquecer o rosto da irmã').length - 1, 1, 'na abertura aparece uma vez só, com as instruções');
+  assert.equal(E.buildPrompt(E.newHero(S, { name: 'Lia', concept: 'c', top: 'Corpo', second: 'Mente', fears: 'o escuro' }), 'hero').split('o escuro').length - 1, 1);
+  const T = nova('sistema', { matters: '', fears: 'altura', wants: '' });
+  assert.match(E.buildPrompt(T, 'turn', 'x'), /O HERÓI POR DENTRO [^\n]*: teme perder: altura\n/, 'só o que foi respondido');
+  assert.doesNotMatch(E.buildPrompt(nova(), 'turn', 'x'), /O HERÓI POR DENTRO/, 'em branco: o mestre decide em segredo, nada a mostrar');
+});
+
+test('C4: mudanças da ficha (itens, vida, missões) entram nas cenas do prompt e no resumo', () => {
+  const S = nova();
+  S.log = [{ id: 'a', kind: 'gm', text: 'O ladrão some na multidão.' }, { id: 'b', kind: 'sys', text: 'Perdeu: amuleto da irmã · Vida −1' }];
+  assert.match(E.buildPrompt(S, 'turn', 'x'), /O ladrão some na multidão\.\n\n\[MUDANÇA NA FICHA: Perdeu: amuleto da irmã · Vida −1\]/);
+  S.log = Array.from({ length: 49 }, (_, i) => i === 3 ? { id: 's', kind: 'sys', text: 'Item: chave do porão' } : { id: 'e' + i, kind: 'gm', text: 'cena ' + i });
+  const plan = E.compactPlan(S);
+  assert.match(plan.prompt, /\[MUDANÇA NA FICHA: Item: chave do porão\]/);
+  assert.match(plan.prompt, /itens ganhos e perdidos/);
+});

@@ -4,7 +4,7 @@
 - Quatro atributos: Corpo, Mente, Lábia, Furtividade. Um vale +2, outro +1, os dois restantes 0. Máximo +3 com melhorias.
 - Vida e Determinação vêm do módulo de letalidade. Vida zerada abre a última chance (abaixo).
 - Itens (até 30), um vínculo com alguém do mundo, e o local atual.
-- O herói por dentro (opcional, na Sessão Zero): quem ainda importa para ele, o que teme perder, o que quer no fim. Em branco, o mestre decide em segredo.
+- O herói por dentro (opcional, na Sessão Zero): quem ainda importa para ele, o que teme perder, o que quer no fim. Em branco, o mestre decide em segredo. As respostas dadas vão ao mestre em toda jogada, não só na abertura.
 - Limites: o que não aparece no jogo, e o que só acontece fora de cena.
 
 ## Teste
@@ -99,4 +99,4 @@ O mestre pode rolar `NdX` (até 10 dados, 2 a 100 lados) para dano ou tabelas. S
 ## Memória
 O mestre registra fatos, pessoas e fios abertos. Com 49 entradas no log, tudo menos as 24 mais novas vira um resumo de até 350 palavras (até 4000 caracteres). Limites: 60 fatos, 20 fios abertos, 40 NPCs, 8 relógios.
 Os fatos que o próprio jogo registra (missão cumprida ou falhada, marco, sequela, perda grave, relógio completo, última chance, morte do herói) são sempre guardados e inteiros, mesmo acima de 60. Acima do limite, o mestre é avisado em toda jogada e não cria fato novo até juntar ou remover os superados. Marco, motivo da sequela e perda grave têm até 200 caracteres: mais que isso, o mestre recebe um aviso e reescreve, e nada é aplicado pela metade.
-Cada NPC tem lembranças do que o herói fez (promessa, dívida, ofensa, favor), com o turno, que aparecem no diário. Elas só crescem: quando o mestre troca a nota, o desejo ou o olhar de um NPC, o texto anterior vira lembrança sozinho. Com 8 lembranças, o mestre junta as antigas numa só antes de guardar outra. Corrigir um erro do diário fora do personagem não vira lembrança.
+Cada NPC tem lembranças do que o herói fez (promessa, dívida, ofensa, favor), com o turno, que aparecem no diário. Elas só crescem: quando o mestre troca a nota, o desejo ou o olhar de um NPC, o texto anterior vira lembrança sozinho. Com 8 lembranças, o mestre junta as antigas numa só antes de guardar outra. As mudanças na ficha (itens, vida, ferimentos, missões, relógios) entram nas cenas que o mestre lê e no material do resumo, que deve preservar itens ganhos e perdidos e missões. Corrigir um erro do diário fora do personagem não vira lembrança.

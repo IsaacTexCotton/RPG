@@ -500,10 +500,12 @@ FERRAMENTAS
     if (e.kind === 'roll') return `[ROLAGEM ${e.attr}${e.reason ? ' (' + e.reason + ')' : ''}${RISKS[e.risk] ? ', risco ' + RISKS[e.risk].toLowerCase() : ''}: ${arr(e.dice).join('+') || '?'} ${e.mod >= 0 ? '+' : ''}${e.mod} = ${e.total} → ${OUT_TXT[e.out] || '?'}${e.pushed ? ' (com Determinação; era ' + OUT_TXT[e.pushed] + ')' : ''}${e.lastText ? ': ' + e.lastText : ''}${e.applied ? '. ' + e.applied : ''}]`;
     if (e.kind === 'oracle') return `[ORÁCULO "${e.q}": ${e.r}]`;
     if (e.kind === 'dice') return '[' + e.text + ']';
+    if (e.kind === 'sys') return '[MUDANÇA NA FICHA: ' + e.text + ']';
     return null;
   }
   const numbered = l => l.map(x => `#${x.id} ${x.text}`).join('\n') || '(nenhum)';
-  function stateBlock(S) {
+  // inner: as respostas do herói por dentro vão em toda jogada; na abertura e no herói novo, o innerBlock já as traz com as instruções.
+  function stateBlock(S, inner = true) {
     const h = S.hero;
     return `CAMPANHA: ${S.title}
 MUNDO: ${S.genre}
@@ -515,9 +517,13 @@ ATRIBUTOS: ${STATS.map(n => { const e = statOf(S, n); return n + ' ' + sign(e) +
 VIDA: ${h.hp}/${h.hpMax}
 ${moduleState(S)}
 ITENS: ${h.items.join('; ') || 'nenhum'}
-VÍNCULO: ${h.bond || 'ainda não definido'}
+VÍNCULO: ${h.bond || 'ainda não definido'}${inner ? innerLine(S) : ''}
 LOCAL: ${S.location || 'ainda não definido'}
 RELÓGIOS: ${S.clocks.map(c => `#${c.id} ${c.name} ${c.value}/${c.max}`).join('; ') || 'nenhum'}`;
+  }
+  function innerLine(S) {
+    const i = S.inner || {}, l = [['importa', i.matters], ['teme perder', i.fears], ['quer no fim', i.wants]].filter(([, a]) => str(a));
+    return l.length ? '\nO HERÓI POR DENTRO (respostas do jogador; use contra e a favor dele): ' + l.map(([q, a]) => `${q}: ${str(a)}`).join(' · ') : '';
   }
   const sign = n => (n >= 0 ? '+' : '') + n;
   const deadline = (S, m) => { const c = S.clocks.find(x => x.id === m.clock); return c ? ` | prazo: relógio #${c.id} ${c.value}/${c.max}` : ''; };
@@ -596,7 +602,7 @@ ${numbered(d.threads)}`;
   }
   function buildPrompt(S, kind, text) {
     const recent = S.log.map(fmtEntry).filter(Boolean).join('\n\n');
-    const head = `${RULES}\n\n${moduleRules(S)}\n\n=== ESTADO ===\n${stateBlock(S)}\n\n=== MEMÓRIA ===\n${diaryBlock(S)}\n\n=== ANOTAÇÕES SECRETAS DO MESTRE (o jogador não vê; só revele o que for descoberto no jogo) ===\n${S.secrets || '(ainda vazias)'}\n\n=== CENAS DEPOIS DO RESUMO ===\n${recent || '(nenhuma)'}\n\n=== AGORA ===\n`;
+    const head = `${RULES}\n\n${moduleRules(S)}\n\n=== ESTADO ===\n${stateBlock(S, kind !== 'open' && kind !== 'hero')}\n\n=== MEMÓRIA ===\n${diaryBlock(S)}\n\n=== ANOTAÇÕES SECRETAS DO MESTRE (o jogador não vê; só revele o que for descoberto no jogo) ===\n${S.secrets || '(ainda vazias)'}\n\n=== CENAS DEPOIS DO RESUMO ===\n${recent || '(nenhuma)'}\n\n=== AGORA ===\n`;
     if (kind === 'hero') return head + `O HERÓI ANTERIOR MORREU. O jogador criou outro herói neste mesmo mundo: ${S.hero.name}, ${S.hero.concept}.\n${innerBlock(S)}\nAtualize os segredos com write_secrets se o novo herói muda algo. Com update_state, defina o local inicial, 3 itens do herói e o vínculo dele com alguém do mundo${abilityAsk(S)}. Escreva a cena de entrada em até 3 parágrafos, depois do que aconteceu, numa situação que peça uma reação do herói.`;
     if (kind === 'open') return head + `${innerBlock(S)}\n\nSESSÃO ZERO CONCLUÍDA. Prepare o mundo em segredo antes de narrar. Use write_secrets para guardar: o mistério ou conflito central e a resposta real; 3 facções com objetivos; 5 NPCs com motivação e um segredo cada; e o que acontece se o herói não fizer nada. Depois use update_state para definir o local inicial, 3 itens do herói, o vínculo dele com alguém do mundo e 2 ou 3 relógios de perigo (valor inicial 0 ou 1)${abilityAsk(S)}${rulesOf(S).progression === 'levels' ? ', e 1 missão inicial (mission) ligada ao que o herói quer' : ''}. Por fim escreva a cena de abertura em até 3 parágrafos, já no meio da ação, numa situação que peça uma reação do herói.`;
     if (kind === 'ooc') return head + `O JOGADOR FALA COM VOCÊ FORA DO PERSONAGEM: ${text}\n\nResponda como mestre, direto, em até 3 frases. Não narre cena nova, não faça o tempo passar e não revele segredos. Se ele apontar um erro no diário, corrija com fix_diary.`;
@@ -643,7 +649,7 @@ ${diaryBlock(S)}`;
   function compactPlan(S) {
     if (S.log.length < COMPACT_AT) return null;
     const old = S.log.slice(0, S.log.length - COMPACT_KEEP);
-    return { ids: old.map(e => e.id), prompt: `Você mantém a memória de uma campanha de RPG. Junte o RESUMO ATUAL com os TRECHOS abaixo num novo resumo corrido, em português, com até 350 palavras. Preserve: nomes, promessas e dívidas, ferimentos, o que o herói sabe e suspeita, onde cada NPC e facção está e o que querem. O final é a parte mais importante: se faltar espaço, encurte o começo da história. Não registre ação pendente nem frases como "ainda não foi narrado": a história continua depois destes trechos. Não invente nada. Responda só com o resumo.\n\nRESUMO ATUAL:\n${S.diary.summary || '(vazio)'}\n\nTRECHOS:\n${old.map(fmtEntry).filter(Boolean).join('\n\n')}` };
+    return { ids: old.map(e => e.id), prompt: `Você mantém a memória de uma campanha de RPG. Junte o RESUMO ATUAL com os TRECHOS abaixo num novo resumo corrido, em português, com até 350 palavras. Preserve: nomes, promessas e dívidas, ferimentos, itens ganhos e perdidos, missões, o que o herói sabe e suspeita, onde cada NPC e facção está e o que querem. O final é a parte mais importante: se faltar espaço, encurte o começo da história. Não registre ação pendente nem frases como "ainda não foi narrado": a história continua depois destes trechos. Não invente nada. Responda só com o resumo.\n\nRESUMO ATUAL:\n${S.diary.summary || '(vazio)'}\n\nTRECHOS:\n${old.map(fmtEntry).filter(Boolean).join('\n\n')}` };
   }
   function applySummary(S, ids, text) {
     const t = str(text), have = new Set(S.log.map(e => e.id));

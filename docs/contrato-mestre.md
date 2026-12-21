@@ -4,8 +4,8 @@ O texto completo do prompt está em `app/engine.js` (constante `RULES` e funçõ
 
 ## Como cada jogada é montada
 O `sample` do claude.ai não tem memória. A cada jogada a página envia, numa só mensagem:
-regras, regras desta campanha (só os módulos ativos), estado visível (herói, atributos já com ferimentos, vida, Determinação, ferimentos, poder, habilidades, nível e missões, itens, local, relógios), memória (resumo, fatos, pessoas, fios abertos),
-anotações secretas do mestre, as cenas depois do resumo (até 48 entradas) e a ação do jogador. Se a última narração foi longa, as duas últimas
+regras, regras desta campanha (só os módulos ativos), estado visível (herói, o herói por dentro quando o jogador respondeu, atributos já com ferimentos, vida, Determinação, ferimentos, poder, habilidades, nível e missões, itens, local, relógios), memória (resumo, fatos, pessoas, fios abertos),
+anotações secretas do mestre, as cenas depois do resumo (até 48 entradas, com as mudanças na ficha como `[MUDANÇA NA FICHA: …]`) e a ação do jogador. Se a última narração foi longa, as duas últimas
 terminaram com a mesma pergunta ou a cena está parada há 3 turnos (e, quando há mais de 60 fatos, o título FATOS traz o aviso de juntar ou remover), a página acrescenta um aviso curto em "ATENÇÃO NESTA RESPOSTA".
 
 ## Ferramentas (executadas pela página)

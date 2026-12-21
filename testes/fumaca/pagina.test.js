@@ -70,6 +70,7 @@ const pips = P => P.$$('.pip.on').length;
   confere(P.$('.roll .risk') && P.$('.roll .risk').textContent === 'Risco: Arriscado', 'cartão mostra o risco');
   confere(P.$('.roll .cq').textContent === 'Se falhar: ser descoberto', 'cartão mostra a consequência');
   confere(pips(P) === 4, 'vida cai de 6 para 4');
+  confere(P.w.__prompts.at(-1).includes('quer no fim: salvar a vila'), 'resposta do herói por dentro vai ao mestre também na jogada');
 
   // 3. Desesperado: mudar de ideia devolve a ação
   const rolls = P.$$('.roll').length;
