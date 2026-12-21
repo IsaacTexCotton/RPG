@@ -4,8 +4,8 @@ Critério da tabela: simular 1 herói contra 1, 2, 3 e 6 inimigos por papel, e a
 dá (Fácil, Normal, Difícil) cair na faixa de vitória do núcleo. Também mede: criatura acima do Tier do herói, multidões
 de Tier baixo, o chefe e sua ação extra, o Controle em grupo e o herói abaixo do teto.
 
-Herói de referência: o montado ao máximo (escolha do Isaac em 21/12/2026). Faixas de vitória (suposição, ver o
-núcleo): Fácil 92% ou mais, Normal 75% a 92%, Difícil 50% a 75%, Mortal abaixo de 50%. Folga de 3 pontos para o
+Herói de referência: o montado ao máximo (escolha do Isaac em 21/12/2026). Faixas de vitória (confirmadas
+pelo Isaac em 21/12/2026): Fácil 92% ou mais, Normal 75% a 92%, Difícil 50% a 75%, Mortal abaixo de 50%. Folga de 3 pontos para o
 ruído de sorteio: com 1500 lutas, 2 desvios dão 2,6 pontos perto de 50%.
 
 Rodar de dentro de simulacao/:  python3 tarefa3.py [semente]     (cerca de 2 minutos)

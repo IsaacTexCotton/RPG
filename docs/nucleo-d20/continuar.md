@@ -13,7 +13,7 @@ Estado em 21/12/2026. O núcleo está em `nucleo-d20.md` (**revisão 21**). **Ta
 | 6 | Só depois: decidir com o Isaac como o d20 entra no jogo (substitui ou convive com o 2d6) e abrir a tarefa de motor | Decisão registrada em `decisoes.md` |
 
 ## Achados abertos da tarefa 3 (decidir antes ou junto da tarefa 4)
-- **Faixas de vitória** (Fácil 92%+, Normal 75–92%, Difícil 50–75%, Mortal abaixo de 50%): propostas como 95%+, 80–90% e 55–70%; o Isaac não comentou, e eu as tornei contíguas porque as originais tinham buracos. Confirmar com ele.
+- **Faixas de vitória** (Fácil 92%+, Normal 75–92%, Difícil 50–75%, Mortal abaixo de 50%): propostas como 95%+, 80–90% e 55–70% e tornadas contíguas porque as originais tinham buracos. **Confirmadas pelo Isaac em 21/12/2026.**
 - Todas as medições da tarefa 3 são de uma luta com Vida e Reserva cheias. A tarefa 4 (lutas por descanso) precisa usar o orçamento: 3 lutas Normais seguidas sem descanso não foram medidas.
 - Nos Tiers 2 e 3 o orçamento sai até um degrau mais fácil (6 de 288 células); aceito e escrito como regra.
 - A política do herói nas simulações (Área com 2 capangas ou 3 inimigos; alvo pela ameaça por ponto de Vida) é uma só; um jogador que joga pior acha as lutas mais duras.

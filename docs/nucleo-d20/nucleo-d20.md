@@ -475,7 +475,7 @@ Limites conhecidos: (1) o Controle foi medido em duelo, onde ele vale menos; em 
 | Multidões | 2 Tiers abaixo = ½ ponto, até 12 por luta; 3+ abaixo = 0 | 12: 97% a 100%; 20: 55% a 100%, dependendo do Tier; 3 abaixo: nenhum dano |
 | Herói abaixo do teto | Déficit 1 a 2: pode sair um degrau mais difícil; 3 a 5: um degrau; mais de 5: dois | Déficit 3 acerta a faixa nos 15 casos; déficit 5 fica entre um e dois degraus |
 
-Faixas de vitória: propus ao Isaac Fácil 95% ou mais, Normal 80% a 90% e Difícil 55% a 70%; ele não comentou. Essas faixas têm buracos (90% a 95% e 70% a 80%), e uma luta que caísse neles ficaria sem dificuldade. Usei faixas contíguas com os mesmos centros: Fácil 92% ou mais, Normal 75% a 92%, Difícil 50% a 75%, Mortal abaixo de 50%. **Suposição a confirmar com o Isaac.**
+Faixas de vitória: propus ao Isaac Fácil 95% ou mais, Normal 80% a 90% e Difícil 55% a 70%; ele não comentou. Essas faixas têm buracos (90% a 95% e 70% a 80%), e uma luta que caísse neles ficaria sem dificuldade. Usei faixas contíguas com os mesmos centros: Fácil 92% ou mais, Normal 75% a 92%, Difícil 50% a 75%, Mortal abaixo de 50%. **O Isaac confirmou essas faixas em 21/12/2026.**
 
 Regressão: o motor de grupo foi acrescentado no fim de `turnos.py`. A regra de diferença de Tier entrou no ataque, no dano e no Controle só quando os Tiers diferem, e a ação "nada" só existe para o chefe. `tarefa1.py`, `tarefa2.py` e `pe_altos.py` dão a mesma saída, número por número, de antes da mudança (semente 18).
 
