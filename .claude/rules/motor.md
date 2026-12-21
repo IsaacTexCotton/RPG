@@ -1,0 +1,11 @@
+---
+paths:
+  - "app/engine.js"
+  - "testes/unitarios/**"
+---
+- Regra de jogo nova entra no motor, com teste em `testes/unitarios/`. Nunca no `index.html`.
+- O motor vale no navegador (`Engine`) e no Node (`require`): sem DOM, sem rede, sem dependência.
+- As linhas são longas e densas: `npm run mapa -- nome` dá o intervalo; leia só ele.
+- O save continua `v: 2`; campo novo é opcional, e a página publicada precisa abrir a campanha sem ele (D13).
+- Mudou o prompt do mestre ou as ferramentas: atualize `docs/contrato-mestre.md` e registre em `docs/decisoes.md`.
+- Para reproduzir um erro, parta de `exemplos/campanha-curta.json` em vez de montar estado na mão.
