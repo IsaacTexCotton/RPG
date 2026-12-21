@@ -1,6 +1,6 @@
 # Continuar o núcleo d20
 
-Estado em 21/12/2026. O núcleo está em `nucleo-d20.md` (**revisão 21**). **Tarefas 1, 2 e 3 feitas** (falhas 1 a 4 corrigidas; turno, Controle, cura, Esgotamento, Assinatura, empilhamento; criaturas, papéis e orçamento de ameaça para o jogo solo), com `simulacao/tarefa1.py`, `tarefa2.py` e `tarefa3.py` passando. A tarefa 3 está na branch `claude/nucleo-d20-tarefa3` e aguarda a revisão do Isaac antes da tarefa 4. Nada disso entrou no motor.
+Estado em 21/12/2026. O núcleo está em `nucleo-d20.md` (**revisão 21**). **Tarefas 1, 2 e 3 feitas** (falhas 1 a 4 corrigidas; turno, Controle, cura, Esgotamento, Assinatura, empilhamento; criaturas, papéis e orçamento de ameaça para o jogo solo), com `simulacao/tarefa1.py`, `tarefa2.py` e `tarefa3.py` passando. A tarefa 3 está na branch `claude/nucleo-d20-tarefa3`; uma revisão independente achou 7 problemas, todos corrigidos e medidos de novo na mesma branch, e ela aguarda a revisão do Isaac antes da tarefa 4. Nada disso entrou no motor.
 
 ## Ordem das tarefas (uma por vez; cada uma traz o teste que prova que está pronta)
 | # | Tarefa | Teste que prova |
@@ -15,7 +15,9 @@ Estado em 21/12/2026. O núcleo está em `nucleo-d20.md` (**revisão 21**). **Ta
 ## Achados abertos da tarefa 3 (decidir antes ou junto da tarefa 4)
 - **Faixas de vitória** (Fácil 92%+, Normal 75–92%, Difícil 50–75%, Mortal abaixo de 50%): propostas como 95%+, 80–90% e 55–70% e tornadas contíguas porque as originais tinham buracos. **Confirmadas pelo Isaac em 21/12/2026.**
 - Todas as medições da tarefa 3 são de uma luta com Vida e Reserva cheias. A tarefa 4 (lutas por descanso) precisa usar o orçamento: 3 lutas Normais seguidas sem descanso não foram medidas.
-- Nos Tiers 2 e 3 o orçamento sai até um degrau mais fácil (6 de 288 células); aceito e escrito como regra.
+- Nos Tiers 2 e 3 o orçamento sai até um degrau mais fácil (9 de 300 células na semente 18); aceito e escrito como regra.
+- Suspeitas da revisão independente, sem prova: a Área sempre alcança todos os inimigos e o herói usa uma política só; um terreno que espalha os inimigos ou um jogador pior deixam as lutas mais duras. Vale medir na tarefa 4 ou no playtest.
+- A regra do herói abaixo do teto (déficit de 2 ou mais soma aos pontos) erra para o lado perigoso em 3 de 336 casos, todos com déficit 5.
 - A política do herói nas simulações (Área com 2 capangas ou 3 inimigos; alvo pela ameaça por ponto de Vida) é uma só; um jogador que joga pior acha as lutas mais duras.
 - O Controle do herói em grupo vale pouco (no máximo +5,5 pontos); se o Isaac quiser o Controle mais forte no jogo solo, isso é uma mudança de regra a medir.
 

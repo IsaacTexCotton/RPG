@@ -47,6 +47,7 @@ def rolar_ataque(me, ot, extra=0, truque=0, desv_extra=False, vant=False):
     circ = teto(extra + em['atk'] - eo['dfn']) + truque  # eo['dfn'] é negativo: ajuda quem ataca
     desv = desv_extra or em['desv'] or (REG['esgotamento'] and me['en'] <= 0)
     if ot['t'] - me['t'] >= 2: desv = True               # regra de diferença de Tier (só em grupo: no duelo os Tiers são iguais)
+    if me.get('desv_sempre'): desv = True                # capanga: ataca sempre com desvantagem (tarefa 3)
     n1, n2 = d20(), d20()
     if vant and not desv: nat = max(n1, n2)
     elif desv and not vant: nat = min(n1, n2)
@@ -244,8 +245,8 @@ def heroi_grupo(me, vivos):
     """Política sensata do herói sozinho:
     - 2 ou mais capangas vivos: Área na Potência 1 (o capanga cai com qualquer acerto);
     - 3 ou mais inimigos vivos: Área na Potência máxima;
-    - senão: habilidade mais forte no inimigo que mais ameaça por ponto de Vida que falta tirar
-      (golpe forte dele, cortado pela regra de diferença de Tier, dividido pela Vida que resta).
+    - senão: habilidade mais forte no inimigo cuja ameaça (golpe forte dele, cortado pela regra de diferença de Tier)
+      o golpe do herói mais reduz: ameaça x a fração da Vida restante que um golpe tira (no máximo 1).
     Nunca gasta o último ponto de energia."""
     capangas = sum(1 for c in vivos if c.get('papel') == 'capanga')
     if capangas >= 2 and me['en'] - (custo(1) + 1) >= 1: return dict(area=True, P=1)
@@ -253,7 +254,10 @@ def heroi_grupo(me, vivos):
     def ameaca(c):
         dif = me['t'] - c['t']
         f = 0 if dif >= 3 else 0.25 if dif == 2 else 1
-        return f * (c['base'] if c.get('papel') == 'capanga' else golpe(c['base'], c['P'])) * c.get('acoes', 1) / max(1, c['hp'])
+        meu = golpe(me['base'], me['P'] if me['en'] - custo(me['P']) >= 1 else 0)
+        meu = max(1, math.ceil(meu / 2)) if c['t'] - me['t'] == 2 else meu
+        forte = c['base'] if c.get('papel') == 'capanga' else golpe(c['base'], c['P'])
+        return f * forte * c.get('acoes', 1) * min(1.0, meu / max(1, c['hp']))
     alvo = max(range(len(vivos)), key=lambda i: ameaca(vivos[i]))
     a = atq_max(me, vivos[alvo]); a['alvo'] = alvo
     return a
@@ -300,7 +304,7 @@ def extra_escudo(me, ot):
 
 PAPEIS = {          # valores calibrados em tarefa3.py; mudar aqui muda o núcleo
     'padrao':  dict(atk=-2, dfn=-3, vida=1.0, reserva=1.0),           # herói de referência com ataque -2 e Defesa -3
-    'capanga': dict(atk=-2, dfn=-3, vida=0,   reserva=0),             # cai com qualquer acerto; golpe forte sem custo
+    'capanga': dict(atk=-2, dfn=-3, vida=0,   reserva=0),             # cai com qualquer acerto; golpe forte sem custo, sempre com desvantagem
     'elite':   dict(atk=-2, dfn=-3, vida=1.5, reserva=1.0),
     'chefe':   dict(atk=-2, dfn=-3, vida=1.2, reserva=2.0, acoes=2, extra=extra_escudo),
 }
@@ -310,32 +314,43 @@ def criatura(t, papel='padrao'):
     f = PAPEIS[papel]
     c = heroi_ref(t); c['atk'] += f['atk']; c['dfn'] += f['dfn']; c['papel'] = papel
     if papel == 'capanga':
-        c['hp'] = c['hpmax'] = 1; c['en'] = 0; c['pol'] = ataque_basico
+        c['hp'] = c['hpmax'] = 1; c['en'] = 0; c['pol'] = ataque_basico; c['desv_sempre'] = True
         c['base'] = golpe(c['base'], c['P'])                  # o ataque básico do capanga causa o dano do golpe forte
     else:
         c['hp'] = c['hpmax'] = round(f['vida'] * c['hpmax']); c['en'] = round(f['reserva'] * c['en'])
     if f.get('acoes', 1) > 1: c['acoes'] = f['acoes']; c['pol_extra'] = f['extra']
     return c
 
-# Orçamento de ameaça: pontos por criatura, pelo papel e por quantos Tiers ela está abaixo do herói.
-PONTOS = {          # (papel, Tiers abaixo do herói): pontos. 3 ou mais abaixo: 0 (não causa dano). Acima: fora do orçamento.
-    ('capanga', 0): 1,  ('capanga', 1): 0.5, ('capanga', 2): 0,
-    ('padrao', 0): 10,  ('padrao', 1): 6,    ('padrao', 2): 0.5,
-    ('elite', 0): 14,   ('elite', 1): 8,     ('elite', 2): 0.5,
-    ('chefe', 0): 14,   ('chefe', 1): 8,     ('chefe', 2): 0.5,
+# Orçamento de ameaça (revisão 21, refeito depois da revisão independente).
+# Criatura 2 ou mais Tiers abaixo do herói é sempre capanga. Criatura acima do herói fica fora do orçamento (Mortal).
+PONTOS = {          # (papel, Tiers abaixo do herói): pontos
+    ('padrao', 0): 10, ('padrao', 1): 6,
+    ('elite', 0): 13,  ('elite', 1): 7,
+    ('chefe', 0): 13,  ('chefe', 1): 8,
 }
-LIMITES = (8, 10, 14)   # Fácil até 8; Normal 9 a 10; Difícil 11 a 14; Mortal 15 ou mais
+CAPANGA = {         # Tiers abaixo: (pontos se a luta só tem capangas, pontos se há também um inimigo que não é capanga)
+    0: (1, 0.75), 1: (0.5, 0.5), 2: (0, 0),
+}
+LIMITE_CAPANGA_2 = 4    # capangas 2 Tiers abaixo junto de inimigo do mesmo Tier que não é capanga: no máximo 4
+LIMITES = (7, 10, 13)   # Fácil até 7; Normal acima de 7 até 10; Difícil acima de 10 até 13; Mortal acima de 13
 FAIXAS = {'Fácil': (92, 100), 'Normal': (75, 92), 'Difícil': (50, 75), 'Mortal': (0, 50)}   # % de vitória do herói de referência
 NOMES = ('Fácil', 'Normal', 'Difícil', 'Mortal')
 
-def pontos(t_heroi, inimigos):
-    """Soma do orçamento. inimigos = [(papel, Tier), ...]. Devolve None se alguma criatura está acima do herói."""
+def pontos(t_heroi, inimigos, deficit=0):
+    """Soma do orçamento. inimigos = [(papel, Tier), ...].
+    Devolve None se alguma criatura está acima do herói (fora do orçamento) ou se a luta passa do limite de capangas.
+    deficit: pontos de ataque + Defesa que o herói tem a menos que a referência (2 ou mais soma ao orçamento)."""
+    forte = any(p != 'capanga' and t_heroi - t < 2 for p, t in inimigos)
     s = 0
     for papel, t in inimigos:
         d = t_heroi - t
         if d < 0: return None
-        s += PONTOS.get((papel, d), 0) if d < 3 else 0
-    return s
+        if d >= 3: continue
+        if papel == 'capanga' or d == 2: s += CAPANGA[d][1 if forte else 0]
+        else: s += PONTOS[(papel, d)]
+    if any(p != 'capanga' and t_heroi == t for p, t in inimigos) and sum(1 for p, t in inimigos if t_heroi - t == 2) > LIMITE_CAPANGA_2:
+        return None
+    return s + (deficit if deficit >= 2 else 0)
 
 def dificuldade(s):
     if s is None: return 'Mortal'
