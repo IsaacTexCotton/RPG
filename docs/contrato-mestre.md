@@ -6,7 +6,7 @@ O texto completo do prompt está em `app/engine.js` (constante `RULES` e funçõ
 O `sample` do claude.ai não tem memória. A cada jogada a página envia, numa só mensagem:
 regras, regras desta campanha (só os módulos ativos), estado visível (herói, atributos já com ferimentos, vida, Determinação, ferimentos, poder, habilidades, nível e missões, itens, local, relógios), memória (resumo, fatos, pessoas, fios abertos),
 anotações secretas do mestre, as cenas depois do resumo (até 48 entradas) e a ação do jogador. Se a última narração foi longa, as duas últimas
-terminaram com a mesma pergunta ou a cena está parada há 3 turnos, a página acrescenta um aviso curto em "ATENÇÃO NESTA RESPOSTA".
+terminaram com a mesma pergunta ou a cena está parada há 3 turnos (e, quando há mais de 60 fatos, o título FATOS traz o aviso de juntar ou remover), a página acrescenta um aviso curto em "ATENÇÃO NESTA RESPOSTA".
 
 ## Ferramentas (executadas pela página)
 | Ferramenta | O que faz | Efeito |
@@ -15,7 +15,7 @@ terminaram com a mesma pergunta ou a cena está parada há 3 turnos, a página a
 | `use_power(ability, effect?, price?)` | Usa um poder (só se a campanha tiver poder) | Cobra energia, uso, custo pessoal ou dívida; `ok:false` se não puder |
 | `roll_dice(count, sides, reason)` | Dados soltos | Linha na tela; devolve dados e soma |
 | `ask_oracle(question)` | d6 de sim/não | Linha na tela; devolve a resposta |
-| `update_state(...)` | Vida, itens, local, vínculo, relógios, fatos, NPCs, fios; ferimentos (`wound`, `heal_wounds`), descanso (`rest`), XP e missões (`xp`, `mission`, `complete_mission`, `mission_xp`, `fail_mission`), marcos (`milestone`), sequela e perda grave pedidas pela última chance (`sequel`, `grave_loss`), habilidades iniciais só na abertura (`add_abilities`) | Atualiza ficha e diário; linha na tela para mudanças visíveis. Vida ou custo pessoal zerado rola a última chance e devolve `ultima_chance` e `aconteceu` |
+| `update_state(...)` | Vida, itens, local, vínculo, relógios, fatos, NPCs, fios; ferimentos (`wound`, `heal_wounds`), descanso (`rest`), XP e missões (`xp`, `mission`, `complete_mission`, `mission_xp`, `fail_mission`), marcos (`milestone`), sequela e perda grave pedidas pela última chance (`sequel`, `grave_loss`), habilidades iniciais só na abertura (`add_abilities`) | Atualiza ficha e diário; linha na tela para mudanças visíveis. Vida ou custo pessoal zerado rola a última chance e devolve `ultima_chance` e `aconteceu`. `milestone`, `sequel.reason` e `grave_loss` acima de 200 caracteres voltam com aviso e não são aplicados |
 | `write_secrets(text, mode)` | Anotações secretas (até 9000 caracteres) | Nunca aparece na tela |
 | `fix_diary(...)` | Só na conversa fora do personagem: corrige NPC, fato ou fio do diário | Não muda a história nem a ficha |
 

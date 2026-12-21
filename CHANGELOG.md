@@ -1,6 +1,7 @@
 # Mudanças
 
 ## Não publicado
+- **Correção C1 da revisão de memória:** os fatos que o próprio jogo registra (missão cumprida ou falhada, marco, sequela, perda grave, relógio completo, última chance, morte do herói) não somem mais quando o diário tem 60 fatos e não são mais cortados no meio. Acima do limite, o mestre é avisado em toda jogada. Marco, motivo da sequela e perda grave acima de 200 caracteres voltam ao mestre com aviso, sem nada aplicado pela metade. 4 testes novos (51 no total).
 - **Etapa 2: núcleo de risco e módulos** (branch `claude/etapa2-modulos`, ainda não publicada no artefato).
   - O mestre declara o risco (controlado, arriscado, desesperado) e a consequência antes do dado; o cartão mostra os dois, e o código aplica o dano.
   - Risco desesperado para a jogada: Rolar 2d6 ou Mudar de ideia (a ação volta para a caixa).

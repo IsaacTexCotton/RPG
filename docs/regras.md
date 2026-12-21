@@ -98,3 +98,4 @@ O mestre pode rolar `NdX` (até 10 dados, 2 a 100 lados) para dano ou tabelas. S
 
 ## Memória
 O mestre registra fatos, pessoas e fios abertos. Com 49 entradas no log, tudo menos as 24 mais novas vira um resumo de até 350 palavras (até 4000 caracteres). Limites: 60 fatos, 20 fios abertos, 40 NPCs, 8 relógios.
+Os fatos que o próprio jogo registra (missão cumprida ou falhada, marco, sequela, perda grave, relógio completo, última chance, morte do herói) são sempre guardados e inteiros, mesmo acima de 60. Acima do limite, o mestre é avisado em toda jogada e não cria fato novo até juntar ou remover os superados. Marco, motivo da sequela e perda grave têm até 200 caracteres: mais que isso, o mestre recebe um aviso e reescreve, e nada é aplicado pela metade.

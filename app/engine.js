@@ -6,7 +6,7 @@ const Engine = (() => {
   const SUMMARY_MAX = 4000, COMPACT_AT = 49, COMPACT_KEEP = 24, WORDS_MAX = 180, PARAS_MAX = 3, SCENE_MAX = 3;
   const OUT_TXT = { full: 'Sucesso pleno', cost: 'Sucesso com custo', fail: 'Falha' };
   const KINDS = ['gm', 'player', 'roll', 'oracle', 'dice', 'sys', 'ooc', 'oocgm'];
-  const MOD_LIMITS = { abilities: 8, missions: 6, wounds: 3, level: 10, xpPerLevel: 5, statMax: 3, statMin: -3, poolMax: 12 };
+  const MOD_LIMITS = { abilities: 8, missions: 6, wounds: 3, level: 10, xpPerLevel: 5, statMax: 3, statMin: -3, poolMax: 12, textMax: 200 };
 
   /* ---------- núcleo de risco e módulos da campanha ---------- */
   const RISKS = { controlled: 'Controlado', risky: 'Arriscado', desperate: 'Desesperado' };
@@ -61,6 +61,10 @@ const Engine = (() => {
   const rawName = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
   const sameName = (a, b) => rawName(a) === rawName(b) || (normName(a) !== '' && normName(a) === normName(b));
   const outcomeOf = t => t >= 10 ? 'full' : t >= 7 ? 'cost' : 'fail';
+  // Fato que o próprio motor registra (missão, marco, relógio, última chance, morte): sempre guardado e inteiro,
+  // mesmo acima do limite de fatos. Só o mestre é barrado pelo limite; o prompt avisa quando passa (diaryBlock).
+  const sentence = s => { const t = String(s).trim(); return /[.!?…]$/.test(t) ? t : t + '.'; };
+  function engineFact(S, text) { S.diary.facts.push({ id: S.nextId++, text: sentence(text) }); }
 
   /* ---------- formato do save ---------- */
   function migrate(raw) {
@@ -129,7 +133,7 @@ const Engine = (() => {
   // Herói morto: outro herói no mesmo mundo, com diário, NPCs, relógios e segredos mantidos.
   function newHero(S, f) {
     const old = S.hero, N = clone(S);
-    if (N.diary.facts.length < LIMITS.facts) N.diary.facts.push({ id: N.nextId++, text: `${old.name} morreu.` });
+    engineFact(N, `${old.name} morreu`);
     N.hero = heroFrom(f, N.rules); N.inner = innerFrom(f); N.sceneTurns = 0;
     return migrate(N);
   }
@@ -214,7 +218,7 @@ const Engine = (() => {
     if (c.value !== was) visible.push(`Relógio “${c.name}” ${c.value}/${c.max}`);
     if (c.value >= c.max) { completed.push(c.name); S.clocks.splice(S.clocks.indexOf(c), 1);
       if (S.hero.debtClock === c.id) S.hero.debtClock = null;
-      S.diary.facts.push({ id: S.nextId++, text: `O relógio “${c.name}” se completou.` }); }
+      engineFact(S, `O relógio “${c.name}” se completou`); }
   }
   function addWound(S, w, visible, warnings) {
     const hero = S.hero, name = str(w && w.name).slice(0, 60) || 'Ferimento', stat = STATS.includes(w && w.stat) ? w.stat : null;
@@ -238,8 +242,9 @@ const Engine = (() => {
     [...S.clocks].filter(c => c.id !== h.debtClock).forEach(c => setClock(S, c, c.value + 1, visible, completed));
   }
   function applyModules(S, i, opts, visible, warnings, completed) {
-    const h = S.hero, R = rulesOf(S), d = S.diary;
-    const fact = t => { if (d.facts.length < LIMITS.facts) d.facts.push({ id: S.nextId++, text: t.slice(0, LIMITS.factLen) }); };
+    const h = S.hero, R = rulesOf(S);
+    const fact = t => engineFact(S, t), tooLong = (t, what) => { if (t.length <= MOD_LIMITS.textMax) return false;
+      warnings.push(`${what} passou de ${MOD_LIMITS.textMax} caracteres e não foi aplicado. Reescreva mais curto.`); return true; };
     if (isObj(i.wound)) addWound(S, i.wound, visible, warnings);
     arr(i.heal_wounds).forEach(x => { const k = h.wounds.findIndex(w => w.id === toId(x)); if (k >= 0) visible.push('Curou: ' + h.wounds.splice(k, 1)[0].name); else warnings.push(`Não existe ferimento ${x}.`); });
     if (i.rest === true) rest(S, visible, completed);
@@ -256,16 +261,20 @@ const Engine = (() => {
     }
     const endMission = (x, won) => { const k = h.missions.findIndex(m => m.id === toId(x)); if (k < 0) { warnings.push(`Não existe missão ${x}.`); return null; }
       const m = h.missions.splice(k, 1)[0], c = S.clocks.findIndex(c => c.id === m.clock); if (c >= 0) S.clocks.splice(c, 1);
-      fact(won ? `Missão cumprida: ${m.goal}.` : `Missão falhou: ${m.goal}.${m.failure ? ' Consequência: ' + m.failure : ''}`); visible.push((won ? 'Missão cumprida: ' : 'Missão falhou: ') + m.goal); return m; };
+      fact(won ? `Missão cumprida: ${m.goal}` : `Missão falhou: ${m.failure ? sentence(m.goal) + ' Consequência: ' + m.failure : m.goal}`); visible.push((won ? 'Missão cumprida: ' : 'Missão falhou: ') + m.goal); return m; };
     if (i.complete_mission != null && endMission(i.complete_mission, true) && R.progression === 'levels') gainXp(S, clamp(int(i.mission_xp, 1), 1, 3), visible);
     if (i.fail_mission != null) endMission(i.fail_mission, false);
-    if (str(i.milestone)) { if (R.progression !== 'milestones') warnings.push('Esta campanha não usa marcos.'); else { h.advances++; fact('Marco: ' + str(i.milestone)); visible.push('Marco alcançado: escolha uma melhoria na ficha'); } }
-    if (isObj(i.sequel)) { const st = i.sequel.stat;
+    if (str(i.milestone)) { const t = str(i.milestone);
+      if (R.progression !== 'milestones') warnings.push('Esta campanha não usa marcos.');
+      else if (!tooLong(t, 'O marco')) { h.advances++; fact('Marco: ' + t); visible.push('Marco alcançado: escolha uma melhoria na ficha'); } }
+    if (isObj(i.sequel)) { const st = i.sequel.stat, t = str(i.sequel.reason);
       if (!h.pendingSequel) warnings.push('Não há sequela pendente.');
       else if (!STATS.includes(st)) warnings.push(`Sequela precisa de um atributo: ${STATS.join(', ')}.`);
-      else { h.stats[st] = Math.max(MOD_LIMITS.statMin, h.stats[st] - 1); const t = str(i.sequel.reason).slice(0, 200); h.sequels.push({ stat: st, text: t }); h.pendingSequel = false;
-        fact(`Sequela de ${h.name}: ${st} −1${t ? ' (' + t + ')' : ''}.`); visible.push(`Sequela: ${st} −1 para sempre`); } }
-    if (str(i.grave_loss)) { if (!h.pendingLoss) warnings.push('Não há perda grave pendente.'); else { h.pendingLoss = false; fact('Perda grave: ' + str(i.grave_loss)); visible.push('Perda grave: ' + str(i.grave_loss).slice(0, 80)); } }
+      else if (!tooLong(t, 'O motivo da sequela')) { h.stats[st] = Math.max(MOD_LIMITS.statMin, h.stats[st] - 1); h.sequels.push({ stat: st, text: t }); h.pendingSequel = false;
+        fact(`Sequela de ${h.name}: ${st} −1${t ? ' (' + t + ')' : ''}`); visible.push(`Sequela: ${st} −1 para sempre`); } }
+    if (str(i.grave_loss)) { const t = str(i.grave_loss);
+      if (!h.pendingLoss) warnings.push('Não há perda grave pendente.');
+      else if (!tooLong(t, 'A perda grave')) { h.pendingLoss = false; fact('Perda grave: ' + t); visible.push('Perda grave: ' + t.slice(0, 80)); } }
     if (arr(i.add_abilities).length) {
       if (!opts.setup) warnings.push('Habilidade nova só vem de uma melhoria que o jogador escolhe na ficha.');
       else if (R.power === 'none') warnings.push('Esta campanha não tem poderes.');
@@ -322,7 +331,7 @@ const Engine = (() => {
     if (res === 'death') h.dead = true; else back();
     if (res === 'sequel') h.pendingSequel = true;
     if (res === 'loss') h.pendingLoss = true;
-    if (S.diary.facts.length < LIMITS.facts) S.diary.facts.push({ id: S.nextId++, text: `Última chance de ${h.name}: ${LAST_TXT[res].toLowerCase()}.` });
+    engineFact(S, `Última chance de ${h.name}: ${LAST_TXT[res].toLowerCase()}`);
     return { total, out, res, text: LAST_TXT[res] };
   }
   const LAST_ORDER = { escape: 'O herói escapa por pouco, com 1 de vida. Narre como.', sequel: 'O herói sobrevive com 1 de vida, mas com sequela: aplique agora update_state.sequel com o atributo e o motivo.',
@@ -503,10 +512,10 @@ RELÓGIOS: ${S.clocks.map(c => `#${c.id} ${c.name} ${c.value}/${c.max}`).join(';
   }
   const abilityAsk = S => { const R = rulesOf(S); return S.rules && R.power !== 'none' && R.power !== 'free' ? ', 2 habilidades iniciais (add_abilities) com nome, efeito curto' + (hasEnergy(R) ? ' e custo de 1 a 3' : '') + ', ligadas ao conceito do herói' : ''; };
   function diaryBlock(S) {
-    const d = S.diary;
+    const d = S.diary, over = d.facts.length > LIMITS.facts ? ` (${d.facts.length}, acima do limite de ${LIMITS.facts}: junte ou remova os superados com remove_facts)` : '';
     return `RESUMO ATÉ AQUI: ${d.summary || '(a história está começando)'}
 
-FATOS
+FATOS${over}
 ${numbered(d.facts)}
 
 NPCS
