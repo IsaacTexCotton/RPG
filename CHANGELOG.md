@@ -1,6 +1,12 @@
 # Mudanças
 
 ## Não publicado
+- **Núcleo d20, revisão 19 (tarefa 2; só documentação, o motor e a página não mudaram).** Escreve o que faltava em `docs/nucleo-d20/nucleo-d20.md`, com `simulacao/tarefa2.py` (21 critérios, passa com 8 sementes):
+  - Turno e ação (1 Ação, 1 Movimento, ações livres, sem reações) e o valor de +1 no d20 (+5 pontos de acerto, +5 de crítico, cerca de +14% de dano).
+  - Controle: 4 condições com número (Lento, Desorientado, Preso, Atordoado), teste do alvo, teto de duração (3 turnos; 2 para a que tira a Ação) e imunidade na cena. Quem usa Controle vence 45% a 53% de um atacante puro.
+  - Cura = ⌈Dano base × Potência ÷ 3⌉ (a fórmula antiga curava demais na Potência 1: 74% a 78%). Esgotamento: cada ponto de energia faltante custa ⌈10% do Dano base⌉ de Vida. Assinatura: uma por vez, fora dos Espaços, sem desconto de custo.
+  - Empilhamento: bônus circunstanciais entre −4 e +4 (Truque de fora). Precisão passa a +2 por +2 de custo, uma vez por habilidade (a antiga vencia 63%).
+  - A rev. 18 continua valendo no motor novo: luta entre iguais de 5,4 a 6,7 rodadas, escudista 41% a 46%.
 - **Núcleo d20, revisão 18 (tarefa 1; só documentação, o motor e a página não mudaram).** Corrige as falhas 1, 2 e 4 da auditoria, com `docs/nucleo-d20/simulacao/tarefa1.py` (14 critérios, passa com 4 sementes):
   - Escudo some no início do próximo turno do dono e vale 1,5 × o ataque: o escudista vence 42% a 45% (antes 62% a 66%).
   - Avanço de Tier: 30 PE gastos **ou** 8 sessões no Tier; o Tier 9 ao 10 deixa de travar.

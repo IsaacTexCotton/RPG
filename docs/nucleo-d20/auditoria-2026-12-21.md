@@ -32,14 +32,14 @@ Confirmado como certo: a diferença de 3 Tiers ou mais fica em 0,0–0,1% de vit
 Observação sobre o item 3: o jogo do repositório é solo (um herói), então o duelo 1 contra 1 não é o caso comum. Esse é o ponto mais importante para o que vem a seguir.
 
 ## Regras que faltam
-- **Ação por turno** (módulo 6 do relatório): não está escrito o que cabe em um turno.
-- **Controle e condições** (9): não define o teste do alvo nem o que "lento", "preso" e "atordoado" fazem. Com as suposições acima, o Controle não é dominante (perde para o ataque em Potência 2; 52% na Potência 5), mas um atordoamento de Potência 5 dura quase a luta toda (5 de cerca de 5,5 rodadas).
-- **Cura:** 1,25 a 2 vezes o Dano base por ação, contra cerca de 0,6 vezes o Dano base de dano inimigo por rodada. O relatório recomenda cura menor que o dano. É conta, não simulação.
-- **Encontros por descanso** (10): não declarado.
-- **Empilhamento de bônus** (16): Truque (+5), Precisão (+2, até duas vezes) e vantagem não dizem se somam.
-- **Itens e tesouro** (13): não existem.
-- **Esgotamento:** o custo "em Vida" não tem conversão.
-- **Habilidade de Assinatura:** não diz se ocupa Espaço de habilidade.
+- ~~**Ação por turno** (módulo 6 do relatório)~~ **escrito na rev. 19** (1 Ação, 1 Movimento, ações livres, sem reações).
+- ~~**Controle e condições** (9)~~ **escrito na rev. 19**: 4 condições com números, teste do alvo, teto de duração (3 turnos; 2 para a que tira a Ação) e imunidade na cena. Vitória de quem usa Controle: 45% a 53% (maior em 8 sementes: 53,1%). O atordoamento de 5 rodadas da auditoria não existe mais.
+- ~~**Cura**~~ **escrita na rev. 19**: ⌈Dano base × Potência ÷ 3⌉, menor que o golpe forte do inimigo em todos os Tiers. Simulada: Potência máxima vence 42% a 52%. A fórmula antiga (× Multiplicador) dava 74% a 78% para a Potência 1.
+- **Encontros por descanso** (10): não declarado. (tarefa 4)
+- ~~**Empilhamento de bônus** (16)~~ **escrito na rev. 19**: teto de ±4 nos bônus circunstanciais, Truque de fora, vantagem separada. A Precisão da rev. 17 (+2 por +1 de custo, até 2 vezes) vencia 63% sozinha e foi trocada por +2 por +2 de custo, uma vez (51% a 53%).
+- **Itens e tesouro** (13): não existem. (tarefa 4)
+- ~~**Esgotamento**~~ **escrito na rev. 19**: cada ponto de energia faltante custa ⌈10% do Dano base⌉ de Vida (14% a 22% da Vida por habilidade de Potência máxima); quem paga com Vida vence 34% a 37%.
+- ~~**Habilidade de Assinatura**~~ **escrita na rev. 19**: uma por vez, não ocupa Espaço, a limitação não dá desconto de custo (50,5% a 51,2%).
 
 ## Texto desatualizado e curva
 - A calibragem citava 5,3 rodadas no Tier 1 e 4,8 no Tier 10. **Corrigido na rev. 18** com a medição: 5,0 (Tier 1), 6,5 (Tier 3) e 5,6 (Tier 10).
@@ -50,13 +50,13 @@ Observação sobre o item 3: o jogo do repositório é solo (um herói), então 
 | Item | Situação |
 |---|---|
 | Curva topo/base definida e escrita | parcial (tabelas existem; a razão não está escrita) |
-| Valor de +1 documentado | não (ainda falta escrever: +1 no d20 = 5 pontos percentuais) |
+| Valor de +1 documentado | sim (rev. 19: +5 pontos de acerto, +5 de crítico, cerca de +14% de dano esperado) |
 | Tabela de referência por nível, personagens e criaturas | parcial (só personagens) |
-| Cada bônus diz se soma, multiplica ou não empilha | não |
+| Cada bônus diz se soma, multiplica ou não empilha | sim (rev. 19: regra de empilhamento com teto de ±4) |
 | Classes com papel nos três pilares | não se aplica (não há classes) |
 | Marcial e conjurador comparados | não se aplica |
-| Custo de cada poder comparado ao ataque básico | parcial (ataque e Defesa medidos na rev. 18: cada ponto de energia rende +0,125 × Dano base; Controle e cura na tarefa 2) |
-| Nenhum efeito encerra luta com um teste | parcial (Controle sem regra) |
+| Custo de cada poder comparado ao ataque básico | sim em duelo (ataque +0,125 × Dano base por ponto; Defesa, Controle, cura, Esgotamento e Assinatura medidos nas rev. 18 e 19) |
+| Nenhum efeito encerra luta com um teste | sim em duelo (rev. 19: Controle com teto de duração, teste do alvo e imunidade; nada passa de 55%). Em grupo: tarefa 3 |
 | Orçamento de ameaça e papéis de inimigo | não |
 | Chefes com ações extras ou lacaios | não |
 | Encontros por descanso declarados | não |
@@ -65,4 +65,4 @@ Observação sobre o item 3: o jogo do repositório é solo (um herói), então 
 | Playtest em 3 mesas | não |
 | Errata datada | não |
 
-Resumo: 1 cumpre, 4 em parte, 8 não, 2 não se aplicam (sem mudança no resumo após a tarefa 1; a linha de custo dos poderes avançou dentro de "em parte").
+Resumo após a tarefa 2: 5 cumprem (simulação por Tier-chave, valor de +1, empilhamento, custo dos poderes, nenhum efeito encerra a luta), 2 em parte (curva topo/base, tabela por nível de criaturas), 6 não (inimigos, chefes, encontros por descanso, riqueza, playtest, errata), 2 não se aplicam.

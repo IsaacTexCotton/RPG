@@ -1,16 +1,22 @@
 # Continuar o núcleo d20
 
-Estado em 21/12/2026. O núcleo está em `nucleo-d20.md` (revisão 17). A auditoria achou 4 falhas e 8 regras que faltam (`auditoria-2026-12-21.md`). Nada disso entrou no motor.
+Estado em 21/12/2026. O núcleo está em `nucleo-d20.md` (**revisão 19**). **Tarefas 1 e 2 feitas** (falhas 1, 2 e 4 corrigidas; turno, Controle, cura, Esgotamento, Assinatura e empilhamento escritos), com `simulacao/tarefa1.py` e `tarefa2.py` passando. Aguardam a revisão do Isaac antes da tarefa 3. Nada disso entrou no motor.
 
 ## Ordem das tarefas (uma por vez; cada uma traz o teste que prova que está pronta)
 | # | Tarefa | Teste que prova |
 |---|---|---|
-| 1 | Corrigir as falhas 1, 2 e 4 no `nucleo-d20.md` (escudo com duração, condição de avanço por sessões, Potência 1 do ataque) e atualizar as tabelas | Rodar `simulacao/audit2.py` com a regra nova: escudista entre 40% e 50%; avanço do Tier 9 ao 10 possível; ataque de Potência 1 melhor que o básico. Calibragem de rodadas continua entre 3 e 7 |
-| 2 | Escrever turno e ação, Controle e condições (teste do alvo, lista de condições, teto de duração), cura, Esgotamento, Habilidade de Assinatura e empilhamento de bônus | Simular Controle e cura: nenhum efeito vence mais de 55% sozinho contra um personagem sem ele |
+| 1 ✔ | Corrigir as falhas 1, 2 e 4 no `nucleo-d20.md` (escudo com duração, condição de avanço por sessões, Potência 1 do ataque) e atualizar as tabelas | Rodar `simulacao/audit2.py` com a regra nova: escudista entre 40% e 50%; avanço do Tier 9 ao 10 possível; ataque de Potência 1 melhor que o básico. Calibragem de rodadas continua entre 3 e 7 |
+| 2 ✔ | Escrever turno e ação, Controle e condições (teste do alvo, lista de condições, teto de duração), cura, Esgotamento, Habilidade de Assinatura e empilhamento de bônus | Simular Controle e cura: nenhum efeito vence mais de 55% sozinho contra um personagem sem ele |
 | 3 | Criaturas e grupo (jogo solo): orçamento de ameaça em Tiers, papéis (capanga, padrão, elite, chefe), como tratar multidões de Tier baixo, chefe com ações extras | Simular 1 herói contra 1, 2, 3 e 6 inimigos por papel; a dificuldade pedida (fácil, normal, difícil) cai na faixa de vitória da tabela do núcleo |
 | 4 | Encontros por descanso (declarar o pressuposto) e itens | Simular 1, 3 e 6 lutas por descanso; a Reserva continua cobrindo 2 a 4 habilidades por cena |
 | 5 | Módulo cósmico completo preenchendo a ficha em branco (sem obra existente) e uma cena narrada de exemplo | O checklist anti-quebra do núcleo passa item por item |
 | 6 | Só depois: decidir com o Isaac como o d20 entra no jogo (substitui ou convive com o 2d6) e abrir a tarefa de motor | Decisão registrada em `decisoes.md` |
+
+## Achados abertos das tarefas 1 e 2 (decidir antes ou junto da tarefa 3)
+- **PE sem uso nos Tiers 9 e 10** (auditoria, achado 5): 32 PE por Tier, mas só 22 e 15 têm o que comprar. Atinge o foco atual (Tiers 6 a 10).
+- O Controle foi medido só em duelo (45% a 53%); em grupo o valor muda e a tarefa 3 mede.
+- Efeito extra (até 54,3%) e Controle acima da Potência mínima (até 54,1%) estão a cerca de 1 ponto do limite de 55%.
+- O documento do claude.ai continua na revisão 17; a cópia do repositório é a 19.
 
 ## Pendências fora do núcleo
 - O `CLAUDE.md` e a D1 dizem que o repositório é privado, mas o GitHub mostrava `IsaacTexCotton/RPG` como **público** em 21/12/2026. Confirmar com o Isaac e, se for engano, mudar a visibilidade nas configurações do GitHub. Não fiz essa mudança.

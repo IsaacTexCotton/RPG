@@ -1,6 +1,6 @@
 # Núcleo d20 coringa
 
-> Exportado do documento "Núcleo d20 coringa" do claude.ai (revisão 17) em 21/12/2026 e corrigido aqui na **revisão 18** (ver "Registro de revisões" no fim). A versão deste arquivo vale como referência no repositório; o documento ao vivo do claude.ai ainda está na revisão 17 e precisa ser atualizado pelo Isaac. Os números vêm de `simulacao/` (`base.py`, `tarefa1.py`).
+> Exportado do documento "Núcleo d20 coringa" do claude.ai (revisão 17) em 21/12/2026 e corrigido aqui nas **revisões 18 e 19** (ver "Registro de revisões" no fim). A versão deste arquivo vale como referência no repositório; o documento ao vivo do claude.ai ainda está na revisão 17 e precisa ser atualizado pelo Isaac. Os números vêm de `simulacao/` (`base.py`, `turnos.py`, `tarefa1.py`, `tarefa2.py`).
 
 ## Visão geral e princípios
 
@@ -59,6 +59,30 @@ Um 20 natural sobe o grau em um nível; um 1 natural desce em um nível (nunca a
 
 **Iniciativa e arredondamento.** Em combate, cada um rola d20 + Agilidade. Age primeiro quem tem o maior total, e o empate vai para quem tem mais Agilidade. Toda conta de dano ou cura arredonda para cima.
 
+**Turno e ação.** Uma rodada é a vez de cada participante, na ordem da iniciativa. No seu turno, o personagem tem:
+
+- **1 Ação:** atacar, usar uma habilidade (só uma por turno), fazer um teste de Perícia, ajudar alguém ou preparar algo. Uma habilidade com a limitação Preparo gasta a Ação do turno anterior.
+- **1 Movimento:** até 10 m, ou o que a habilidade de Movimento der. Não vira Ação e não se guarda para o turno seguinte.
+- **Ações livres:** falar uma frase, soltar ou sacar um objeto, um gesto simples. O mestre recusa o que for uma Ação disfarçada.
+- **Não há reações.** A Defesa passiva é a reação de quem é atacado.
+
+Toda duração em "turnos" conta os turnos de quem sofre o efeito (ver Controle e condições); o escudo conta o turno de quem o criou.
+
+**Valor de +1.** Contra um alvo cuja Defesa passiva está 9 acima do bônus de ataque (o caso típico do mesmo Tier), cada +1 no d20 soma 5 pontos percentuais de acerto e 5 de crítico, ou seja, cerca de 14% a mais de dano esperado. Um bônus de +5 dá +71%; de +8, +107%. Por isso bônus não se acumulam livremente (regra abaixo).
+
+| Bônus no teste | −4 | −2 | 0 | +1 | +2 | +4 | +5 | +8 |
+|---|---|---|---|---|---|---|---|---|
+| Acerta / crítico | 40% / 5% | 50% / 5% | 60% / 10% | 65% / 15% | 70% / 20% | 80% / 30% | 85% / 35% | 95% / 50% |
+| Dano esperado (0 = 100%) | 64% | 79% | 100% | 114% | 129% | 157% | 171% | 207% |
+
+**Empilhamento de bônus.**
+
+1. Bônus da mesma fonte não se repetem: vale o maior.
+2. Bônus e penalidades circunstanciais (Precisão, condições que mudam o ataque ou a Defesa, itens, terreno) somam, e o total por teste fica **entre −4 e +4**.
+3. O **Truque** (+5 do lado de Tier menor) fica fora desse teto, porque as tabelas de diferença de Tier foram calibradas com ele.
+4. Vantagem e desvantagem não somam com bônus: seguem a regra própria (uma de cada, e uma anula a outra). O Esgotamento conta como desvantagem.
+5. Sem o teto, atordoar o alvo (+4 na Defesa dele) e usar Precisão (+2) dava 56% a 58% de vitória contra quem só ataca; com o teto, 51% a 53%.
+
 **Efeito dos graus**
 
 - **Sucesso crítico:** o efeito dobra (dano ×2, ou um benefício extra à escolha do mestre).
@@ -115,7 +139,11 @@ Todo poder especial gasta de uma única reserva, que cada módulo renomeia e des
 
 O módulo pode trocar essa tabela (por exemplo, a energia só volta com uma condição do mundo), desde que a recuperação continue limitada.
 
-**Esgotamento.** Com a Reserva em 0, o personagem tem desvantagem em todos os testes. Ele ainda pode usar uma habilidade pagando o custo em Vida, mas só se o módulo permitir, e cada uso assim vai para o Livro de consequências.
+**Esgotamento.** Com a Reserva em 0, o personagem tem desvantagem em todos os testes de ataque e de habilidade (a Defesa passiva não muda). Quem não gasta o último ponto de energia nunca cai nisso.
+
+- **Pagar com Vida** (só se o módulo permitir): cada ponto de energia que falta custa ⌈10% do Dano base⌉ de Vida. Não pode deixar a Vida abaixo de 1, e cada uso vai para o Livro de consequências.
+- Uma habilidade de Potência máxima paga só com Vida custa de 14% a 22% da Vida em qualquer Tier.
+- Medição: quem paga com Vida vence 34% a 37% contra quem só ataca, porque a desvantagem do Esgotamento pesa mais que a Vida; é uma saída de emergência, não uma estratégia. Quem começa a luta com Reserva 0 vence 3% a 7% contra quem tem a Reserva cheia.
 
 ## Habilidades por blocos
 
@@ -133,20 +161,20 @@ Toda habilidade é montada com um efeito, uma Potência de 1 a 5, aprimoramentos
 | Ataque | Causa dano | Dano base × Multiplicador de Potência |
 | Defesa | Escudo que absorve dano | 1,5 × o dano do Ataque da mesma Potência. O escudo some **no início do próximo turno de quem o criou**; o que não foi absorvido até lá se perde, e o dano que passa do escudo vai para a Vida. Um escudo novo substitui o anterior |
 | Movimento | Desloca ou dá acesso a um tipo de movimento | 10 m × Potência extras, ou um modo especial |
-| Controle | Impõe uma condição (lento, preso, atordoado) | Dura Potência rodadas; o alvo resiste com um teste |
-| Utilidade | Efeito narrativo limitado (detectar, ocultar, curar) | Potência define alcance e duração; cura = Dano base × Multiplicador de Potência |
+| Controle | Impõe uma condição da lista (Lento, Desorientado, Preso, Atordoado) | A Potência mínima, a duração e o teste do alvo estão em "Controle e condições" |
+| Utilidade | Efeito narrativo limitado (detectar, ocultar, curar) | Potência define alcance e duração; cura = ⌈Dano base × Potência ÷ 3⌉ (ver Cura) |
 
 **Multiplicador de Potência** = 1 + 0,25 × Potência. Potência 1 = ×1,25; 2 = ×1,50; 3 = ×1,75; 4 = ×2,00; 5 = ×2,25. O ataque básico é ×1,00 e não gasta energia, então toda habilidade de ataque, mesmo de Potência 1, causa mais dano que ele (de 25% a 40% mais, já arredondado para cima).
 
-**Aprimoramentos** (cada um soma +1 ao custo)
+**Aprimoramentos** (cada um soma +1 ao custo, exceto a Precisão)
 
 | Aprimoramento | Efeito |
 |---|---|
 | Área | Atinge todos num raio curto; o dano cai pela metade |
 | Alcance | Dobra o alcance |
-| Duração | Dobra a duração |
-| Precisão | +2 no teste de acerto |
-| Efeito extra | Soma uma condição leve ao efeito |
+| Duração | Dobra a duração, sem passar do teto de duração das condições |
+| Precisão | +2 no teste de acerto; soma **+2** ao custo e só vale uma vez por habilidade |
+| Efeito extra | Se o ataque acertar, o alvo fica Lento por 1 turno, sem teste |
 
 **Limitações** (cada uma subtrai 1 do custo, que nunca cai abaixo de 1)
 
@@ -162,7 +190,44 @@ Toda habilidade é montada com um efeito, uma Potência de 1 a 5, aprimoramentos
 
 - Uma habilidade tem no máximo 2 aprimoramentos e 2 limitações.
 - A limitação precisa ser real e aplicada pelo mestre. Se ela nunca atrapalha, ela não conta.
+- O teto de ±4 nos bônus circunstanciais vale para a soma de tudo que a habilidade, as condições e os itens derem no mesmo teste.
 - Habilidades novas nascem do que o módulo permite; o mestre recusa efeitos fora da lista do módulo.
+
+### Controle e condições
+
+Controle é sempre um teste do alvo, nunca um efeito automático.
+
+- **Condições da lista** (o módulo pode renomear, mas não mudar números ou criar outras):
+
+| Condição | Potência mínima | Efeito no alvo | Dura (turnos do alvo) |
+|---|---|---|---|
+| Lento | 1 | −2 nos ataques e −2 na Defesa passiva; metade do movimento | 3 |
+| Desorientado | 2 | Desvantagem nos ataques | 3 |
+| Preso | 3 | Não se move; −2 nos ataques e −3 na Defesa passiva | 3 |
+| Atordoado | 5 | Perde a Ação; −4 na Defesa passiva | 2 |
+
+- **Teste do alvo.** O alvo rola d20 + Resistência, onde Resistência = Defesa passiva − 10 (Atributo defensivo + Perícia + Bônus de Tier). A Dificuldade é a Dificuldade Normal do Tier de quem usa o Controle + Potência usada + 1. Um 20 natural resiste sempre; um 1 natural nunca resiste. Se o alvo passa, nada acontece e a energia está gasta.
+- **Teto de duração.** Nenhuma condição dura mais de 3 turnos do alvo, e a que tira a Ação dura no máximo 2. O aprimoramento Duração não passa disso. A contagem começa no próximo turno do alvo e a condição acaba no fim do último turno.
+- **Imunidade.** Depois que uma condição acaba, o alvo fica imune a ela até o fim da cena. Uma condição que já está no alvo não é imposta de novo.
+- **Potência acima do mínimo** só aumenta a Dificuldade em 1 por ponto e o custo em 2 por ponto: não muda o efeito.
+- **Diferença de Tier.** Contra alvo de Tier 3 ou mais acima, o Controle falha sozinho; com 2 de diferença, o alvo resiste com vantagem.
+
+Medições (6000 lutas por célula, 1 contra 1, quem usa o Controle e depois ataca contra quem só ataca; melhor política entre tentar 1 ou 2 vezes):
+
+| Condição (Potência mínima) | Tier 1 | Tier 2 | Tier 4 | Tier 7 | Tier 10 |
+|---|---|---|---|---|---|
+| Lento (1) | 50,0% | 51,5% | 51,9% | 50,6% | 52,6% |
+| Desorientado (2) | 44,7% | 47,2% | 48,0% | 45,5% | 45,8% |
+| Preso (3) | — | 49,4% | 52,8% | 50,2% | 51,1% |
+| Atordoado (5) | — | — | 52,5% | 51,6% | 50,7% |
+
+Nenhuma passa de 55% (o maior valor em 8 sementes foi 53,1%), e nenhuma Potência acima do mínimo passa de 55% (maior: 54,1%, dentro do erro de amostragem de cerca de ±1 ponto). Chance de o Controle pegar entre iguais (Tiers 4, 7 e 10): Lento 50% a 55%, Desorientado 55% a 60%, Preso 60% a 65%, Atordoado 70% a 75%: quanto mais cara a condição, mais segura. Com o conjurador 1 Tier abaixo: 45%, 50%, 55% e 65%; com 2 abaixo (alvo com vantagem): 16%, 20%, 25% e 36%. O Controle vale menos num duelo do que num grupo, porque custa a Ação de quem o usa; o ganho maior vem na tarefa 3 (criaturas e grupos).
+
+### Cura
+
+- **Cura = ⌈Dano base × Potência ÷ 3⌉**, gasta a Ação, não passa da Vida máxima e não levanta quem chegou a 0 (isso é regra do módulo). Diferente do ataque, a cura não tem um "básico grátis" para comparar; por isso ela é proporcional à Potência (mesmo rendimento por ponto de energia em qualquer Potência) e não ao Multiplicador. Com o Multiplicador, a cura de Potência 1 rendia demais (74% a 78% de vitória nos Tiers 4 e 10; `tarefa2.py` refaz essa conta).
+- A cura de Potência máxima é menor que o golpe forte do inimigo em todos os Tiers (por exemplo, 15 contra 21 no Tier 4 e 109 contra 147 no Tier 10).
+- Quem cura (a melhor de três políticas) contra quem só ataca: Potência máxima 41,8% (Tier 1), 43,0% (Tier 2), 51,0% (Tier 4), 51,6% (Tier 7) e 49,8% (Tier 10); o maior valor em 8 sementes foi 51,9%. Cura de Potência 1 rende só 16% a 27%: vale a Potência máxima. Nos Tiers 1 e 2 a cura é mais fraca por causa do arredondamento do Dano base 5 e 6.
 
 ## Criação e progressão
 
@@ -202,7 +267,10 @@ O personagem sobe de Tier quando cumpre as três condições:
 
 - Vida, Reserva, Espaços de habilidade e Potência máxima são recalculados pelas fórmulas.
 - O personagem pode trocar até 2 habilidades.
-- Ganha 1 Habilidade de Assinatura gratuita, com Potência máxima e uma limitação obrigatória que o jogador escolhe.
+- Ganha 1 Habilidade de Assinatura gratuita, com Potência máxima e uma limitação obrigatória que o jogador escolhe. Regras da Assinatura:
+  - O personagem tem **uma por vez**: ao avançar, ele a refaz (a nova substitui a anterior, com a Potência máxima do novo Tier).
+  - Ela **não ocupa Espaço de habilidade** e não custa PE; a limitação obrigatória é o preço disso e **não dá desconto de custo**.
+  - Medição (Potência máxima, Uso único, sem desconto, contra quem não a tem): 50,5% a 51,2% nos Tiers 1, 2, 4 e 10. Com o desconto de −1 no custo, o Tier 1 sobe para 55% (55,0% a 55,8% em 8 sementes), no limite.
 
 ## Livro de consequências
 
@@ -256,6 +324,8 @@ Antes de usar um módulo, o mestre confere cada item; qualquer “não” obriga
 
 - Com diferença de 3 Tiers ou mais, o lado menor não vence em combate direto, nem com Truques.
 - Nenhuma habilidade vence todas as outras em qualquer situação.
+- O Controle usa só as condições da lista, com o teto de duração e a Potência mínima do núcleo.
+- Bônus circunstanciais ficam entre −4 e +4 por teste (o Truque fica de fora).
 - Todo ganho de poder cobra um custo (energia, Vida, espaço ou limitação).
 - A Reserva de energia cobre 2 a 4 habilidades por cena, nem 1, nem 10.
 - Cada Tier tem um Marco de avanço claro, que o jogador conhece.
@@ -263,7 +333,7 @@ Antes de usar um módulo, o mestre confere cada item; qualquer “não” obriga
 - A lista de efeitos proibidos está preenchida.
 - O Livro de consequências está aberto com o resumo de 5 linhas.
 
-**Teste rápido de calibragem.** Simule um combate entre dois personagens do mesmo Tier. Ele deve durar cerca de 5 rodadas (de 3 a 7); na simulação da revisão 18 a média foi de 5,0 rodadas no Tier 1, 6,5 no Tier 3 (o maior valor) e 5,6 no Tier 10. Se terminar em 2 rodadas, aumente a Vida do módulo ou reduza o Dano. Se passar de 8, faça o contrário.
+**Teste rápido de calibragem.** Simule um combate entre dois personagens do mesmo Tier. Ele deve durar cerca de 5 rodadas (de 3 a 7); na simulação da revisão 19 (com Esgotamento e a política "nunca gastar o último ponto") a média foi de 5,4 rodadas no Tier 1, 6,7 no Tier 3 (o maior valor) e 5,6 no Tier 10. Se terminar em 2 rodadas, aumente a Vida do módulo ou reduza o Dano. Se passar de 8, faça o contrário.
 
 ## Teste de estresse: mundo cósmico (Tiers 6 a 10)
 
@@ -278,7 +348,7 @@ O primeiro teste de estresse levou o núcleo ao extremo de poder alto e achou qu
 
 **O que se manteve:** a luta entre iguais dura de 5,6 a 6,1 rodadas do Tier 4 ao 10, e a diferença de 3 Tiers ou mais continua em 0% no combate direto, mesmo com 2 Truques (0,0% a 0,1% nas simulações da revisão 18).
 
-**Limites do teste:** só duelos 1 contra 1, com ataque básico, habilidade de ataque e escudo. Controle, cura, grupos e criaturas ainda não foram medidos. Os testes fora do combate usam um personagem típico e não um jogo real.
+**Limites do teste:** só duelos 1 contra 1. Ataque, escudo, Controle, cura, Esgotamento e Assinatura foram medidos (revisões 18 e 19); grupos e criaturas ainda não. Os testes fora do combate usam um personagem típico e não um jogo real.
 
 ## Registro de revisões
 
@@ -294,3 +364,23 @@ O primeiro teste de estresse levou o núcleo ao extremo de poder alto e achou qu
 Suposições: personagem típico (Atributo + Perícia de ataque = 4 + evolução + Bônus de Tier; Defesa passiva = 13 + evolução + Bônus de Tier; Vigor 2; Reserva = 6 × Potência máxima + 4); os dois lados usam a habilidade mais forte enquanto têm energia; o Marco de avanço é cumprido no momento em que a condição de PE ou sessões fecha; o que há para comprar é o mesmo da auditoria (8 Perícias, 4 Atributos, espaços e Potências até o teto do Tier).
 
 Efeitos conhecidos: a luta entre iguais ficou mais longa no Tier 3 (6,5 rodadas contra 5,5), por causa do arredondamento para cima do dano na revisão 17; segue dentro de 3 a 7. Tier 3 contra 4 com 2 Truques vence 41% (a faixa de 45% a 55% não vale ali; já era 39% na revisão 17).
+
+**Revisão 19 (21/12/2026, tarefa 2 de `continuar.md`).** Escreve turno e ação, Controle e condições, cura, Esgotamento, Assinatura e empilhamento de bônus. Prova: `python3 tarefa2.py` em `simulacao/`, 21 critérios, passa com as sementes 1 a 7 e 18 (6000 lutas por célula, cerca de 45 segundos). Critério da tabela: nenhum efeito vence mais de 55% sozinho contra um personagem sem ele. Maior valor em 8 sementes: Controle 53,1% (54,1% com Potência acima do mínimo), cura 51,9%, Efeito extra 54,3%, Precisão com teto 53,0%, pagar com Vida 37,2%; escudo 46,0% (semente 18). O Efeito extra e o Controle acima do mínimo ficam a cerca de 1 ponto do limite.
+
+| Regra nova | Decisão | Medição |
+|---|---|---|
+| Turno e ação | 1 Ação, 1 Movimento, ações livres, sem reações | Regra de texto; as simulações seguem esse turno |
+| Controle | 4 condições fixas, teste do alvo (Resistência contra Normal + Potência + 1), teto de 3 turnos (2 para a que tira a Ação), imunidade na cena | 45% a 53% de vitória; Potência acima do mínimo, no máximo 54,1% |
+| Cura | ⌈Dano base × Potência ÷ 3⌉, e não × Multiplicador | Potência máxima 42% a 52%; com o Multiplicador, a de Potência 1 chegava a 78% |
+| Esgotamento | Desvantagem em ataques e habilidades com Reserva 0; Vida paga ⌈10% do Dano base⌉ por ponto | 34% a 37% pagando com Vida; 14% a 22% da Vida por habilidade de Potência máxima |
+| Assinatura | Uma por vez, fora dos Espaços, limitação sem desconto de custo | 50,5% a 51,2%; com desconto, 55% no Tier 1 |
+| Precisão | +2 no acerto, custo +2, uma vez por habilidade (antes: custo +1, até 2 vezes) | 51% a 53%; a regra antiga dava 63% a 64% |
+| Teto de bônus | Soma de bônus e penalidades circunstanciais entre −4 e +4; Truque de fora | Atordoado + Precisão: 56% a 58% sem teto, 51% a 53% com |
+| Efeito extra | "Condição leve" = Lento por 1 turno, sem teste, se o ataque acertar | 52% a 54% |
+| Valor de +1 | Escrito: +5 pontos de acerto e +5 de crítico, cerca de +14% de dano esperado | Conta exata, sem sorteio |
+
+Regressão: com o motor novo (Esgotamento ligado), a luta entre iguais dura de 5,4 a 6,7 rodadas em todos os Tiers e o escudista vence 41,3% a 46,0%; a tarefa 1 continua valendo.
+
+Suposições: duelo 1 contra 1 com os mesmos personagens típicos da revisão 18; o atacante usa sempre a habilidade mais forte enquanto sobra ao menos 1 ponto de energia; o Controle é tentado no primeiro turno (1 ou 2 tentativas); a cura é usada quando falta Vida pelo menos 0,5, 1 ou 1,5 vez o valor da cura (vale a melhor das três); o teste do alvo usa a Defesa passiva − 10 como Resistência.
+
+Limites conhecidos: (1) o Controle foi medido em duelo, onde ele vale menos; em grupo o valor muda e será medido na tarefa 3. (2) Em Tier 1 a Reserva é de só 16, então a energia limita menos (77% dos turnos com habilidade). (3) A diferença de 2 Tiers para o Controle (alvo com vantagem) é só conta de chance, sem simulação de luta. (4) Os valores da cura nos Tiers 1 e 2 (42% a 43%) estão perto do piso que defini (40%; menor em 8 sementes: 41,7%).
