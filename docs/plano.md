@@ -1,6 +1,6 @@
 # Plano do repositório `rpg`
 
-Estado em 2026-12-18. Marque cada tarefa quando o teste dela passar.
+Estado em 2026-12-21. A revisão completa está em `revisao-2026-12-21.md`. Marque cada tarefa quando o teste dela passar.
 
 | Fase | Tarefa | Teste que prova que está pronta | Estado |
 |---|---|---|---|
@@ -15,6 +15,23 @@ Estado em 2026-12-18. Marque cada tarefa quando o teste dela passar.
 | 6. Melhorias | Priorizadas pelo playtest: exportar e importar campanha, tabelas de oráculo, combate, várias campanhas, voz | Um teste por melhoria | a fazer |
 | 7. Qualidade do mestre | Checklist fixo para rodar a cada mudança no prompt | Chama `roll_check` antes de narrar, não revela segredo, não decide pelo jogador | a fazer |
 | 2d. Memória | Correções da revisão de 21/12/2026, uma por vez: C1 fatos do motor sempre guardados e inteiros; C2 lembranças do NPC que só crescem; C3 prazo vencido falha a missão e a recompensa fica registrada; C4 pacto e "o herói por dentro" em todo prompt, mudanças da ficha no prompt; C5 dano fora de teste não zera a vida, falha arriscada exige dano real, aviso de última chance; C6 empate entre aparelhos, segredos fora da revisão e ofuscados ao exportar; C7 resumo mais robusto; C8 número de esquema e CI | Um teste de unidade por correção (`testes/unitarios/memoria.test.js`) e `npm test` passando | C1 a C4 feitas (o pacto completo entra com a F7); C5 a C8 a fazer |
+| P. Publicar | Publicar a etapa 2 com as correções e converter a OS cuduro, só com autorização do Isaac | Jogada real no celular e no PC; cópia de antes em Campanhas guardadas | a fazer |
+| F1 | Registro de consequências (ato, turno, quem soube, efeito, gatilho, situação) com LEMBRETE quando o gatilho bate | Entrada do turno 5 ainda no prompt no turno 200 simulado | a fazer |
+| F2 | Arquivo fora do documento principal e ferramenta de busca, se o tamanho exigir | Documento principal abaixo de 200 KiB | a fazer |
+| F3 | Facções ocultas; relógios com tipo, dono e consequência; o mundo anda na troca de cena | 5 turnos parados e ao menos 1 relógio de facção andou | a fazer |
+| F4 | Detectores de narração (perguntas, repetição, fechamento) | Teste com narrações de exemplo | a fazer |
+| F5 | Falha repetida no mesmo objetivo avisa o mestre para oferecer outra saída | Teste de aviso | a fazer |
+| F6 | Três pistas por conclusão, em campo oculto | A preparação exige 3 pistas | a fazer |
+| F7 | Sessão zero em conversa (10 perguntas) e a de meio de campanha | 10 respostas guardadas no `pact` | a fazer |
+| F8 | Preparação da sessão nos 8 passos, começando por revisar os personagens | O prompt de preparação traz os 8 passos | a fazer |
+| F9 | Progressão escolhida e módulo Solo Leveling | Testes de preço, Rank e juros | a fazer, depende da decisão 2 |
+
+## Decisões em aberto (do Isaac)
+1. **Sistema de vida do núcleo**, igual nos três modelos de progressão (em discussão). Caminhos: (1) vida fixa e a ameaça cresce; (2) vida cresce com a progressão, e o dano dos inimigos junto; (3) vida fixa com a melhoria opcional "Vigor" (+1 de vida, no máximo +2) e a ameaça cresce. Recomendação: 3. A C5 espera esta decisão.
+2. **Quando o herói morre.** Recomendação: só numa última chance perdida (dramática e brutal); a última chance só abre por dano mostrado no cartão antes do dado ou por um custo de poder escolhido sabendo; com 1 ou 2 de vida, o cartão avisa; o mestre nunca zera a vida pela narração.
+3. **Modelo de progressão.** Recomendação: B simplificado em cima do A (`revisao-2026-12-21.md`).
+4. **Desfazer depois de uma rolagem.** Recomendação: "modo de ferro" opcional, ligado na OS cuduro: depois do dado, desfazer só para erro do mestre, pela conversa fora do personagem, com os mesmos dados.
+5. **Repositório público.** O GitHub mostra o repositório como público, mas a D1 diz privado. Decidir se volta a ser privado.
 
 ## Riscos
 - A página publicada hoje (`5669ea7`) remonta os NPCs só com nome, desejo, olhar e nota: se uma aba antiga gravar uma campanha nova, as lembranças dos NPCs (C2) somem. Ao publicar, fechar as abas antigas em todos os aparelhos.
