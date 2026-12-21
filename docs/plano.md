@@ -36,7 +36,7 @@ Estado em 2026-12-21. A revisão completa está em `revisao-2026-12-21.md`. Marq
 2. **Quando o herói morre.** Recomendação: só numa última chance perdida (dramática e brutal); a última chance só abre por dano mostrado no cartão antes do dado ou por um custo de poder escolhido sabendo; com 1 ou 2 de vida, o cartão avisa; o mestre nunca zera a vida pela narração.
 3. **Modelo de progressão.** Recomendação: B simplificado em cima do A (`revisao-2026-12-21.md`).
 4. **Desfazer depois de uma rolagem.** Recomendação: "modo de ferro" opcional, ligado na OS cuduro: depois do dado, desfazer só para erro do mestre, pela conversa fora do personagem, com os mesmos dados.
-5. **Repositório público.** O GitHub mostra o repositório como público, mas a D1 diz privado. Decidir se volta a ser privado.
+5. ~~**Repositório público.**~~ Decidido na D22 (público, sem licença).
 
 ## Riscos
 - A página publicada hoje (`5669ea7`) remonta os NPCs só com nome, desejo, olhar e nota: se uma aba antiga gravar uma campanha nova, as lembranças dos NPCs (C2) somem. Ao publicar, fechar as abas antigas em todos os aparelhos.

@@ -20,7 +20,7 @@ Estado em 21/12/2026. O núcleo está em `nucleo-d20.md` (**revisão 20**). **Ta
 - O documento do claude.ai continua na revisão 17; a cópia do repositório é a 19.
 
 ## Pendências fora do núcleo
-- O `CLAUDE.md` e a D1 dizem que o repositório é privado, mas o GitHub mostrava `IsaacTexCotton/RPG` como **público** em 21/12/2026. Confirmar com o Isaac e, se for engano, mudar a visibilidade nas configurações do GitHub. Não fiz essa mudança.
+- ~~Repositório público ou privado~~ **decidido (D22): público, sem licença.** Por isso o `CLAUDE.md` proíbe campanha real e dado pessoal no repositório.
 - O documento "Núcleo d20 coringa" do claude.ai (o link fica com o Isaac, não é guardado aqui) é a cópia viva; o `nucleo-d20.md` é a referência no repositório. Ao mexer em um, atualizar o outro.
 - Existe também um documento "Módulo Hunter x Hunter" criado por engano no claude.ai. O Isaac disse para não criar nada de HxH. Perguntar se pode apagar e mover só a seção genérica "Configuração de campanha" (modo, letalidade, Tier inicial, foco, com padrões) para o núcleo.
 
