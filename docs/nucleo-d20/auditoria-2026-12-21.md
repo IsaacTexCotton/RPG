@@ -21,11 +21,28 @@ Cruzamento do `nucleo-d20.md` (revisão 17) com o relatório "sistemas de RPG co
 
 | # | Achado | Medição | Estado |
 |---|---|---|---|
-| 5 | O poço de PE seca nos Tiers altos. Com o "ou 8 sessões" o avanço passa, mas a partir do Tier 9 a recompensa por sessão não tem em que gastar | 4 PE por sessão, começando no Tier 1: 32 PE gastos por Tier até o 8; no Tier 9 só 22 dos 32 PE têm uso; no Tier 10, 15 dos 32. Começando no Tier 6: 32 de 32 até o Tier 9; no Tier 10, 15 de 32. Isso atinge justamente o foco atual (Tiers 6 a 10): o fim da campanha cósmica fica sem compras | **aberto, decidir com o Isaac.** Não mudei o preço nem criei compras novas sem pedido. Caminhos a medir: mais itens para comprar nos Tiers 9 e 10 (por exemplo, Potência acima do teto só em Habilidade de Assinatura), ou PE por sessão menor a partir do Tier 8 |
+| 5 | O poço de PE seca nos Tiers altos. Com o "ou 8 sessões" o avanço passa, mas a partir do Tier 9 a recompensa por sessão não tem em que gastar | 4 PE por sessão, começando no Tier 1: 32 PE gastos por Tier até o 8; no Tier 9 só 22 dos 32 PE têm uso; no Tier 10, 15 dos 32. Começando no Tier 6: 32 de 32 até o Tier 9; no Tier 10, 15 de 32. Isso atinge justamente o foco atual (Tiers 6 a 10): o fim da campanha cósmica fica sem compras | **medido em 21/12/2026 (`simulacao/pe_altos.py`), decisão do Isaac pendente.** Ver "Opções para os PE dos Tiers 9 e 10" abaixo. Nenhuma regra do núcleo foi mudada |
 | 6 | Mudar o multiplicador exige recalcular a Vida base. A Vida de cada Tier é 3,2 golpes da habilidade mais forte, e esse golpe subiu | Com a Vida antiga: luta entre iguais de 4,3 a 4,9 rodadas na maior parte dos Tiers; Tier 7 contra 8 com 1 Truque: 41,8% (faixa do documento: 20–30%). Com a Vida nova: 5,0 a 6,5 rodadas; 29,0% | resolvido (tabela de Vida na rev. 18) |
 | 7 | O Tier 3 ficou com luta mais longa: 6,5 rodadas (era 5,5), porque o arredondamento para cima do dano pesava diferente na rev. 17 | Dentro de 3 a 7, mas perto do teto | aceito; reavaliar se a tarefa 3 (criaturas) puxar para cima |
 | 8 | Tier 3 contra Tier 4 não cabe na faixa do documento: 2% / 17% / 41% (sem Truque, 1, 2). Já era 1% / 15% / 39% na rev. 17 | O Tier 4 é onde a Potência máxima chega a 5 e a Vida salta de 46 para 66 | aceito e escrito como exceção no núcleo |
 | 9 | No Tier 1 a habilidade é usada em 77% dos turnos (Reserva de 16 e custo 4); nos outros Tiers, 47% a 56% | O teste do checklist (2 a 4 usos por cena) passa, mas a energia limita menos no Tier 1 | aceito (era 77% na rev. 17 também) |
+
+### Opções para os PE dos Tiers 9 e 10 (medidas, não aplicadas)
+
+PE sem uso somando os Tiers 9 e 10 (8 sessões por Tier), campanha começando no Tier 1 / no Tier 6, com 3 / 4 / 5 PE por sessão:
+
+| Opção | Começa no T1 | Começa no T6 | Poder do herói montado ao máximo contra a criatura típica do mesmo Tier |
+|---|---|---|---|
+| 0. Como está (rev. 19) | 0 / 27 / 50 | 0 / 17 / 50 | 84–85% (teto 5, tudo comprado) |
+| A. Teto de Atributo e Perícia sobe +1 no T9 e +1 no T10 | 0 / 0 / 0 | 0 / 0 / 0 | 95% (teto 6) e 99% (teto 7). **Quebra o equilíbrio** |
+| D. Teto sobe só +1 (teto 6) | 0 / 0 / 18 | 0 / 0 / 18 | 95%. **Quebra** |
+| B. Reserva comprável (+2 por 2 PE, até +20) | 0 / 7 / 50 | 0 / 0 / 37 | 89%; cada +10 de Reserva vale 56% a 57% de vitória, +20 vale 59% a 61% |
+| C. PE por sessão cai nos Tiers 9 e 10 para o que há para comprar | 0 / 0 / 0 (não se dá PE que não dá para gastar) | idem | igual à opção 0 |
+| E. Compras fora do combate (itens, aliados, domínios): não simulada | — | — | não mexe no combate; é a tarefa 4 |
+
+Leitura: A e D absorvem os PE, mas empurram o herói para 95% a 99% de vitória contra o típico, e o herói do Tier 9 com teto 6 vence o Tier 10 típico em 55% (contra 3% do típico). B absorve só 20 PE. C não muda poder, mas reduz o ganho por sessão no fim (2 a 3 PE em vez de 4). **Recomendação:** C agora mais E na tarefa 4 (itens, aliados e domínios como destino dos PE e do tesouro); não subir o teto. Decisão do Isaac.
+
+**Achado 10 (mais importante que o 5): o "personagem típico" de todas as simulações está 2 pontos abaixo do máximo do jogo.** As simulações usam Atributo + Perícia de ataque de 8 e Defesa de 7 (mais o Bônus de Tier) nos Tiers 5 a 10. O jogo deixa comprar até 5 + 5 = 10 de ataque e de Defesa (ataque +2, Defesa +3). Um herói que gastou todos os PE vence a criatura típica do mesmo Tier em 84% a 85% das lutas (típico contra típico: 49% a 51%) e a do Tier acima em 26% (típico: 3%). Isso não invalida as tabelas de dano e de diferença de Tier, que valem para o típico, mas **a tarefa 3 precisa decidir contra qual herói as criaturas são calibradas** (o típico, o montado ao máximo ou um meio-termo). Sem isso, "dificuldade normal" muda de significado ao longo da campanha.
 
 Confirmado como certo: a diferença de 3 Tiers ou mais fica em 0,0–0,1% de vitória do lado menor mesmo com 2 Truques (Tier 3>7, 4>8, 5>9, 6>9).
 
