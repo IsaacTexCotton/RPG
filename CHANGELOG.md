@@ -1,6 +1,11 @@
 # Mudanças
 
 ## Não publicado
+- **Núcleo d20, revisão 18 (tarefa 1; só documentação, o motor e a página não mudaram).** Corrige as falhas 1, 2 e 4 da auditoria, com `docs/nucleo-d20/simulacao/tarefa1.py` (14 critérios, passa com 4 sementes):
+  - Escudo some no início do próximo turno do dono e vale 1,5 × o ataque: o escudista vence 42% a 45% (antes 62% a 66%).
+  - Avanço de Tier: 30 PE gastos **ou** 8 sessões no Tier; o Tier 9 ao 10 deixa de travar.
+  - Multiplicador de Potência = 1 + 0,25 × Potência (Potência 1 = ×1,25): Potência 1 vence o ataque básico 65% a 76% das vezes (antes, 50%). A Vida base por Tier foi recalculada (25 a 469) para manter a luta entre iguais em 5,0 a 6,5 rodadas.
+  - Achado novo, aberto: nos Tiers 9 e 10 faltam compras para os PE (32 PE por Tier, 22 e 15 com uso). Ver `auditoria-2026-12-21.md`, achado 5.
 - Revisão do motor salva em `docs/revisao-2026-12-21.md`; plano com as etapas F, a publicação e as decisões em aberto.
 - **Correção C4 da revisão de memória:** as respostas sobre o herói por dentro (quem importa, o que teme perder, o que quer no fim) vão ao mestre em toda jogada, e não só na abertura. As mudanças na ficha (itens, vida, ferimentos, missões, relógios) entram nas cenas que o mestre lê e no material do resumo, que agora pede para preservar itens ganhos e perdidos e missões. 2 testes novos do motor (61 no total) e 1 checagem nova no teste de fumaça.
 - **Correção C3 da revisão de memória:** quando o relógio do prazo de uma missão completa, a missão falha na hora, o diário registra a falha e a consequência, e o mestre recebe a ordem de narrá-la. Missão cumprida com recompensa abre o fio "Recompensa devida ao herói" até ela ser entregue. Tirar o relógio de prazo deixa a missão sem prazo, e o mestre vê quanto falta (ex.: 1/3). Quando a mesma ação completa um relógio e abre a última chance, o mestre recebe os dois avisos. 4 testes novos do motor (59 no total) e 3 checagens novas no teste de fumaça.

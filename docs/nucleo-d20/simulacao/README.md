@@ -4,17 +4,20 @@ Scripts em Python 3 puro (só biblioteca padrão). Rode **de dentro desta pasta*
 
 ```bash
 cd docs/nucleo-d20/simulacao
-python3 audit.py     # diferença de Tier 3+, solo contra grupo, Controle, escudo, PE
+python3 tarefa1.py   # rev. 18: escudo, avanço de Tier, Potência 1, calibragem (14 critérios, passa ou falha)
+python3 audit.py     # rev. 17: diferença de Tier 3+, solo contra grupo, Controle, escudo, PE
 python3 audit2.py    # solo contra grupo com a regra de diferença, variantes do escudo, PE por campanha
 python3 cosmic2.py   # calibragem do mundo cósmico (Tiers 6 a 10)
 ```
 
 | Arquivo | O que faz |
 |---|---|
+| `base.py` | Módulo da rev. 18 em diante: tabelas do núcleo, regras ativas (`regras(**REV17)` volta à antiga), duelo com políticas, `Teste` (PASSA/FALHA). Os scripts novos usam este. |
+| `tarefa1.py` | Tarefa 1: falhas 1, 2 e 4, antes (rev. 17) e depois (rev. 18). Aceita uma semente: `python3 tarefa1.py 7` (padrão 18). |
 | `opt1.py` | Tabelas do núcleo (Dano base, Vida, multiplicador de Potência, graus) e o duelo básico. Base dos outros. |
 | `cosmic.py` | Mundo cósmico: uso de energia, Dificuldade por Tier e diferença de Tier nos Tiers altos. |
 | `cosmic2.py` | Calibra o crescimento do Dano nos Tiers altos (1,2 / 1,3 / 1,4 por Tier). |
-| `audit.py`, `audit2.py` | Auditoria de 21/12/2026 (ver `../auditoria-2026-12-21.md`). |
+| `audit.py`, `audit2.py` | Auditoria de 21/12/2026 na rev. 17 (ver `../auditoria-2026-12-21.md`). Não refletem a rev. 18. |
 | `combat.py`, `gap.py`, `variants.py`, `grid.py`, `grid2.py` | Primeiras calibragens do núcleo (curva de Tier, Truque, custos). Mantidos como histórico. |
 
 Regras:

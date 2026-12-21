@@ -4,3 +4,5 @@ testes/e2e/saida/
 .env.*
 *.log
 .DS_Store
+
+__pycache__/

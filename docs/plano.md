@@ -25,7 +25,7 @@ Estado em 2026-12-21. A revisão completa está em `revisao-2026-12-21.md`. Marq
 | F7 | Sessão zero em conversa (10 perguntas) e a de meio de campanha | 10 respostas guardadas no `pact` | a fazer |
 | F8 | Preparação da sessão nos 8 passos, começando por revisar os personagens | O prompt de preparação traz os 8 passos | a fazer |
 | F9 | Progressão escolhida e módulo Solo Leveling | Testes de preço, Rank e juros | a fazer, depende da decisão 2 |
-| 8a. Núcleo d20 | Corrigir as falhas 1, 2 e 4 da auditoria (escudo, avanço por sessões, ataque de Potência 1) | `docs/nucleo-d20/simulacao/audit2.py`: escudista entre 40% e 50%; avanço do Tier 9 ao 10 possível; Potência 1 melhor que o ataque básico | a fazer |
+| 8a. Núcleo d20 | Corrigir as falhas 1, 2 e 4 da auditoria (escudo, avanço por sessões, ataque de Potência 1) | `docs/nucleo-d20/simulacao/tarefa1.py` (14 critérios): escudista entre 40% e 50%; avanço do Tier 9 ao 10 possível; Potência 1 melhor que o ataque básico; luta entre iguais de 3 a 7 rodadas | **feito (rev. 18 do núcleo)**: escudista 42–45%, Potência 1 vence o básico 65–76%, Tier 10 alcançável; achado novo: PE sem uso nos Tiers 9 e 10 |
 | 8b. Núcleo d20 | Turno e ação, Controle e condições, cura, Esgotamento, Assinatura, empilhamento de bônus | Nenhum efeito vence mais de 55% sozinho nas simulações de Controle e cura | a fazer |
 | 8c. Núcleo d20 | Criaturas e grupo para jogo solo: orçamento de ameaça, papéis, multidões, chefe | Herói contra 1, 2, 3 e 6 inimigos por papel cai na faixa de vitória da dificuldade pedida | a fazer |
 | 8d. Núcleo d20 | Encontros por descanso e itens | Simulação de 1, 3 e 6 lutas por descanso; Reserva cobre 2 a 4 habilidades por cena | a fazer |

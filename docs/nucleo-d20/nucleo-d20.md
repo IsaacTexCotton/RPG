@@ -1,6 +1,6 @@
 # Núcleo d20 coringa
 
-> Exportado do documento "Núcleo d20 coringa" do claude.ai (revisão 17) em 21/12/2026. A versão deste arquivo vale como referência no repositório; antes de editar, confira se o documento ao vivo mudou.
+> Exportado do documento "Núcleo d20 coringa" do claude.ai (revisão 17) em 21/12/2026 e corrigido aqui na **revisão 18** (ver "Registro de revisões" no fim). A versão deste arquivo vale como referência no repositório; o documento ao vivo do claude.ai ainda está na revisão 17 e precisa ser atualizado pelo Isaac. Os números vêm de `simulacao/` (`base.py`, `tarefa1.py`).
 
 ## Visão geral e princípios
 
@@ -72,37 +72,37 @@ O Tier (1 a 10) mede a escala do que um personagem consegue afetar, e uma regra 
 
 | Tier | Alcance típico do efeito | Dano base por golpe | Vida base |
 |---|---|---|---|
-| 1 | Uma pessoa | 5 | 21 |
-| 2 | Um grupo pequeno | 6 | 30 |
-| 3 | Uma construção | 7 | 40 |
-| 4 | Um quarteirão | 9 | 59 |
-| 5 | Um bairro | 12 | 78 |
-| 6 | Uma cidade | 17 | 110 |
-| 7 | Uma região | 24 | 155 |
-| 8 | Um país | 33 | 212 |
-| 9 | Um continente | 46 | 295 |
-| 10 | Um mundo inteiro | 65 | 417 |
+| 1 | Uma pessoa | 5 | 25 |
+| 2 | Um grupo pequeno | 6 | 35 |
+| 3 | Uma construção | 7 | 46 |
+| 4 | Um quarteirão | 9 | 66 |
+| 5 | Um bairro | 12 | 87 |
+| 6 | Uma cidade | 17 | 123 |
+| 7 | Uma região | 24 | 174 |
+| 8 | Um país | 33 | 239 |
+| 9 | Um continente | 46 | 332 |
+| 10 | Um mundo inteiro | 65 | 469 |
 
-**Fórmulas:** o Dano base cresce 20% por Tier até o Tier 4 e 40% por Tier a partir do Tier 5, como na tabela; a partir do Tier 4 a Potência máxima pára de subir, e a curva mais forte compensa isso. Vida = Vida base da tabela + 2 × Vigor. O módulo escolhe em que faixa de Tiers o cenário existe (por exemplo, só os Tiers 1 a 3, ou só os 6 a 10).
+**Fórmulas:** o Dano base cresce 20% por Tier até o Tier 4 e 40% por Tier a partir do Tier 5, como na tabela; a partir do Tier 4 a Potência máxima pára de subir, e a curva mais forte compensa isso. Vida = Vida base da tabela + 2 × Vigor. A Vida base é 3,2 × (Dano base × Multiplicador da Potência máxima do Tier) + 1, arredondada: um personagem aguenta cerca de 3 golpes da habilidade mais forte de um igual. Se o multiplicador mudar, a Vida base se recalcula (foi o que a revisão 18 fez). O módulo escolhe em que faixa de Tiers o cenário existe (por exemplo, só os Tiers 1 a 3, ou só os 6 a 10).
 
 **Regra de diferença de Tier**
 
 | Diferença entre atacante e alvo | Efeito para o lado de Tier menor | Chance de vencer em combate direto |
 |---|---|---|
 | 0 | Normal | Cerca de 50% |
-| 1 | Normal nas regras; o Tier maior tem +1 de bônus, mais dano e mais Vida | 3% a 5% sem Truque, 20% a 30% com 1 Truque, 45% a 55% com 2 |
-| 2 | Desvantagem nos ataques e dano pela metade (mínimo 1) | 0% sem Truque; até 7% com 2 Truques |
+| 1 | Normal nas regras; o Tier maior tem +1 de bônus, mais dano e mais Vida | 3% a 5% sem Truque, 20% a 30% com 1 Truque, 45% a 55% com 2 (medido na rev. 18: 3% a 4%, 24% a 29% e 47% a 51%; exceção: Tier 3 contra 4, com 2%, 17% e 41%) |
+| 2 | Desvantagem nos ataques e dano pela metade (mínimo 1) | 0% sem Truque; 0% a 1% com 1; até 6% com 2 Truques |
 | 3 ou mais | Ataques e testes opostos falham sozinhos e não causam dano | 0%; só se vence mudando a situação |
 
 **Truques.** Cada Truque dá +5 no teste do lado de Tier menor e reduz em 1 a diferença usada na tabela acima (só para desvantagem, dano pela metade e bloqueio). O mestre aceita como Truque: usar o terreno, um plano preparado, uma regra do mundo do módulo, ou um sacrifício real (gastar toda a Reserva de energia ou perder metade da Vida). O máximo é 2 Truques por confronto, e cada Truque só vale uma vez.
 
-**Exemplo.** Um Tier 1 contra um Tier 2 vence 3% das vezes sem Truques, 22% com um Truque e 46% com dois. Contra um Tier 4 (diferença 3), nem dois Truques resolvem no combate direto. A vitória exige mudar a situação: fugir, selar o inimigo, convencê-lo ou usar uma regra do mundo definida no módulo.
+**Exemplo.** Um Tier 1 contra um Tier 2 vence 3% das vezes sem Truques, 24% com um Truque e 48% com dois. Contra um Tier 4 (diferença 3), nem dois Truques resolvem no combate direto. A vitória exige mudar a situação: fugir, selar o inimigo, convencê-lo ou usar uma regra do mundo definida no módulo.
 
 ## Reserva de energia
 
 Todo poder especial gasta de uma única reserva, que cada módulo renomeia e descreve; o núcleo só fixa os números.
 
-- **Reserva máxima** = 6 × Potência máxima do Tier + Atributo de Energia (o atributo que o módulo indicar). Com Atributo 2, isso dá 14 no Tier 1, 20 no Tier 2, 26 no Tier 3 e 32 do Tier 4 em diante, o bastante para cerca de 3 usos da habilidade mais forte por luta.
+- **Reserva máxima** = 6 × Potência máxima do Tier + Atributo de Energia (o atributo que o módulo indicar). Com Atributo 2, isso dá 14 no Tier 1, 20 no Tier 2, 26 no Tier 3 e 32 do Tier 4 em diante, o bastante para cerca de 3 usos da habilidade mais forte por luta. **Valor da energia:** em qualquer Potência, cada ponto gasto rende +0,125 × Dano base de dano a mais que o ataque básico. Por isso nenhuma Potência é a escolha óbvia só por eficiência, e gastar a energia toda cedo (maior Potência que ela paga) vence só 50% a 54% contra usar apenas a Potência máxima.
 - **Custo de uma habilidade** = 2 × Potência da habilidade, ajustado por aprimoramentos e limitações (mínimo 1).
 - **Ataques e ações comuns** (sem habilidade) não gastam energia.
 
@@ -131,12 +131,12 @@ Toda habilidade é montada com um efeito, uma Potência de 1 a 5, aprimoramentos
 | Efeito | O que faz | Fórmula |
 |---|---|---|
 | Ataque | Causa dano | Dano base × Multiplicador de Potência |
-| Defesa | Absorve dano antes de acabar | Mesmo valor do Ataque, como escudo |
+| Defesa | Escudo que absorve dano | 1,5 × o dano do Ataque da mesma Potência. O escudo some **no início do próximo turno de quem o criou**; o que não foi absorvido até lá se perde, e o dano que passa do escudo vai para a Vida. Um escudo novo substitui o anterior |
 | Movimento | Desloca ou dá acesso a um tipo de movimento | 10 m × Potência extras, ou um modo especial |
 | Controle | Impõe uma condição (lento, preso, atordoado) | Dura Potência rodadas; o alvo resiste com um teste |
 | Utilidade | Efeito narrativo limitado (detectar, ocultar, curar) | Potência define alcance e duração; cura = Dano base × Multiplicador de Potência |
 
-**Multiplicador de Potência** = 1 + 0,25 × (Potência − 1). Potência 1 = ×1,00; 2 = ×1,25; 3 = ×1,50; 4 = ×1,75; 5 = ×2,00.
+**Multiplicador de Potência** = 1 + 0,25 × Potência. Potência 1 = ×1,25; 2 = ×1,50; 3 = ×1,75; 4 = ×2,00; 5 = ×2,25. O ataque básico é ×1,00 e não gasta energia, então toda habilidade de ataque, mesmo de Potência 1, causa mais dano que ele (de 25% a 40% mais, já arredondado para cima).
 
 **Aprimoramentos** (cada um soma +1 ao custo)
 
@@ -194,7 +194,7 @@ O teto de Atributo e de Perícia é o menor valor entre 5 e (2 + Tier).
 
 O personagem sobe de Tier quando cumpre as três condições:
 
-1. Gastou pelo menos 30 PE no Tier atual (em torno de 8 sessões).
+1. Gastou pelo menos 30 PE no Tier atual **ou** jogou 8 sessões nele, o que vier primeiro. (O "ou" existe porque, nos Tiers altos, o que há para comprar acaba: sem ele o avanço do Tier 9 ao 10 travava.)
 2. Cumpriu o **Marco de avanço** que o módulo define para aquele Tier (uma prova, um treino, uma evolução ligada à história). O jogador conhece a condição com antecedência.
 3. O mestre narra a cena de avanço como o ponto alto da sessão.
 
@@ -263,7 +263,7 @@ Antes de usar um módulo, o mestre confere cada item; qualquer “não” obriga
 - A lista de efeitos proibidos está preenchida.
 - O Livro de consequências está aberto com o resumo de 5 linhas.
 
-**Teste rápido de calibragem.** Simule um combate entre dois personagens do mesmo Tier. Ele deve durar cerca de 5 rodadas (de 3 a 7); na simulação do núcleo a média foi de 5,3 rodadas no Tier 1 e 4,8 no Tier 10. Se terminar em 2 rodadas, aumente a Vida do módulo ou reduza o Dano. Se passar de 8, faça o contrário.
+**Teste rápido de calibragem.** Simule um combate entre dois personagens do mesmo Tier. Ele deve durar cerca de 5 rodadas (de 3 a 7); na simulação da revisão 18 a média foi de 5,0 rodadas no Tier 1, 6,5 no Tier 3 (o maior valor) e 5,6 no Tier 10. Se terminar em 2 rodadas, aumente a Vida do módulo ou reduza o Dano. Se passar de 8, faça o contrário.
 
 ## Teste de estresse: mundo cósmico (Tiers 6 a 10)
 
@@ -271,11 +271,26 @@ O primeiro teste de estresse levou o núcleo ao extremo de poder alto e achou qu
 
 | Falha encontrada | Medição | Correção |
 |---|---|---|
-| A energia deixava de limitar | Com Reserva de 10 × Tier + 4, o personagem usava habilidade em 96% a 100% dos turnos do Tier 6 em diante | Reserva = 6 × Potência máxima + Atributo; agora 56% a 58% dos turnos em todos os Tiers |
+| A energia deixava de limitar | Com Reserva de 10 × Tier + 4, o personagem usava habilidade em 96% a 100% dos turnos do Tier 6 em diante | Reserva = 6 × Potência máxima + Atributo; agora 47% a 56% dos turnos do Tier 2 ao 10 (77% no Tier 1, que tem Reserva de 16 e custo 4) |
 | Desafios do mesmo Tier ficavam triviais | Chance de passar no Normal subia de 75% (Tier 1) para 95% (Tier 6 em diante) | Dificuldade Normal tabelada por Tier; agora 65% / 40% / 15% (Normal / Difícil / Extremo) em todos os Tiers |
-| A diferença de Tier ficava mais fraca nos Tiers altos | Tier 7 contra Tier 8: 14% sem Truque e 50% com 1 Truque, contra 3% e 22% nos Tiers baixos | Crescimento de 40% por Tier a partir do Tier 5; agora 5% e 31% |
+| A diferença de Tier ficava mais fraca nos Tiers altos | Tier 7 contra Tier 8: 14% sem Truque e 50% com 1 Truque, contra 3% e 22% nos Tiers baixos | Crescimento de 40% por Tier a partir do Tier 5; agora 4% e 29% (revisão 18) |
 | Faltava regra de criação em Tier alto | Um personagem inicial no Tier 6 não tinha como ser montado | PE iniciais = 30 × (Tier inicial − 1) |
 
-**O que se manteve:** a luta entre iguais dura cerca de 5,5 rodadas do Tier 4 ao 10, e a diferença de 3 Tiers ou mais continua em 0% no combate direto, mesmo com 2 Truques.
+**O que se manteve:** a luta entre iguais dura de 5,6 a 6,1 rodadas do Tier 4 ao 10, e a diferença de 3 Tiers ou mais continua em 0% no combate direto, mesmo com 2 Truques (0,0% a 0,1% nas simulações da revisão 18).
 
-**Limites do teste:** só duelos 1 contra 1, com ataque básico e habilidade de ataque. Defesa, Controle, cura, grupos e criaturas ainda não foram medidos. Os testes fora do combate usam um personagem típico e não um jogo real.
+**Limites do teste:** só duelos 1 contra 1, com ataque básico, habilidade de ataque e escudo. Controle, cura, grupos e criaturas ainda não foram medidos. Os testes fora do combate usam um personagem típico e não um jogo real.
+
+## Registro de revisões
+
+**Revisão 18 (21/12/2026, tarefa 1 de `continuar.md`).** Corrige as falhas 1, 2 e 4 da auditoria. Prova: `python3 tarefa1.py` em `simulacao/`, 14 critérios, passa com as sementes 1, 2, 3 e 18 (10.000 lutas por célula; erro de cerca de ±1 ponto).
+
+| Mudança | Antes (rev. 17) | Depois (rev. 18) | Medição |
+|---|---|---|---|
+| Falha 1: Defesa | Escudo fica até acabar, valor igual ao ataque | Escudo some no início do próximo turno do dono e vale 1,5 × o ataque | Escudista contra quem só ataca: 62% a 66% antes; 42% a 45% depois (Tiers 1 a 10). Outras políticas de escudo: no máximo 48% |
+| Falha 2: avanço de Tier | 30 PE gastos no Tier | 30 PE gastos **ou** 8 sessões no Tier | Com 4 PE por sessão, o avanço do Tier 9 ao 10 travava (restavam 22 PE compráveis); agora chega ao Tier 10 com 3, 4 e 5 PE por sessão, começando no Tier 1 ou no 6 |
+| Falha 4: Potência 1 | Multiplicador 1 + 0,25 × (P − 1): Potência 1 = ×1,00, igual ao básico | 1 + 0,25 × P: Potência 1 = ×1,25 | Potência 1 contra básico: 50% antes, 65% (Tier 1) e 76% (Tiers 4 e 10) depois |
+| Consequência: Vida base | 21 a 417 | 25 a 469 (3,2 golpes da Potência máxima, como antes) | Com a Vida antiga e o multiplicador novo, a luta entre iguais caía para 4,3 a 4,9 rodadas na maior parte dos Tiers e os Truques ficavam fortes demais (Tier 7 contra 8 com 1 Truque: 41%; `tarefa1.py`, bloco "Por que a Vida mudou"). Com a Vida nova: 5,0 a 6,5 rodadas |
+
+Suposições: personagem típico (Atributo + Perícia de ataque = 4 + evolução + Bônus de Tier; Defesa passiva = 13 + evolução + Bônus de Tier; Vigor 2; Reserva = 6 × Potência máxima + 4); os dois lados usam a habilidade mais forte enquanto têm energia; o Marco de avanço é cumprido no momento em que a condição de PE ou sessões fecha; o que há para comprar é o mesmo da auditoria (8 Perícias, 4 Atributos, espaços e Potências até o teto do Tier).
+
+Efeitos conhecidos: a luta entre iguais ficou mais longa no Tier 3 (6,5 rodadas contra 5,5), por causa do arredondamento para cima do dano na revisão 17; segue dentro de 3 a 7. Tier 3 contra 4 com 2 Truques vence 41% (a faixa de 45% a 55% não vale ali; já era 39% na revisão 17).
