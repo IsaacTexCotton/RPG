@@ -4,6 +4,7 @@ Scripts em Python 3 puro (só biblioteca padrão). Rode **de dentro desta pasta*
 
 ```bash
 cd docs/nucleo-d20/simulacao
+python3 tarefa3.py   # rev. 21: criaturas, papéis, orçamento de ameaça, multidões, chefe, Controle em grupo (15 critérios, cerca de 2 minutos)
 python3 tarefa2.py   # rev. 19: Controle, cura, Esgotamento, Assinatura, empilhamento de bônus (21 critérios, cerca de 45 s)
 python3 tarefa1.py   # rev. 18: escudo, avanço de Tier, Potência 1, calibragem (14 critérios, passa ou falha)
 python3 audit.py     # rev. 17: diferença de Tier 3+, solo contra grupo, Controle, escudo, PE
@@ -14,7 +15,8 @@ python3 cosmic2.py   # calibragem do mundo cósmico (Tiers 6 a 10)
 | Arquivo | O que faz |
 |---|---|
 | `base.py` | Módulo da rev. 18 em diante: tabelas do núcleo, regras ativas (`regras(**REV17)` volta à antiga), duelo com políticas, `Teste` (PASSA/FALHA). Os scripts novos usam este. |
-| `turnos.py` | Motor da rev. 19: turnos, condições, Controle, cura, pagar com Vida, teto de bônus, `vit2` (vitória de uma política contra outra). Usa o `base.py`. |
+| `turnos.py` | Motor da rev. 19: turnos, condições, Controle, cura, pagar com Vida, teto de bônus, `vit2` (vitória de uma política contra outra). Desde a rev. 21 também a luta de 1 herói contra vários (`luta`, `vit_grupo`), o herói de referência, os papéis (`PAPEIS`) e o orçamento (`PONTOS`, `LIMITES`). Usa o `base.py`. |
+| `tarefa3.py` | Tarefa 3: herói contra 1, 2, 3 e 6 inimigos por papel, receitas por dificuldade, acima do herói, multidões, chefe, Controle em grupo, herói abaixo do teto. Aceita semente: `python3 tarefa3.py 3` (padrão 18). |
 | `tarefa2.py` | Tarefa 2: cada bloco (A a G) reinicia a semente, então um número não depende da ordem dos blocos. Aceita semente: `python3 tarefa2.py 3` (padrão 18). |
 | `pe_altos.py` | Achado 5: opções para os PE dos Tiers 9 e 10, o poder do herói montado ao máximo e a regra escolhida (opção C), sessão por sessão (2 critérios). |
 | `tarefa1.py` | Tarefa 1: falhas 1, 2 e 4, antes (rev. 17) e depois (rev. 18). Aceita uma semente: `python3 tarefa1.py 7` (padrão 18). |

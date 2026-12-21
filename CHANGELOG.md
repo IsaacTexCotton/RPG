@@ -1,6 +1,13 @@
 # Mudanças
 
 ## Não publicado
+- **Núcleo d20, revisão 21 (tarefa 3; só documentação, o motor e a página não mudaram).** Criaturas e grupo para o jogo solo, em `docs/nucleo-d20/nucleo-d20.md`, com `simulacao/tarefa3.py` (15 critérios, passa com 8 sementes):
+  - Herói de referência: o montado ao máximo (escolha do Isaac, D27). Criatura padrão = a referência com ataque −2 e Defesa −3, com tabela por Tier.
+  - Papéis: capanga (cai com 1 acerto), padrão, elite (Vida × 1,5) e chefe (Vida × 1,2, Reserva × 2 e uma ação extra por rodada que não causa dano).
+  - Orçamento de ameaça: capanga 1, padrão 10, elite e chefe 14 pontos, menos para quem está abaixo do herói; Fácil até 8, Normal 9 a 10, Difícil 11 a 14. O herói contra 1, 2, 3 e 6 inimigos de cada papel cai na faixa pedida em 288 de 288 células.
+  - Multidões: 2 Tiers abaixo vale ½ ponto, até 12 por luta; 3 ou mais abaixo não causa dano. Criatura acima do herói é Mortal. Regra para o herói abaixo do teto.
+  - Controle em grupo medido: o herói ganha no máximo 5,5 pontos; nenhum lado muda a vitória numa faixa inteira.
+  - O motor de simulação (`turnos.py`) ganhou a luta de 1 contra vários; `tarefa1.py`, `tarefa2.py` e `pe_altos.py` dão a mesma saída de antes.
 - **Núcleo d20, revisão 20 (PE dos Tiers 9 e 10; só documentação).** Regra nova, escolhida entre cinco medidas em `simulacao/pe_altos.py`: o PE da sessão nunca passa do que ainda dá para comprar. Com 4 PE por sessão, 2 sessões do Tier 9 e 4 do Tier 10 saem sem PE; a recompensa delas fica para a tarefa 4. O teto de Atributo e Perícia não sobe (subir deixaria o herói vencendo 95% a 99% contra a criatura típica). Achado novo: o herói com tudo comprado no teto atual já vence a criatura típica do mesmo Tier em 84% a 85% das lutas; a tarefa 3 precisa escolher o herói de referência.
 - **Núcleo d20, revisão 19 (tarefa 2; só documentação, o motor e a página não mudaram).** Escreve o que faltava em `docs/nucleo-d20/nucleo-d20.md`, com `simulacao/tarefa2.py` (21 critérios, passa com 8 sementes):
   - Turno e ação (1 Ação, 1 Movimento, ações livres, sem reações) e o valor de +1 no d20 (+5 pontos de acerto, +5 de crítico, cerca de +14% de dano).

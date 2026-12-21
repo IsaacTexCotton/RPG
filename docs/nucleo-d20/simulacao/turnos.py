@@ -3,7 +3,7 @@
 Usa as tabelas e o personagem de base.py. Duelo 1 contra 1 (grupos entram na tarefa 3).
 Ação = dicionário: {'tipo': 'atq'|'escudo'|'controle'|'cura'|'vida', 'P': Potência, ...}
 """
-import math, random
+import math, random, statistics
 from base import *
 
 # Regras da tarefa 2 (valores calibrados em tarefa2.py; mudar aqui muda o núcleo).
@@ -46,11 +46,16 @@ def rolar_ataque(me, ot, extra=0, truque=0, desv_extra=False, vant=False):
     em, eo = efeito_cond(me), efeito_cond(ot)
     circ = teto(extra + em['atk'] - eo['dfn']) + truque  # eo['dfn'] é negativo: ajuda quem ataca
     desv = desv_extra or em['desv'] or (REG['esgotamento'] and me['en'] <= 0)
+    if ot['t'] - me['t'] >= 2: desv = True               # regra de diferença de Tier (só em grupo: no duelo os Tiers são iguais)
     n1, n2 = d20(), d20()
     if vant and not desv: nat = max(n1, n2)
     elif desv and not vant: nat = min(n1, n2)
     else: nat = n1
     return nat, grau(nat + me['atk'] + circ, ot['dfn'], nat)
+
+def dano_dif(me, ot, d):
+    """Regra de diferença de Tier: com 2 Tiers a menos, o dano cai pela metade (para cima, mínimo 1)."""
+    return max(1, math.ceil(d / 2 - 1e-9)) if ot['t'] - me['t'] == 2 else d
 
 def valor_cura(me, P):
     if REG.get('cura_modo') == 'mult': return golpe(me['base'], P)      # fórmula da rev. 17 (contraprova)
@@ -68,6 +73,7 @@ def pagar(me, custo_en):
 
 def executar(me, ot, a):
     tipo, P = a['tipo'], a.get('P', 0)
+    if tipo == 'nada': return                             # ação extra de chefe sem uso (tarefa 3)
     if tipo in ('escudo', 'controle', 'cura') or P > 0:
         c = max(1, custo(P) + a.get('precisao', 0) * REG['precisao_custo'] + a.get('ajuste_custo', 0))
         uso = a.get('uso')
@@ -87,14 +93,16 @@ def executar(me, ot, a):
         cond = a['cond']
         if cond in ot['imune'] or cond in ot['cond']: return
         dc = REG['dc_controle'](me['t'], P)
-        nat = d20()
+        dif = ot['t'] - me['t']
+        if dif >= 3: return                                # diferença de 3 Tiers ou mais: o Controle falha sozinho
+        nat = max(d20(), d20()) if dif == 2 else d20()     # diferença de 2: o alvo resiste com vantagem
         sv = nat + (ot['dfn'] - 10)
         resiste = nat == 20 or (nat != 1 and sv >= dc)
         if not resiste: ot['cond'][cond] = CONDICOES[cond][1]
     else:
         nat, gr = rolar_ataque(me, ot, extra=a.get('precisao', 0) * REG['precisao_bonus'], truque=a.get('truque', 0))
-        if gr >= 2:
-            d = golpe(me['base'], P) * (2 if gr == 3 else 1)
+        if gr >= 2 and ot['t'] - me['t'] < 3:              # diferença de 3 Tiers ou mais: o ataque não causa dano
+            d = dano_dif(me, ot, golpe(me['base'], P) * (2 if gr == 3 else 1))
             ab = min(ot['sh'], d); ot['sh'] -= ab; ot['hp'] -= d - ab
             if a.get('leve') and 'Lento' not in ot['imune']:      # efeito extra: condição leve, sem teste
                 ot['cond'].setdefault('Lento', 1)
@@ -151,3 +159,184 @@ def faz_cura(P, quando):
             return dict(tipo='cura', P=P)
         return atq_max(me, ot)
     return pol
+
+# ======================================================================================================
+# Luta em grupo (tarefa 3): 1 herói contra vários inimigos. Nada acima desta linha mudou; duelo2 e vit2
+# continuam iguais (tarefa1.py e tarefa2.py provam).
+#
+# Suposições do motor de grupo:
+#  - Iniciativa: o herói rola sozinho e cada papel de inimigo rola uma vez (os do mesmo papel agem juntos).
+#    Com Agilidade igual, a ordem entre o herói e os grupos é sorteada por igual.
+#  - Ação extra do chefe: um turno a mais no fim de cada rodada. Esse turno extra não conta a duração das
+#    condições (só o turno principal conta) e o Atordoado tira só a Ação do turno principal.
+#  - Área: uma rolagem de ataque por alvo, metade do dano (para cima), custo +1. O crítico dobra a metade.
+#  - Capanga: cai com qualquer acerto (Vida 1), não tem Reserva e só faz o ataque básico.
+#  - Os inimigos atacam sempre o herói, com a política que receberem (padrão: atq_max).
+# ======================================================================================================
+
+def area(me, alvos, P, extra_custo=0):
+    """Ataque em Área: paga custo(P) + 1 e rola contra cada alvo vivo. Devolve quantos caíram."""
+    me['en'] -= max(1, custo(P) + 1 + extra_custo); me['casts'] += 1
+    caidos = 0
+    for ot in alvos:
+        if ot['hp'] <= 0: continue
+        nat, gr = rolar_ataque(me, ot)
+        if gr >= 2 and ot['t'] - me['t'] < 3:
+            d = dano_dif(me, ot, math.ceil(golpe(me['base'], P) / 2 - 1e-9) * (2 if gr == 3 else 1))
+            ab = min(ot['sh'], d); ot['sh'] -= ab; ot['hp'] -= d - ab
+            caidos += ot['hp'] <= 0
+    return caidos
+
+def turno_grupo(me, alvo, pol, inimigos=None, principal=True):
+    """Um turno. Herói: pol(me, inimigos_vivos) devolve a ação com 'alvo' (índice na lista de vivos) ou 'area'.
+    Inimigo: pol(me, heroi) como no duelo. Turno extra de chefe: principal=False."""
+    if principal:
+        me['turns'] += 1
+        if REG['escudo'] == 'expira': me['sh'] = 0
+    perde = efeito_cond(me)['perde_acao'] and (principal or REG.get('atordoado_tira_extra', False))
+    if inimigos is not None:                          # turno do herói
+        vivos = [c for c in inimigos if c['hp'] > 0]
+        if vivos and not perde:
+            a = pol(me, vivos)
+            if a.get('area'):
+                area(me, vivos, a.get('P', 0), a.get('ajuste_custo', 0))
+            else:
+                executar(me, vivos[a.get('alvo', 0)], a)
+    elif not perde:
+        executar(me, alvo, pol(me, alvo))
+    if principal:
+        for nome in list(me['cond']):
+            me['cond'][nome] -= 1
+            if me['cond'][nome] <= 0: del me['cond'][nome]; me['imune'].add(nome)
+
+def luta(heroi, inimigos, pol_h, pol_i=None, max_rod=200):
+    """1 herói contra a lista de inimigos. Devolve (herói venceu?, rodadas, fração da Vida do herói que sobrou).
+    pol_i: política de todos os inimigos, ou None para usar a de cada um (chave 'pol', padrão atq_max)."""
+    h = dict(heroi); h['cond'] = dict(h['cond']); h['imune'] = set(h['imune']); h['usos'] = set(h['usos'])
+    ins = []
+    for c in inimigos:
+        c = dict(c); c['cond'] = dict(c['cond']); c['imune'] = set(c['imune']); c['usos'] = set(c['usos'])
+        ins.append(c)
+    grupos = {}
+    for c in ins: grupos.setdefault(c.get('papel', 'padrao'), []).append(c)
+    ordem = [('h', None)] + [('g', g) for g in grupos.values()]
+    random.shuffle(ordem)
+    extras = [c for c in ins if c.get('acoes', 1) > 1]
+    for r in range(1, max_rod + 1):
+        for quem, g in ordem:
+            if quem == 'h':
+                turno_grupo(h, None, pol_h, inimigos=ins)
+                if all(c['hp'] <= 0 for c in ins): return True, r, h['hp'] / h['hpmax']
+            else:
+                for c in g:
+                    if c['hp'] > 0:
+                        turno_grupo(c, h, pol_i or c.get('pol', atq_max))
+                        if h['hp'] <= 0: return False, r, 0.0
+        for c in extras:                                # ações extras do chefe, no fim da rodada
+            for _ in range(c['acoes'] - 1):
+                if c['hp'] > 0:
+                    turno_grupo(c, h, c.get('pol_extra') or pol_i or c.get('pol', atq_max), principal=False)
+                    if h['hp'] <= 0: return False, r, 0.0
+    return False, max_rod, h['hp'] / h['hpmax']
+
+# ---------- política do herói em grupo ----------
+def heroi_grupo(me, vivos):
+    """Política sensata do herói sozinho:
+    - 2 ou mais capangas vivos: Área na Potência 1 (o capanga cai com qualquer acerto);
+    - 3 ou mais inimigos vivos: Área na Potência máxima;
+    - senão: habilidade mais forte no inimigo que mais ameaça por ponto de Vida que falta tirar
+      (golpe forte dele, cortado pela regra de diferença de Tier, dividido pela Vida que resta).
+    Nunca gasta o último ponto de energia."""
+    capangas = sum(1 for c in vivos if c.get('papel') == 'capanga')
+    if capangas >= 2 and me['en'] - (custo(1) + 1) >= 1: return dict(area=True, P=1)
+    if len(vivos) >= 3 and me['en'] - (custo(me['P']) + 1) >= 1: return dict(area=True, P=me['P'])
+    def ameaca(c):
+        dif = me['t'] - c['t']
+        f = 0 if dif >= 3 else 0.25 if dif == 2 else 1
+        return f * (c['base'] if c.get('papel') == 'capanga' else golpe(c['base'], c['P'])) * c.get('acoes', 1) / max(1, c['hp'])
+    alvo = max(range(len(vivos)), key=lambda i: ameaca(vivos[i]))
+    a = atq_max(me, vivos[alvo]); a['alvo'] = alvo
+    return a
+
+def heroi_controle(cond, P, tentativas=2):
+    """Herói que abre com Controle no inimigo mais perigoso que não é capanga (até 'tentativas' turnos), depois heroi_grupo."""
+    def pol(me, vivos):
+        alvos = [i for i, c in enumerate(vivos) if c.get('papel') != 'capanga']
+        if alvos and me['turns'] <= tentativas and me['en'] - custo(P) >= 1:
+            i = max(alvos, key=lambda i: (vivos[i].get('acoes', 1), vivos[i]['hpmax']))
+            c = vivos[i]
+            if cond not in c['cond'] and cond not in c['imune']:
+                return dict(tipo='controle', P=P, cond=cond, alvo=i)
+        return heroi_grupo(me, vivos)
+    return pol
+
+def vit_grupo(heroi_fn, inimigos_fn, n=3000, pol_h=heroi_grupo, pol_i=None):
+    """% de vitória do herói, rodadas médias e Vida média que sobra nas vitórias."""
+    v = 0; rods = []; sobra = []
+    for _ in range(n):
+        ok, r, f = luta(heroi_fn(), inimigos_fn(), pol_h, pol_i)
+        v += ok; rods.append(r)
+        if ok: sobra.append(f)
+    return 100 * v / n, statistics.mean(rods), (statistics.mean(sobra) if sobra else 0.0)
+
+# ---------- herói de referência e criaturas (tarefa 3) ----------
+# Herói de referência (escolha do Isaac em 21/12/2026): o montado ao máximo, com Atributo e Perícia de ataque e de
+# defesa no teto do Tier (menor entre 5 e 2 + Tier). Vida, Reserva e Vigor iguais aos do típico.
+def teto_ap(t): return min(5, 2 + t)
+
+def heroi_ref(t, deficit_atk=0, deficit_dfn=0):
+    """Herói de referência do Tier t. deficit_*: pontos a menos que a referência (para medir heróis abaixo do teto)."""
+    c = novo(t); ev = min(4, t - 1)
+    c['atk'] += 2 * teto_ap(t) - (4 + ev) - deficit_atk      # o típico tem Atributo + Perícia de ataque = 4 + evolução
+    c['dfn'] += 2 * teto_ap(t) - (3 + ev) - deficit_dfn      # e Atributo + Perícia de defesa = 3 + evolução
+    return c
+
+def ataque_basico(me, ot): return dict(tipo='atq', P=0)
+def acao_nada(me, ot): return dict(tipo='nada')
+def extra_escudo(me, ot):
+    """Ação extra do chefe: escudo da Potência máxima se a energia der (sem gastar o último ponto); senão nada."""
+    P = me['P']
+    return dict(tipo='escudo', P=P) if me['en'] - custo(P) >= 1 else dict(tipo='nada')
+
+PAPEIS = {          # valores calibrados em tarefa3.py; mudar aqui muda o núcleo
+    'padrao':  dict(atk=-2, dfn=-3, vida=1.0, reserva=1.0),           # herói de referência com ataque -2 e Defesa -3
+    'capanga': dict(atk=-2, dfn=-3, vida=0,   reserva=0),             # cai com qualquer acerto; golpe forte sem custo
+    'elite':   dict(atk=-2, dfn=-3, vida=1.5, reserva=1.0),
+    'chefe':   dict(atk=-2, dfn=-3, vida=1.2, reserva=2.0, acoes=2, extra=extra_escudo),
+}
+
+def criatura(t, papel='padrao'):
+    """Criatura do Tier t no papel pedido, montada sobre o herói de referência do mesmo Tier."""
+    f = PAPEIS[papel]
+    c = heroi_ref(t); c['atk'] += f['atk']; c['dfn'] += f['dfn']; c['papel'] = papel
+    if papel == 'capanga':
+        c['hp'] = c['hpmax'] = 1; c['en'] = 0; c['pol'] = ataque_basico
+        c['base'] = golpe(c['base'], c['P'])                  # o ataque básico do capanga causa o dano do golpe forte
+    else:
+        c['hp'] = c['hpmax'] = round(f['vida'] * c['hpmax']); c['en'] = round(f['reserva'] * c['en'])
+    if f.get('acoes', 1) > 1: c['acoes'] = f['acoes']; c['pol_extra'] = f['extra']
+    return c
+
+# Orçamento de ameaça: pontos por criatura, pelo papel e por quantos Tiers ela está abaixo do herói.
+PONTOS = {          # (papel, Tiers abaixo do herói): pontos. 3 ou mais abaixo: 0 (não causa dano). Acima: fora do orçamento.
+    ('capanga', 0): 1,  ('capanga', 1): 0.5, ('capanga', 2): 0,
+    ('padrao', 0): 10,  ('padrao', 1): 6,    ('padrao', 2): 0.5,
+    ('elite', 0): 14,   ('elite', 1): 8,     ('elite', 2): 0.5,
+    ('chefe', 0): 14,   ('chefe', 1): 8,     ('chefe', 2): 0.5,
+}
+LIMITES = (8, 10, 14)   # Fácil até 8; Normal 9 a 10; Difícil 11 a 14; Mortal 15 ou mais
+FAIXAS = {'Fácil': (92, 100), 'Normal': (75, 92), 'Difícil': (50, 75), 'Mortal': (0, 50)}   # % de vitória do herói de referência
+NOMES = ('Fácil', 'Normal', 'Difícil', 'Mortal')
+
+def pontos(t_heroi, inimigos):
+    """Soma do orçamento. inimigos = [(papel, Tier), ...]. Devolve None se alguma criatura está acima do herói."""
+    s = 0
+    for papel, t in inimigos:
+        d = t_heroi - t
+        if d < 0: return None
+        s += PONTOS.get((papel, d), 0) if d < 3 else 0
+    return s
+
+def dificuldade(s):
+    if s is None: return 'Mortal'
+    return NOMES[0 if s <= LIMITES[0] else 1 if s <= LIMITES[1] else 2 if s <= LIMITES[2] else 3]

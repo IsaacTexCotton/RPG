@@ -1,6 +1,6 @@
 # Núcleo d20 coringa
 
-> Exportado do documento "Núcleo d20 coringa" do claude.ai (revisão 17) em 21/12/2026 e corrigido aqui nas **revisões 18 e 19** (ver "Registro de revisões" no fim). A versão deste arquivo vale como referência no repositório; o documento ao vivo do claude.ai ainda está na revisão 17 e precisa ser atualizado pelo Isaac. Os números vêm de `simulacao/` (`base.py`, `turnos.py`, `tarefa1.py`, `tarefa2.py`).
+> Exportado do documento "Núcleo d20 coringa" do claude.ai (revisão 17) em 21/12/2026 e corrigido aqui nas **revisões 18 a 21** (ver "Registro de revisões" no fim). A versão deste arquivo vale como referência no repositório; o documento ao vivo do claude.ai ainda está na revisão 17 e precisa ser atualizado pelo Isaac. Os números vêm de `simulacao/` (`base.py`, `turnos.py`, `tarefa1.py`, `tarefa2.py`, `tarefa3.py`).
 
 ## Visão geral e princípios
 
@@ -221,7 +221,7 @@ Medições (6000 lutas por célula, 1 contra 1, quem usa o Controle e depois ata
 | Preso (3) | — | 49,4% | 52,8% | 50,2% | 51,1% |
 | Atordoado (5) | — | — | 52,5% | 51,6% | 50,7% |
 
-Nenhuma passa de 55% (o maior valor em 8 sementes foi 53,1%), e nenhuma Potência acima do mínimo passa de 55% (maior: 54,1%, dentro do erro de amostragem de cerca de ±1 ponto). Chance de o Controle pegar entre iguais (Tiers 4, 7 e 10): Lento 50% a 55%, Desorientado 55% a 60%, Preso 60% a 65%, Atordoado 70% a 75%: quanto mais cara a condição, mais segura. Com o conjurador 1 Tier abaixo: 45%, 50%, 55% e 65%; com 2 abaixo (alvo com vantagem): 16%, 20%, 25% e 36%. O Controle vale menos num duelo do que num grupo, porque custa a Ação de quem o usa; o ganho maior vem na tarefa 3 (criaturas e grupos).
+Nenhuma passa de 55% (o maior valor em 8 sementes foi 53,1%), e nenhuma Potência acima do mínimo passa de 55% (maior: 54,1%, dentro do erro de amostragem de cerca de ±1 ponto). Chance de o Controle pegar entre iguais (Tiers 4, 7 e 10): Lento 50% a 55%, Desorientado 55% a 60%, Preso 60% a 65%, Atordoado 70% a 75%: quanto mais cara a condição, mais segura. Com o conjurador 1 Tier abaixo: 45%, 50%, 55% e 65%; com 2 abaixo (alvo com vantagem): 16%, 20%, 25% e 36%. Em grupo, no jogo solo, o Controle vale ainda menos para o herói (no máximo +5,5 pontos; ver Criaturas e encontros).
 
 ### Cura
 
@@ -273,6 +273,77 @@ O personagem sobe de Tier quando cumpre as três condições:
   - O personagem tem **uma por vez**: ao avançar, ele a refaz (a nova substitui a anterior, com a Potência máxima do novo Tier).
   - Ela **não ocupa Espaço de habilidade** e não custa PE; a limitação obrigatória é o preço disso e **não dá desconto de custo**.
   - Medição (Potência máxima, Uso único, sem desconto, contra quem não a tem): 50,5% a 51,2% nos Tiers 1, 2, 4 e 10. Com o desconto de −1 no custo, o Tier 1 sobe para 55% (55,0% a 55,8% em 8 sementes), no limite.
+
+## Criaturas e encontros (jogo solo)
+
+O herói luta sozinho contra grupos; o orçamento de ameaça diz quantos inimigos cabem numa luta para ela sair Fácil, Normal ou Difícil. Os números vêm de `simulacao/tarefa3.py`.
+
+**Herói de referência.** As criaturas são calibradas contra o herói **montado ao máximo**: Atributo e Perícia de ataque e de defesa no teto do Tier (o menor valor entre 5 e 2 + Tier); Vida e Reserva como as de qualquer personagem. Escolha do Isaac (21/12/2026, D27). Motivo: chegar ao teto custa 28 PE até o Tier 3 (de 90 ganhos), o teto não sobe depois disso, e nos Tiers 9 e 10 as compras acabam, então todo herói termina nele. Contra uma criatura padrão do mesmo Tier, ele vence 83% a 87% em todos os Tiers; o personagem típico das simulações antigas vence 15% a 51%.
+
+**Criatura padrão** = o herói de referência do mesmo Tier com **ataque −2 e Defesa −3**, com as mesmas habilidades (Potência máxima do Tier) e a mesma Vida e Reserva. Nos Tiers 5 a 10 ela é igual ao personagem típico.
+
+| Tier | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Herói de referência: bônus de ataque / Defesa passiva | +6 / 16 | +9 / 19 | +12 / 22 | +13 / 23 | +14 / 24 | +15 / 25 | +16 / 26 | +17 / 27 | +18 / 28 | +19 / 29 |
+| Criatura padrão: bônus de ataque / Defesa passiva | +4 / 13 | +7 / 16 | +10 / 19 | +11 / 20 | +12 / 21 | +13 / 22 | +14 / 23 | +15 / 24 | +16 / 25 | +17 / 26 |
+| Vida (padrão) | 29 | 39 | 50 | 70 | 91 | 127 | 178 | 243 | 336 | 473 |
+| Golpe forte (Dano base × Multiplicador da Potência máxima) | 8 | 11 | 14 | 21 | 27 | 39 | 54 | 75 | 104 | 147 |
+| Reserva (padrão) | 16 | 22 | 28 | 34 | 34 | 34 | 34 | 34 | 34 | 34 |
+
+**Papéis.** Cada papel muda a criatura padrão assim (vitória do herói de referência contra uma criatura sozinha, Tiers 1 a 10):
+
+| Papel | O que muda | Vitória sozinho | Pontos |
+|---|---|---|---|
+| Capanga | Cai com qualquer acerto. Sem Reserva: só faz o ataque básico, mas com o dano do golpe forte | 94% a 100% (de 1 a 6 capangas) | 1 |
+| Padrão | Nada | 83% a 87% | 10 |
+| Elite | Vida × 1,5 | 63% a 70% | 14 |
+| Chefe | Vida × 1,2, Reserva × 2 e uma ação extra por rodada | 54% a 72% | 14 |
+
+**Ação extra do chefe.** No fim de cada rodada, o chefe faz mais uma ação, que **não causa dano nem impõe condição**: escudo, Movimento ou uma ordem (chamar capangas só vale se eles já estiverem no orçamento). Esse turno extra não conta a duração das condições, e o Atordoado tira só a Ação do turno principal.
+
+- A ação extra mexe pouco na vitória (sem ela, 62% a 67%; com o escudo, 62% a 66%). Ela existe para o chefe não ficar parado quando é atordoado e para a luta ter movimento: dura 7 a 8 rodadas, contra 5 a 6 de um duelo.
+- Se a ação extra causasse dano, o chefe ficaria Mortal (36% a 41%); se impusesse Controle no herói, também (40% a 47%). Por isso ela não ataca.
+
+**Orçamento de ameaça.** Some os pontos de cada inimigo, pelo papel e por quantos Tiers ele está abaixo do herói:
+
+| Papel | Mesmo Tier | 1 abaixo | 2 abaixo | 3 ou mais abaixo |
+|---|---|---|---|---|
+| Capanga | 1 | ½ | 0 | 0 |
+| Padrão | 10 | 6 | ½ | 0 |
+| Elite | 14 | 8 | ½ | 0 |
+| Chefe | 14 | 8 | ½ | 0 |
+
+| Dificuldade | Pontos | Vitória do herói de referência |
+|---|---|---|
+| Fácil | até 8 | 92% ou mais |
+| Normal | 9 a 10 | 75% a 92% |
+| Difícil | 11 a 14 | 50% a 75% |
+| Mortal | 15 ou mais | menos de 50% |
+
+**Exemplos medidos** (Tiers 1 e 4 a 10, 1500 lutas por célula):
+
+| Pedido | 1 inimigo | 2 inimigos | 3 inimigos | 6 inimigos |
+|---|---|---|---|---|
+| Fácil | 1 padrão 1 Tier abaixo (6 pts): 99% | 2 capangas (2): 100% | 3 capangas (3): 99% | 6 capangas (6): 95% a 96% |
+| Normal | 1 padrão (10): 84% a 86% | 1 elite 1 abaixo + 1 capanga (9): 89% a 92% | 1 elite 1 abaixo + 2 capangas (10): 87% a 88% | 1 padrão 1 abaixo + 3 capangas + 2 capangas 1 abaixo (10): 83% a 84% |
+| Difícil | 1 chefe (14): 59% a 68% | 2 padrões 1 abaixo (12): 68% a 72% | 1 padrão + 2 capangas (12): 65% a 70% | 1 padrão + 5 capangas 1 abaixo (12,5): 58% a 61% |
+
+**Regras do orçamento**
+
+1. **Monte pelo meio da faixa.** No topo do Difícil (14 pontos) com duas criaturas fortes, a luta fica na divisa com o Mortal: 1 chefe e 1 padrão, ambos 1 Tier abaixo, vencem 48% a 54%.
+2. **Acima do herói não entra no orçamento: é Mortal.** Um padrão 1 Tier acima vence 10% a 39%; elite e chefe, 1% a 14%. Vencer exige Truques ou mudar a situação (regra de diferença de Tier). Não existe capanga acima do herói: um capanga 1 Tier acima perde 98% a 100% das vezes e não seria ameaça.
+3. **3 Tiers ou mais abaixo vale 0**: a regra de diferença impede o dano (6 padrões 3 Tiers abaixo: o herói termina com 100% da Vida).
+4. **Multidões de Tier baixo.** Criaturas 2 Tiers abaixo valem ½ ponto, até **12 por luta** (12 padrões: 97% a 100%). Com 20, a vitória vai de 55% (Tiers 7 e 10) a 100% (Tier 4); com 30, de 4% a 93%. Uma multidão maior não vira luta direta: é cenário (relógio, fuga, terreno, Truque).
+5. **Tiers 2 e 3.** A tabela erra para o lado seguro: a luta pode sair um degrau mais fácil, sobretudo com inimigos 1 Tier abaixo (2 padrões 1 abaixo: 88% a 89%, Normal em vez de Difícil). Nesses Tiers o teto de Atributo e Perícia ainda sobe 1 por Tier, então a referência se afasta mais de quem está abaixo.
+6. **Herói abaixo do teto.** Déficit = (ataque da referência − ataque do herói) + (Defesa da referência − Defesa do herói). Déficit de 1 ou 2: a tabela vale, mas a luta pode sair um degrau mais difícil. Déficit de 3 a 5: conte um degrau mais difícil (com 3 acerta a faixa; com 5, o típico dos Tiers 5 a 10, pode sair até dois degraus). Mais de 5: conte dois degraus (o típico dos Tiers 2 a 4, com déficit de 7 a 9, vence uma padrão em 15% a 30%).
+
+**Controle em grupo** (no duelo: 45% a 53%). No jogo solo, a Ação do herói é o recurso mais caro:
+
+- O herói que abre com Controle ganha no máximo 5,5 pontos (Desorientado ou Atordoado no chefe). Contra elite e capangas ele perde até 17 pontos, porque a Ação valia mais derrubando capangas.
+- Inimigos que usam Controle no herói quase sempre o ajudam (gastam a Ação deles). A exceção é um grupo tentando Atordoar: 2 padrões 1 Tier abaixo tiram até 14 pontos (72% para 58%).
+- Nenhum lado muda a vitória numa faixa inteira (25 pontos).
+
+**Suposições das medições:** o herói ataca em Área (metade do dano, custo +1, uma rolagem por alvo) quando há 2 capangas ou 3 inimigos vivos, e senão concentra a habilidade mais forte no inimigo com mais golpe forte por ponto de Vida restante; ninguém gasta o último ponto de energia; os inimigos do mesmo papel agem juntos na iniciativa; o capanga cai com qualquer acerto, inclusive de Área; a regra de diferença de Tier vale em grupo (2 abaixo: desvantagem e metade do dano; 3 ou mais: sem dano e Controle falha).
 
 ## Livro de consequências
 
@@ -330,6 +401,8 @@ Antes de usar um módulo, o mestre confere cada item; qualquer “não” obriga
 - Bônus circunstanciais ficam entre −4 e +4 por teste (o Truque fica de fora).
 - Todo ganho de poder cobra um custo (energia, Vida, espaço ou limitação).
 - A Reserva de energia cobre 2 a 4 habilidades por cena, nem 1, nem 10.
+- Toda luta é montada pelo orçamento de ameaça, pelo meio da faixa pedida; criatura acima do Tier do herói só com Truque ou mudança de situação.
+- Nenhuma luta direta passa de 12 criaturas de 2 Tiers abaixo; a ação extra do chefe não causa dano nem impõe condição.
 - Cada Tier tem um Marco de avanço claro, que o jogador conhece.
 - Existem de 3 a 5 regras especiais do mundo, e nenhuma muda as fórmulas do núcleo.
 - A lista de efeitos proibidos está preenchida.
@@ -350,7 +423,7 @@ O primeiro teste de estresse levou o núcleo ao extremo de poder alto e achou qu
 
 **O que se manteve:** a luta entre iguais dura de 5,6 a 6,1 rodadas do Tier 4 ao 10, e a diferença de 3 Tiers ou mais continua em 0% no combate direto, mesmo com 2 Truques (0,0% a 0,1% nas simulações da revisão 18).
 
-**Limites do teste:** só duelos 1 contra 1. Ataque, escudo, Controle, cura, Esgotamento e Assinatura foram medidos (revisões 18 e 19); grupos e criaturas ainda não. Os testes fora do combate usam um personagem típico e não um jogo real.
+**Limites do teste:** ataque, escudo, Controle, cura, Esgotamento e Assinatura foram medidos em duelo (revisões 18 e 19); criaturas e grupos, na revisão 21 (1 herói contra até 12 inimigos). Os testes fora do combate usam um personagem típico e não um jogo real.
 
 ## Registro de revisões
 
@@ -389,3 +462,23 @@ Limites conhecidos: (1) o Controle foi medido em duelo, onde ele vale menos; em 
 
 **Revisão 20 (21/12/2026, achado 5 da auditoria).** Regra nova: o PE da sessão nunca passa do que ainda dá para comprar (opção C de `simulacao/pe_altos.py`, escolhida pelo Isaac entre cinco medidas). Nenhum PE fica sem uso. Custo medido: com 4 PE por sessão, começando no Tier 1, 2 sessões do Tier 9 e 4 do Tier 10 saem sem PE; com 5 PE por sessão, a reserva de compras já acaba no Tier 8 (5 sessões sem PE por Tier a partir dele). Com 3 PE por sessão nenhuma sessão fica sem PE. A opção de subir o teto de Atributo e Perícia (6 e 7) foi medida e descartada: herói a 95% e 99% de vitória contra o típico.
 
+
+**Revisão 21 (21/12/2026, tarefa 3 de `continuar.md`).** Escreve "Criaturas e encontros (jogo solo)": herói de referência, criatura padrão por Tier, quatro papéis, ação extra do chefe, orçamento de ameaça, multidões de Tier baixo, herói abaixo do teto e Controle em grupo. Prova: `python3 tarefa3.py` em `simulacao/`, 15 critérios, passa com as sementes 1 a 7 e 18 (1500 lutas por célula, cerca de 2 minutos). Os números do texto são da semente 18. Critério da tabela: 1 herói contra 1, 2, 3 e 6 inimigos de cada papel, no mesmo Tier e 1 e 2 Tiers abaixo (288 células nos Tiers 1, 2, 3, 4, 6, 8 e 10), cai na faixa da dificuldade que o orçamento dá, com folga de 3 pontos (2 desvios com 1500 lutas dão 2,6). As receitas de Fácil, Normal e Difícil com 1, 2, 3 e 6 inimigos também caem na faixa.
+
+| Regra nova | Decisão | Medição |
+|---|---|---|
+| Herói de referência | Montado ao máximo (escolha do Isaac) | Contra 1 padrão do mesmo Tier: 83% a 87%; o típico: 15% a 51% |
+| Criatura padrão | Referência com ataque −2 e Defesa −3 | 1 padrão: 83% a 87% em todos os Tiers. O chefe varia mais entre Tiers (54% no Tier 2, 72% no Tier 3) |
+| Papéis | Capanga (cai com 1 acerto), padrão, elite (Vida × 1,5), chefe (Vida × 1,2, Reserva × 2, ação extra) | Sozinhos: 94% a 100%, 83% a 87%, 63% a 70% e 54% a 72% |
+| Ação extra do chefe | No fim da rodada, sem dano e sem condição | Com dano: 36% a 41%; com Controle: 40% a 47% |
+| Orçamento | Pontos por papel e Tiers abaixo; Fácil até 8, Normal 9 a 10, Difícil 11 a 14, Mortal 15+ | 288 células e 12 receitas na faixa. Os valores saíram de uma busca em grade (2.592 combinações contra 420 lutas-tipo de 1000 lutas cada); a escolhida errava 2 das 420, ambas no Tier 3 |
+| Multidões | 2 Tiers abaixo = ½ ponto, até 12 por luta; 3+ abaixo = 0 | 12: 97% a 100%; 20: 55% a 100%, dependendo do Tier; 3 abaixo: nenhum dano |
+| Herói abaixo do teto | Déficit 1 a 2: pode sair um degrau mais difícil; 3 a 5: um degrau; mais de 5: dois | Déficit 3 acerta a faixa nos 15 casos; déficit 5 fica entre um e dois degraus |
+
+Faixas de vitória: propus ao Isaac Fácil 95% ou mais, Normal 80% a 90% e Difícil 55% a 70%; ele não comentou. Essas faixas têm buracos (90% a 95% e 70% a 80%), e uma luta que caísse neles ficaria sem dificuldade. Usei faixas contíguas com os mesmos centros: Fácil 92% ou mais, Normal 75% a 92%, Difícil 50% a 75%, Mortal abaixo de 50%. **Suposição a confirmar com o Isaac.**
+
+Regressão: o motor de grupo foi acrescentado no fim de `turnos.py`. A regra de diferença de Tier entrou no ataque, no dano e no Controle só quando os Tiers diferem, e a ação "nada" só existe para o chefe. `tarefa1.py`, `tarefa2.py` e `pe_altos.py` dão a mesma saída, número por número, de antes da mudança (semente 18).
+
+Suposições: as da seção "Criaturas e encontros"; o herói de referência tem Vigor 2 e Reserva = 6 × Potência máxima + 4, como o típico; Truques não entram nas lutas de grupo.
+
+Limites conhecidos: (1) a política do herói é uma só (Área e alvo pela ameaça); um jogador pior ou melhor muda os números. (2) Uma luta por vez, com Vida e Reserva cheias: lutas seguidas sem descanso são a tarefa 4. (3) Nos Tiers 2 e 3 a tabela sai um degrau mais fácil em 6 das 288 células (semente 18). (4) O Controle do herói em grupo foi medido só na abertura da luta (1 ou 2 tentativas).
