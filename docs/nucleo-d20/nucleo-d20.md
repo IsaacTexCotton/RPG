@@ -255,6 +255,8 @@ Cada sessão dá 3 PE, mais 1 PE por objetivo pessoal cumprido, com máximo de 5
 
 O teto de Atributo e de Perícia é o menor valor entre 5 e (2 + Tier).
 
+**O PE da sessão nunca passa do que ainda dá para comprar.** Se o personagem tem menos PE compráveis do que o ganho da sessão, a sessão dá só o que falta (pode ser 0). Isso só aparece nos Tiers altos, onde as compras acabam: com 4 PE por sessão, começando no Tier 1, restam 22 PE para comprar no Tier 9 e 15 no Tier 10 (32 PE ganhos por Tier). O avanço de Tier não depende disso: ele fecha por 8 sessões. Nas sessões sem PE, o mestre dá a recompensa em outra forma (item, aliado, domínio, segredo; ver tarefa 4). O teto de Atributo e Perícia **não sobe** acima de 5: subir para 6 e 7 absorveria os PE, mas o herói passaria a vencer 95% a 99% contra o típico do mesmo Tier.
+
 **Ritmo longo: avanço de Tier**
 
 O personagem sobe de Tier quando cumpre as três condições:
@@ -384,3 +386,6 @@ Regressão: com o motor novo (Esgotamento ligado), a luta entre iguais dura de 5
 Suposições: duelo 1 contra 1 com os mesmos personagens típicos da revisão 18; o atacante usa sempre a habilidade mais forte enquanto sobra ao menos 1 ponto de energia; o Controle é tentado no primeiro turno (1 ou 2 tentativas); a cura é usada quando falta Vida pelo menos 0,5, 1 ou 1,5 vez o valor da cura (vale a melhor das três); o teste do alvo usa a Defesa passiva − 10 como Resistência.
 
 Limites conhecidos: (1) o Controle foi medido em duelo, onde ele vale menos; em grupo o valor muda e será medido na tarefa 3. (2) Em Tier 1 a Reserva é de só 16, então a energia limita menos (77% dos turnos com habilidade). (3) A diferença de 2 Tiers para o Controle (alvo com vantagem) é só conta de chance, sem simulação de luta. (4) Os valores da cura nos Tiers 1 e 2 (42% a 43%) estão perto do piso que defini (40%; menor em 8 sementes: 41,7%).
+
+**Revisão 20 (21/12/2026, achado 5 da auditoria).** Regra nova: o PE da sessão nunca passa do que ainda dá para comprar (opção C de `simulacao/pe_altos.py`, escolhida pelo Isaac entre cinco medidas). Nenhum PE fica sem uso. Custo medido: com 4 PE por sessão, começando no Tier 1, 2 sessões do Tier 9 e 4 do Tier 10 saem sem PE; com 5 PE por sessão, a reserva de compras já acaba no Tier 8 (5 sessões sem PE por Tier a partir dele). Com 3 PE por sessão nenhuma sessão fica sem PE. A opção de subir o teto de Atributo e Perícia (6 e 7) foi medida e descartada: herói a 95% e 99% de vitória contra o típico.
+

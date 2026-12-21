@@ -1,7 +1,7 @@
 # Mudanças
 
 ## Não publicado
-- **Núcleo d20: medição dos PE dos Tiers 9 e 10 (`simulacao/pe_altos.py`; só documentação, nenhuma regra mudou).** Subir o teto de Atributo e Perícia absorveria os PE, mas deixaria o herói vencendo 95% a 99% contra a criatura típica; a recomendação é reduzir o PE por sessão nesses Tiers e criar compras fora do combate (tarefa 4). Achado novo: o herói com tudo comprado no teto atual já vence a criatura típica do mesmo Tier em 84% a 85% das lutas; a tarefa 3 precisa escolher o herói de referência.
+- **Núcleo d20, revisão 20 (PE dos Tiers 9 e 10; só documentação).** Regra nova, escolhida entre cinco medidas em `simulacao/pe_altos.py`: o PE da sessão nunca passa do que ainda dá para comprar. Com 4 PE por sessão, 2 sessões do Tier 9 e 4 do Tier 10 saem sem PE; a recompensa delas fica para a tarefa 4. O teto de Atributo e Perícia não sobe (subir deixaria o herói vencendo 95% a 99% contra a criatura típica). Achado novo: o herói com tudo comprado no teto atual já vence a criatura típica do mesmo Tier em 84% a 85% das lutas; a tarefa 3 precisa escolher o herói de referência.
 - **Núcleo d20, revisão 19 (tarefa 2; só documentação, o motor e a página não mudaram).** Escreve o que faltava em `docs/nucleo-d20/nucleo-d20.md`, com `simulacao/tarefa2.py` (21 critérios, passa com 8 sementes):
   - Turno e ação (1 Ação, 1 Movimento, ações livres, sem reações) e o valor de +1 no d20 (+5 pontos de acerto, +5 de crítico, cerca de +14% de dano).
   - Controle: 4 condições com número (Lento, Desorientado, Preso, Atordoado), teste do alvo, teto de duração (3 turnos; 2 para a que tira a Ação) e imunidade na cena. Quem usa Controle vence 45% a 53% de um atacante puro.

@@ -16,7 +16,7 @@ python3 cosmic2.py   # calibragem do mundo cósmico (Tiers 6 a 10)
 | `base.py` | Módulo da rev. 18 em diante: tabelas do núcleo, regras ativas (`regras(**REV17)` volta à antiga), duelo com políticas, `Teste` (PASSA/FALHA). Os scripts novos usam este. |
 | `turnos.py` | Motor da rev. 19: turnos, condições, Controle, cura, pagar com Vida, teto de bônus, `vit2` (vitória de uma política contra outra). Usa o `base.py`. |
 | `tarefa2.py` | Tarefa 2: cada bloco (A a G) reinicia a semente, então um número não depende da ordem dos blocos. Aceita semente: `python3 tarefa2.py 3` (padrão 18). |
-| `pe_altos.py` | Achado 5: opções para os PE dos Tiers 9 e 10 e o poder do herói montado ao máximo. Só mede; não muda regra. |
+| `pe_altos.py` | Achado 5: opções para os PE dos Tiers 9 e 10, o poder do herói montado ao máximo e a regra escolhida (opção C), sessão por sessão (2 critérios). |
 | `tarefa1.py` | Tarefa 1: falhas 1, 2 e 4, antes (rev. 17) e depois (rev. 18). Aceita uma semente: `python3 tarefa1.py 7` (padrão 18). |
 | `opt1.py` | Tabelas do núcleo (Dano base, Vida, multiplicador de Potência, graus) e o duelo básico. Base dos outros. |
 | `cosmic.py` | Mundo cósmico: uso de energia, Dificuldade por Tier e diferença de Tier nos Tiers altos. |

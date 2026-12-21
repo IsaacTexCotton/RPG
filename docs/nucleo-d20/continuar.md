@@ -1,6 +1,6 @@
 # Continuar o núcleo d20
 
-Estado em 21/12/2026. O núcleo está em `nucleo-d20.md` (**revisão 19**). **Tarefas 1 e 2 feitas** (falhas 1, 2 e 4 corrigidas; turno, Controle, cura, Esgotamento, Assinatura e empilhamento escritos), com `simulacao/tarefa1.py` e `tarefa2.py` passando. Aguardam a revisão do Isaac antes da tarefa 3. Nada disso entrou no motor.
+Estado em 21/12/2026. O núcleo está em `nucleo-d20.md` (**revisão 20**). **Tarefas 1 e 2 feitas** (falhas 1, 2 e 4 corrigidas; turno, Controle, cura, Esgotamento, Assinatura e empilhamento escritos), com `simulacao/tarefa1.py` e `tarefa2.py` passando. Aguardam a revisão do Isaac antes da tarefa 3. Nada disso entrou no motor.
 
 ## Ordem das tarefas (uma por vez; cada uma traz o teste que prova que está pronta)
 | # | Tarefa | Teste que prova |
@@ -13,7 +13,7 @@ Estado em 21/12/2026. O núcleo está em `nucleo-d20.md` (**revisão 19**). **Ta
 | 6 | Só depois: decidir com o Isaac como o d20 entra no jogo (substitui ou convive com o 2d6) e abrir a tarefa de motor | Decisão registrada em `decisoes.md` |
 
 ## Achados abertos das tarefas 1 e 2 (decidir antes ou junto da tarefa 3)
-- **PE sem uso nos Tiers 9 e 10** (auditoria, achado 5): 32 PE por Tier, mas só 22 e 15 têm o que comprar. Atinge o foco atual (Tiers 6 a 10). **Medido em `simulacao/pe_altos.py`**: subir o teto de Atributo e Perícia absorve os PE mas leva o herói a 95–99% de vitória contra o típico; a recomendação é reduzir o PE por sessão nesses Tiers e criar compras fora do combate na tarefa 4. Falta a decisão do Isaac.
+- **PE sem uso nos Tiers 9 e 10** (auditoria, achado 5): 32 PE por Tier, mas só 22 e 15 têm o que comprar. Atinge o foco atual (Tiers 6 a 10). **Resolvido na rev. 20 com a opção C** (o PE da sessão nunca passa do que ainda dá para comprar; o teto de Atributo e Perícia não sobe). O que sobra para a tarefa 4: dar recompensa nas sessões sem PE (com 4 PE por sessão, 2 sessões do Tier 9 e 4 do Tier 10).
 - **O herói montado ao máximo vence o típico do mesmo Tier em 84–85%** (achado 10 da auditoria). A tarefa 3 deve escolher o herói de referência para calibrar criaturas.
 - O Controle foi medido só em duelo (45% a 53%); em grupo o valor muda e a tarefa 3 mede.
 - Efeito extra (até 54,3%) e Controle acima da Potência mínima (até 54,1%) estão a cerca de 1 ponto do limite de 55%.
