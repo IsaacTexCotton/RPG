@@ -1,0 +1,11 @@
+---
+paths:
+  - "app/index.html"
+  - "testes/fumaca/**"
+  - "testes/e2e/**"
+---
+- A página só mostra e chama o motor. Regra de jogo vai para `app/engine.js`.
+- Texto que vem do modelo entra só como texto (`textContent`), nunca como HTML.
+- Segredos do mestre nunca na tela, em log ou na exportação.
+- Mudou um fluxo: `npm run test:fumaca`. Mudou layout ou toque: `npm run test:e2e` (celular e PC).
+- Permissão nova do artefato (`sample`, `db`, `user`, `downloads`) muda a publicação: veja a skill `publicar`.

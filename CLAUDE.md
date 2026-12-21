@@ -10,11 +10,10 @@ Mesa de RPG: RPG de mesa solo em português em que o Claude é o mestre. A pági
 - Pronto é: unidade e fumaça passando, e a mudança visível no `CHANGELOG.md` (seção "Não publicado").
 
 ## Onde o código engana
-- Regra de jogo nova entra em `app/engine.js`, com teste, e não no `index.html`.
-- O artefato publicado é a referência (D11) e só muda pelo repositório (D23). Para publicar, siga `docs/publicar.md`.
+- O artefato publicado é a referência (D11) e só muda pelo repositório (D23). Publicar: `/publicar`, só quando o Isaac pedir.
 - `docs/nucleo-d20/` é um estudo (D20): não muda `app/` nem `docs/regras.md`.
-- Mudou o prompt do mestre ou as ferramentas: atualize `docs/contrato-mestre.md` e registre em `docs/decisoes.md`.
-- Termos do jogo e onde ficam no estado: `CONTEXT.md`.
+- Regras de cada parte carregam sozinhas ao mexer nela (`.claude/rules/`). Termos do jogo: `CONTEXT.md`.
+- Retomar uma frente: `/retomar <frente>`, que lê só a ficha `continuar.md` dela.
 
 ## Regras que nunca mudam
 - Os dados são rolados pelo código da página. O modelo só recebe o resultado e nunca inventa uma rolagem.
