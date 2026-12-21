@@ -75,6 +75,7 @@ const botaoMenu = (page, texto) => page.locator('#menu-box button', { hasText: t
     confere(dados1.length === 2 && dados1.every(v => v >= 1 && v <= 6), 'dados entre 1 e 6');
     confere(await pips(page) === 4, 'vida cai de 6 para 4');
     confere((await page.textContent('#diary')).includes('Prefeito Valdemar'), 'NPC vai para o diário');
+    confere((await page.textContent('#diary')).includes('Lembra: Viu o herói entrar pela porta dos fundos.'), 'lembrança do NPC aparece no diário');
     await page.screenshot({ path: path.join(SAIDA, tela.nome + '-jogo.png') });
 
     // Segredo fora da tela, mas presente no prompt seguinte

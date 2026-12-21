@@ -1,6 +1,7 @@
 # Mudanças
 
 ## Não publicado
+- **Correção C2 da revisão de memória:** cada NPC agora tem lembranças do que o herói fez (promessa, dívida, ofensa, favor), com o turno, que só crescem e aparecem no diário. A nota, o desejo e o olhar antigos de um NPC viram lembrança sozinhos quando o mestre os troca. Com 8 lembranças, o mestre junta as antigas numa só em vez de apagar. Juntar dois NPCs na revisão mantém as lembranças dos dois. 4 testes novos do motor (55 no total) e uma checagem nova no e2e.
 - **Correção C1 da revisão de memória:** os fatos que o próprio jogo registra (missão cumprida ou falhada, marco, sequela, perda grave, relógio completo, última chance, morte do herói) não somem mais quando o diário tem 60 fatos e não são mais cortados no meio. Acima do limite, o mestre é avisado em toda jogada. Marco, motivo da sequela e perda grave acima de 200 caracteres voltam ao mestre com aviso, sem nada aplicado pela metade. 4 testes novos (51 no total).
 - **Etapa 2: núcleo de risco e módulos** (branch `claude/etapa2-modulos`, ainda não publicada no artefato).
   - O mestre declara o risco (controlado, arriscado, desesperado) e a consequência antes do dado; o cartão mostra os dois, e o código aplica o dano.

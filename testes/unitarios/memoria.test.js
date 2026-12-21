@@ -64,3 +64,58 @@ test('C1: texto longo demais para virar fato é recusado com aviso, e nada se pe
   assert.equal(E.applyUpdate(H, { grave_loss: longo }).warnings.length, 1);
   assert.equal(H.hero.pendingLoss, true, 'a perda grave continua pendente');
 });
+
+const npc = (S, nome) => S.diary.npcs.find(n => n.name === nome);
+const lembra = (S, nome) => npc(S, nome).memory.map(m => m.text);
+
+test('C2: trocar a nota, o desejo ou o olhar do NPC guarda o anterior nas lembranças', () => {
+  const S = nova(); S.turn = 5;
+  E.applyUpdate(S, { npc: { name: 'Dona Cida', note: 'Agiota do bairro.', want: 'receber até sexta', view: 'confia no herói' } });
+  S.turn = 9; const id = npc(S, 'Dona Cida').id;
+  E.applyUpdate(S, { npc: { id, note: 'Agiota do bairro, com dois capangas.', want: 'vingança', view: 'acha que ele é um ladrão' } });
+  const n = npc(S, 'Dona Cida');
+  assert.equal(n.want, 'vingança'); assert.equal(n.view, 'acha que ele é um ladrão');
+  assert.deepEqual(lembra(S, 'Dona Cida'), ['Antes: Agiota do bairro.', 'Antes queria: receber até sexta', 'Antes via o herói assim: confia no herói']);
+  assert.ok(n.memory.every(m => m.t === 9), 'turno da troca');
+  E.applyUpdate(S, { npc: { id, want: 'vingança' } });
+  assert.equal(n.memory.length, 3, 'mesmo texto não gera lembrança');
+});
+
+test('C2: lembrança nova só cresce; no limite, o mestre junta as antigas em vez de apagar', () => {
+  const S = nova(); E.applyUpdate(S, { npc: { name: 'Wilson' } }); const id = npc(S, 'Wilson').id;
+  S.turn = 3; E.applyUpdate(S, { npc: { id, remember: 'O herói prometeu pagar a dívida até sexta.' } });
+  assert.deepEqual(npc(S, 'Wilson').memory.map(m => [m.t, m.text]), [[3, 'O herói prometeu pagar a dívida até sexta.']]);
+  for (let k = 1; k < E.LIMITS.npcMemory; k++) E.applyUpdate(S, { npc: { id, remember: 'lembrança ' + k } });
+  assert.equal(npc(S, 'Wilson').memory.length, E.LIMITS.npcMemory);
+  const r = E.applyUpdate(S, { npc: { id, remember: 'mais uma' } });
+  assert.equal(r.warnings.length, 1); assert.match(r.warnings[0], /merge_memories/); assert.equal(npc(S, 'Wilson').memory.length, E.LIMITS.npcMemory);
+  assert.equal(E.applyUpdate(S, { npc: { id, remember: 'x'.repeat(E.LIMITS.npcMemoryLen + 1) } }).warnings.length, 1, 'longa demais');
+  const [a, b] = npc(S, 'Wilson').memory.slice(1, 3).map(m => m.id);
+  assert.equal(E.applyUpdate(S, { npc: { id, merge_memories: [a, 999], remember: 'junta' } }).warnings.length, 1, 'número que não existe');
+  assert.equal(npc(S, 'Wilson').memory.length, E.LIMITS.npcMemory, 'junção inválida não mexe em nada');
+  E.applyUpdate(S, { npc: { id, merge_memories: [a, b], remember: 'lembranças 1 e 2 juntas' } });
+  const m = lembra(S, 'Wilson');
+  assert.equal(m.length, E.LIMITS.npcMemory - 1); assert.equal(m[0], 'O herói prometeu pagar a dívida até sexta.'); assert.ok(m.includes('lembranças 1 e 2 juntas'));
+  assert.equal(E.applyUpdate(S, { npc: { id, merge_memories: [npc(S, 'Wilson').memory[0].id] } }).warnings.length, 1, 'juntar sem texto novo');
+});
+
+test('C2: o mestre vê as lembranças em toda jogada; correção pelo fix_diary não vira lembrança', () => {
+  const S = nova(); S.turn = 4;
+  E.applyUpdate(S, { npc: { name: 'Rúbia', note: 'enfermeira' } }); const id = npc(S, 'Rúbia').id;
+  E.applyUpdate(S, { npc: { id, remember: 'Viu o herói fugir da polícia.' } });
+  assert.match(E.buildPrompt(S, 'turn', 'x'), /#\d+ Rúbia: enfermeira Lembra: #\d+ Viu o herói fugir da polícia\. \(turno 4\)/);
+  E.applyUpdate(S, { npc: { id, name: 'Laura', note: 'enfermeira do posto' } }, { fix: true });
+  assert.equal(npc(S, 'Laura').note, 'enfermeira do posto'); assert.equal(npc(S, 'Laura').memory.length, 1, 'erro corrigido não vira lembrança');
+});
+
+test('C2: juntar NPCs na revisão, migrar, exportar e importar mantêm as lembranças', () => {
+  const S = nova();
+  S.diary.npcs = [{ id: 1, name: 'A', want: '', view: '', note: 'n1', memory: [{ id: 50, t: 2, text: 'm1' }] }, { id: 2, name: 'A.', want: '', view: '', note: '', memory: [{ id: 51, t: 3, text: 'm2' }] }];
+  E.applyReview(S, [{ type: 'npc', keep: 1, remove: 2, name: 'Antônio' }]);
+  assert.deepEqual(S.diary.npcs[0].memory.map(m => m.text), ['m1', 'm2']);
+  const M = E.migrate({ ...S, nextId: 1 });
+  assert.deepEqual(M.diary.npcs[0].memory, [{ id: 50, t: 2, text: 'm1' }, { id: 51, t: 3, text: 'm2' }]);
+  assert.ok(M.nextId > 51, 'número novo não repete o de uma lembrança');
+  assert.deepEqual(E.migrate({ ...S, diary: { ...S.diary, npcs: [{ id: 1, name: 'B' }] } }).diary.npcs[0].memory, [], 'save antigo ganha a lista vazia');
+  const R = E.importSave(E.exportSave(M)); assert.deepEqual(R.S.diary.npcs[0].memory, M.diary.npcs[0].memory);
+});

@@ -576,12 +576,14 @@ async function toolPower(i,tok){
 async function toolFix(i,tok){
   guard(tok); const was=JSON.stringify(S.diary), pick={};
   for(const k of ['npc','remove_npc','fact','remove_facts','close_threads']) if(i[k]!=null) pick[k]=i[k];
-  const r=Engine.applyUpdate(S,pick); if(JSON.stringify(S.diary)!==was) tok.diary=true; renderSide();
+  const r=Engine.applyUpdate(S,pick,{fix:true}); if(JSON.stringify(S.diary)!==was) tok.diary=true; renderSide();
   return r.warnings.length?{ok:false,avisos:r.warnings}:{ok:true};
 }
 async function toolSecrets(i,tok){ guard(tok); const r=Engine.applySecrets(S,i); return r.ok?{ok:true}:{ok:false,avisos:r.warnings}; }
 const num={type:'integer'}, txt={type:'string'}, nums=d=>({type:'array',items:num,description:d});
-const NPC={type:'object',properties:{id:{type:'integer',description:'Número de um NPC que já existe. Com name, renomeia.'},name:txt,want:{type:'string',description:'O que ele quer.'},view:{type:'string',description:'Como vê o herói.'},note:{type:'string',description:'Quem é e o que importa lembrar.'}}};
+const NPC={type:'object',properties:{id:{type:'integer',description:'Número de um NPC que já existe. Com name, renomeia.'},name:txt,want:{type:'string',description:'O que ele quer.'},view:{type:'string',description:'Como vê o herói.'},note:{type:'string',description:'Quem é. A nota anterior vira lembrança sozinha.'},
+  remember:{type:'string',description:'O que ele viu, descobriu ou vai cobrar do herói (promessa, dívida, ofensa, favor), até 200 caracteres. Nunca é esquecido. Aparece no diário do jogador.'},
+  merge_memories:{type:'array',items:{type:'integer'},description:'Números de lembranças antigas para juntar numa só, com o texto em remember. Use quando o NPC tiver 8 lembranças.'}}};
 const TOOL_DEFS=[
   {name:'roll_check',run:toolRoll,description:'Rola 2d6 + atributo do herói (já com ferimentos) para uma ação arriscada. 10+ sucesso pleno, 7-9 sucesso com custo, 6 ou menos falha. Declare antes o risco e a consequência: o jogador vê os dois no cartão, e o código aplica o dano. Controlado: na falha, complicação ou 1 segmento de relógio. Arriscado: na falha, 1 de vida, ferimento leve, 2 segmentos ou perda de item; no custo, 1 segmento ou complicação. Desesperado: o jogador pode desistir antes do dado; na falha, 2 de vida, ferimento grave, 3 segmentos ou captura; no custo, 1 de vida, ferimento leve ou 2 segmentos. Chame antes de narrar o resultado e respeite o resultado final devolvido.',
    inputSchema:{type:'object',properties:{attribute:{type:'string',enum:STATS},reason:{type:'string',description:'O que o herói tenta fazer.'},
@@ -732,7 +734,7 @@ function renderSide(){
   const fu=h('ul',{class:'plain'}); (S.diary.facts.length?S.diary.facts:[{text:'nenhum ainda'}]).forEach(f=>fu.append(h('li',{text:f.text}))); dy.append(fu);
   dy.append(h('h3',{text:'Pessoas'}));
   if(!S.diary.npcs.length) dy.append(h('div',{class:'muted',text:'ninguém ainda'}));
-  S.diary.npcs.forEach(n=>dy.append(h('div',{class:'npc'},h('b',{text:n.name}),n.note?': '+n.note:'',n.want?h('div',{class:'muted small',text:'Quer: '+n.want}):null,n.view?h('div',{class:'muted small',text:'Vê você assim: '+n.view}):null)));
+  S.diary.npcs.forEach(n=>dy.append(h('div',{class:'npc'},h('b',{text:n.name}),n.note?': '+n.note:'',n.want?h('div',{class:'muted small',text:'Quer: '+n.want}):null,n.view?h('div',{class:'muted small',text:'Vê você assim: '+n.view}):null,(n.memory||[]).map(m=>h('div',{class:'muted small',text:`Lembra: ${m.text} (turno ${m.t})`})))));
   dy.append(h('h3',{text:'Fios abertos'}));
   const tu=h('ul',{class:'plain'}); (S.diary.threads.length?S.diary.threads:[{text:'nenhum'}]).forEach(t=>tu.append(h('li',{text:t.text}))); dy.append(tu);
 }
@@ -996,7 +998,7 @@ function renderMenu(){
 }
 async function copyDiary(){
   const d=S.diary, list=l=>l.map(x=>'- '+x.text).join('\n')||'—';
-  const t=`DIÁRIO: ${S.title}\nHerói: ${S.hero.name} (${S.hero.concept})\nLocal: ${S.location}\n\nRESUMO\n${d.summary||'—'}\n\nFATOS\n${list(d.facts)}\n\nPESSOAS\n${d.npcs.map(n=>`- ${n.name}: ${[n.note,n.want&&'Quer: '+n.want,n.view&&'Vê o herói: '+n.view].filter(Boolean).join(' · ')}`).join('\n')||'—'}\n\nFIOS ABERTOS\n${list(d.threads)}`;
+  const t=`DIÁRIO: ${S.title}\nHerói: ${S.hero.name} (${S.hero.concept})\nLocal: ${S.location}\n\nRESUMO\n${d.summary||'—'}\n\nFATOS\n${list(d.facts)}\n\nPESSOAS\n${d.npcs.map(n=>`- ${n.name}: ${[n.note,n.want&&'Quer: '+n.want,n.view&&'Vê o herói: '+n.view,...(n.memory||[]).map(m=>'Lembra: '+m.text)].filter(Boolean).join(' · ')}`).join('\n')||'—'}\n\nFIOS ABERTOS\n${list(d.threads)}`;
   closeMenu();
   try{ await navigator.clipboard.writeText(t); showNotice('Diário copiado.'); }catch(_){ showNotice('Não consegui copiar. Selecione o texto no painel do diário.'); }
 }

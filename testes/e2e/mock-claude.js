@@ -94,7 +94,7 @@ function instalar() {
       await T.update_state.execute({
         hp_delta: -2,
         fact: 'O prefeito mente.',
-        npc: { name: 'Prefeito Valdemar', note: 'Nervoso, suado.' },
+        npc: { name: 'Prefeito Valdemar', note: 'Nervoso, suado.', remember: 'Viu o herói entrar pela porta dos fundos.' },
         clock: { name: 'A seca chega ao fim', value: 2 },
       });
       texto = 'A porta cede sem barulho. Lá dentro, alguém conta moedas.\n\nO que você faz?';

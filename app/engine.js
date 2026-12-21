@@ -2,7 +2,7 @@
 const Engine = (() => {
   'use strict';
   const STATS = ['Corpo', 'Mente', 'Lábia', 'Furtividade'];
-  const LIMITS = { clocks: 8, facts: 60, factLen: 300, threads: 20, threadLen: 200, npcs: 40, secrets: 9000, items: 30 };
+  const LIMITS = { clocks: 8, facts: 60, factLen: 300, threads: 20, threadLen: 200, npcs: 40, secrets: 9000, items: 30, npcMemory: 8, npcMemoryLen: 200 };
   const SUMMARY_MAX = 4000, COMPACT_AT = 49, COMPACT_KEEP = 24, WORDS_MAX = 180, PARAS_MAX = 3, SCENE_MAX = 3;
   const OUT_TXT = { full: 'Sucesso pleno', cost: 'Sucesso com custo', fail: 'Falha' };
   const KINDS = ['gm', 'player', 'roll', 'oracle', 'dice', 'sys', 'ooc', 'oocgm'];
@@ -77,14 +77,15 @@ const Engine = (() => {
     h.hpMax = clamp(int(h.hpMax, 6), 1, 20); h.hp = clamp(int(h.hp, h.hpMax), 0, h.hpMax);
     h.items = arr(h.items).map(String);
     let next = int(S.nextId, 1);
-    const all = [...arr(S.clocks), ...arr(S.diary?.facts), ...arr(S.diary?.threads), ...arr(S.diary?.npcs), ...arr(h.wounds), ...arr(h.abilities), ...arr(h.missions)];
+    const all = [...arr(S.clocks), ...arr(S.diary?.facts), ...arr(S.diary?.threads), ...arr(S.diary?.npcs), ...arr(S.diary?.npcs).flatMap(n => isObj(n) ? arr(n.memory) : []), ...arr(h.wounds), ...arr(h.abilities), ...arr(h.missions)];
     all.forEach(x => { if (isObj(x) && Number.isInteger(x.id)) next = Math.max(next, x.id + 1); });
     const id = x => Number.isInteger(x.id) ? x.id : next++;
     const texts = l => arr(l).map(x => typeof x === 'string' ? { text: x } : x).filter(x => isObj(x) && x.text != null).map(x => ({ id: id(x), text: String(x.text) }));
     S.clocks = arr(S.clocks).filter(c => isObj(c) && c.name).map(c => { const max = clamp(int(c.max, 6), 2, 12); return { id: id(c), name: String(c.name), value: clamp(int(c.value, 0), 0, max), max }; });
     const d = isObj(S.diary) ? S.diary : {};
     S.diary = { summary: String(d.summary ?? ''), facts: texts(d.facts), threads: texts(d.threads),
-      npcs: arr(d.npcs).filter(n => isObj(n) && n.name).map(n => ({ id: id(n), name: String(n.name), want: String(n.want ?? ''), view: String(n.view ?? ''), note: String(n.note ?? '') })) };
+      npcs: arr(d.npcs).filter(n => isObj(n) && n.name).map(n => ({ id: id(n), name: String(n.name), want: String(n.want ?? ''), view: String(n.view ?? ''), note: String(n.note ?? ''),
+      memory: arr(n.memory).filter(m => isObj(m) && m.text != null).map(m => ({ id: id(m), t: int(m.t, 0), text: String(m.text) })) })) };
     S.log = arr(S.log).filter(e => isObj(e) && KINDS.includes(e.kind) && (e.kind !== 'roll' || (arr(e.dice).length === 2 && OUT_TXT[e.out]))).map((e, i) => {
       if (!e.id) e.id = 'm' + i; else e.id = String(e.id);
       if (['gm', 'player', 'dice', 'sys', 'ooc', 'oocgm'].includes(e.kind)) e.text = String(e.text ?? '');
@@ -208,10 +209,36 @@ const Engine = (() => {
       } else if (same) n = same;
       else if (like) warnings.push(`Já existe “${like.name}” (#${like.id}). Se for a mesma pessoa, use o número. Se for outra, dê um nome bem diferente de “${nm}”.`);
       else if (nm) { if (d.npcs.length >= LIMITS.npcs) warnings.push(`Já existem ${LIMITS.npcs} NPCs. Remova algum antes de criar "${nm}".`); else { n = { id: S.nextId++, name: nm, want: '', view: '', note: '' }; d.npcs.push(n); } }
-      if (n) for (const k of ['want', 'view', 'note']) if (str(q[k])) { if (str(q[k]).length > 300) warnings.push(`A anotação "${k}" de ${n.name} passou de 300 caracteres. Reescreva mais curta.`); else n[k] = str(q[k]); }
+      if (n) applyNpc(S, n, q, opts, warnings);
     }
     applyModules(S, i, opts, visible, warnings, completed);
     return done();
+  }
+  // NPC: a nota, o desejo e o olhar podem mudar, mas o que valia antes vira lembrança; lembranças só crescem.
+  // No limite, o mestre junta as antigas (merge_memories + remember) em vez de apagar. Correção pelo fix_diary não vira lembrança.
+  const NPC_PREV = { note: 'Antes: ', want: 'Antes queria: ', view: 'Antes via o herói assim: ' };
+  function applyNpc(S, n, q, opts, warnings) {
+    if (!Array.isArray(n.memory)) n.memory = [];
+    const keep = (text, t = S.turn) => ({ id: S.nextId++, t, text }), max = LIMITS.npcMemory, len = LIMITS.npcMemoryLen;
+    for (const k of ['note', 'want', 'view']) { const v = str(q[k]); if (!v) continue;
+      if (v.length > 300) { warnings.push(`A anotação "${k}" de ${n.name} passou de 300 caracteres. Reescreva mais curta.`); continue; }
+      const old = n[k]; if (!opts.fix && old && old !== v && !v.includes(old)) n.memory.push(keep(NPC_PREV[k] + old));
+      n[k] = v; }
+    const rem = str(q.remember), merge = arr(q.merge_memories).map(toId);
+    const long = () => warnings.push(`A lembrança de ${n.name} passou de ${len} caracteres e não foi guardada. Reescreva mais curta.`);
+    if (merge.length) {
+      const miss = merge.filter(x => !n.memory.some(m => m.id === x));
+      if (!rem) warnings.push(`Para juntar lembranças de ${n.name}, mande também remember com o texto que as resume. Nada mudou.`);
+      else if (miss.length) warnings.push(`${n.name} não tem as lembranças ${miss.map(x => '#' + x).join(', ')}. Nada mudou.`);
+      else if (rem.length > len) long();
+      else { const at = n.memory.findIndex(m => merge.includes(m.id)), t = n.memory[at].t;
+        n.memory = n.memory.filter(m => !merge.includes(m.id)); n.memory.splice(at, 0, keep(rem, t)); }
+    } else if (rem) {
+      if (rem.length > len) long();
+      else if (n.memory.some(m => m.text.toLowerCase() === rem.toLowerCase())) return;
+      else if (n.memory.length >= max) warnings.push(`${n.name} já tem ${max} lembranças. Junte as antigas com merge_memories (números) e remember (o texto que as resume) antes de guardar outra.`);
+      else n.memory.push(keep(rem));
+    }
   }
   function setClock(S, c, value, visible, completed) {
     const was = c.value; c.value = clamp(value, 0, c.max);
@@ -431,6 +458,7 @@ MEMÓRIA
 - Relógios, fios, fatos e NPCs têm número (#). Para atualizar, renomear, fechar ou remover, use o número.
 - Fio aberto é pergunta, promessa ou perigo que dura além da cena. Não registre detalhe passageiro. Feche o fio assim que ele se resolver.
 - Ao criar um NPC, registre o que ele quer e como vê o herói. Atualize quando isso mudar.
+- Quando um NPC vê, descobre ou passa a cobrar algo que o herói fez (promessa, dívida, ofensa, favor), registre em npc.remember: ele nunca esquece. A nota (note) diz quem ele é; nota, desejo e olhar antigos viram lembrança sozinhos. As lembranças aparecem no diário do jogador: segredo vai em write_secrets.
 - Se uma ferramenta devolver avisos, corrija antes de narrar.
 
 FERRAMENTAS
@@ -519,10 +547,15 @@ FATOS${over}
 ${numbered(d.facts)}
 
 NPCS
-${d.npcs.map(n => `#${n.id} ${n.name}: ${n.note || '(sem nota)'}${n.want ? ' Quer: ' + n.want + '.' : ''}${n.view ? ' Vê o herói assim: ' + n.view + '.' : ''}`).join('\n') || '(nenhum)'}
+${d.npcs.map(n => `#${n.id} ${n.name}: ${n.note || '(sem nota)'}${n.want ? ' Quer: ' + n.want + '.' : ''}${n.view ? ' Vê o herói assim: ' + n.view + '.' : ''}${npcMemory(n)}`).join('\n') || '(nenhum)'}
 
 FIOS ABERTOS
 ${numbered(d.threads)}`;
+  }
+  function npcMemory(n) {
+    const l = arr(n.memory); if (!l.length) return '';
+    return ' Lembra: ' + l.map(m => `#${m.id} ${m.text} (turno ${m.t})`).join('; ')
+      + (l.length > LIMITS.npcMemory ? ` [${l.length} lembranças, acima de ${LIMITS.npcMemory}: junte as antigas com merge_memories]` : '');
   }
   const ASKS = /o que voc[êe] (faz|vai fazer)\s*\?[\s*_"”')]*$/i;
   function narrationHints(S) {
@@ -646,6 +679,7 @@ ${S.log.map(fmtEntry).filter(Boolean).join('\n\n')}`;
       if (i.type === 'npc') { const a = d.npcs.find(x => x.id === i.keep), b = d.npcs.find(x => x.id === i.remove); if (!a || !b || a === b) return;
         a.name = i.name; for (const k of ['want', 'view']) if (b[k] && !a[k].includes(b[k])) a[k] = a[k] ? a[k] + '; ' + b[k] : b[k];
         if (b.note && !a.note.includes(b.note)) a.note = (a.note ? a.note + ' ' : '') + b.note;
+        a.memory = [...arr(a.memory), ...arr(b.memory)].sort((x, y) => x.t - y.t);
         drop(d.npcs, b.id); }
     });
   }
