@@ -66,7 +66,7 @@ _Evitar_: modo, configuração
 
 **Marco**: o fechamento de um arco, que dá uma melhoria no módulo de progressão por marcos.
 
-**Núcleo**: as regras fixas, iguais em toda campanha (teste, risco, Determinação, ferimentos, última chance).
+**Núcleo**: as regras fixas, iguais em toda campanha (teste, risco, ferimentos, última chance). A Determinação vale em toda campanha com as regras da etapa 2; uma campanha antiga que ainda não aplicou as regras novas joga sem ela.
 _Evitar_: núcleo d20 (é o estudo em `docs/nucleo-d20/`, que não está no jogo)
 
 **Tier**: escala de poder do estudo d20 (1 a 10). Não existe no jogo atual.

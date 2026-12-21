@@ -7,7 +7,7 @@ Mesa de RPG: RPG de mesa solo em português em que o Claude é o mestre. A pági
 - Motor: `npm run test:unit` (só Node; quem passa vira um ponto). Tudo detalhado: `npm run test:unit:detalhe`.
 - Página sem navegador: `npm run test:fumaca` (precisa de `npm install`). Com navegador: `npm run test:e2e`.
 - Antes de abrir `engine.js` ou `index.html`, rode `npm run mapa -- nome`: dá o arquivo e as linhas da definição. Leia só esse trecho.
-- Pronto é: unidade e fumaça passando, e a mudança visível no `CHANGELOG.md` (seção "Não publicado").
+- Pronto é: unidade e fumaça passando (e o e2e, se a página mudou), e a mudança visível no `CHANGELOG.md` (seção "Não publicado").
 
 ## Onde o código engana
 - O artefato publicado é a referência (D11) e só muda pelo repositório (D23). Publicar: `/publicar`, só quando o Isaac pedir.
