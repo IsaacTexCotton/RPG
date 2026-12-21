@@ -127,8 +127,7 @@ const pips = P => P.$$('.pip.on').length;
   P.w.close();
 
   // 8. Campanha antiga: conversão com cópia guardada
-  const velha = { v: 2, rev: 3, created: 5, turn: 29, title: 'Entregas da meia-noite', genre: 'Uma Janela de Sistema aparece para um entregador', tone: 'Sombrio', reviewed: true,
-    hero: { name: 'Davi', concept: 'entregador', stats: { Corpo: 1, Mente: 2 }, hp: 5, hpMax: 6, items: ['bicicleta'] }, log: [{ id: 'a', kind: 'gm', text: 'O beco cheira a óleo.' }], diary: { npcs: [{ id: 3, name: 'Marta' }] } };
+  const velha = JSON.parse(require('fs').readFileSync(path.join(REPO, 'exemplos/campanha-antiga.json'), 'utf8'));
   P = await abrir({ 'data/users/u1/campanha': velha });
   await until(() => !P.$('#dlg').classList.contains('hidden'), 8000, 'janela de conversão');
   confere(P.$('#dlg-box').textContent.includes('Regras novas para esta campanha'), 'campanha antiga abre a janela de regras novas');
