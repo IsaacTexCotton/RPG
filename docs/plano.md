@@ -29,7 +29,7 @@ Estado em 2026-12-21. A revisão completa está em `revisao-2026-12-21.md`. Marq
 | 8b. Núcleo d20 | Turno e ação, Controle e condições, cura, Esgotamento, Assinatura, empilhamento de bônus | `docs/nucleo-d20/simulacao/tarefa2.py` (21 critérios): nenhum efeito vence mais de 55% sozinho nas simulações de Controle e cura | **feito (rev. 19 do núcleo)**: Controle 45–53%, cura 42–52%, maior valor em 8 sementes 54,3% (Efeito extra); aguarda revisão do Isaac |
 | 8c. Núcleo d20 | Criaturas e grupo para jogo solo: orçamento de ameaça, papéis, multidões, chefe | Herói contra 1, 2, 3 e 6 inimigos por papel cai na faixa de vitória da dificuldade pedida | a fazer |
 | 8d. Núcleo d20 | Encontros por descanso e itens | Simulação de 1, 3 e 6 lutas por descanso; Reserva cobre 2 a 4 habilidades por cena | a fazer |
-| 8e. Núcleo d20 | Módulo cósmico completo e cena de exemplo; depois decidir com o Isaac como o d20 entra no motor | Checklist anti-quebra do núcleo passa; decisão registrada em `decisoes.md` | a fazer |
+| 8e. Núcleo d20 | Módulo cósmico completo e cena de exemplo; depois levar o d20 para o motor (o Isaac decidiu jogar no d20, D28) | Checklist anti-quebra do núcleo passa; decidido com o Isaac se o 2d6 sai ou fica como opção | a fazer; a troca no app ainda não tem data e o 2d6 segue no jogo até lá |
 
 ## Decisões em aberto (do Isaac)
 1. **Sistema de vida do núcleo**, igual nos três modelos de progressão (em discussão). Caminhos: (1) vida fixa e a ameaça cresce; (2) vida cresce com a progressão, e o dano dos inimigos junto; (3) vida fixa com a melhoria opcional "Vigor" (+1 de vida, no máximo +2) e a ameaça cresce. Recomendação: 3. A C5 espera esta decisão.
