@@ -1,0 +1,33 @@
+name: Testes
+
+# Roda os testes do motor (unidade) e da página sem navegador (fumaça) em todo pull request e na main.
+# O e2e com navegador fica fora até o Isaac decidir (decisão 7 do plano de fase 1).
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testes:
+    name: Unidade e fumaça
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Instalar dependências (jsdom)
+        run: npm install --no-audit --no-fund
+      - name: Testes do motor
+        run: npm run test:unit
+      - name: Teste de fumaça da página
+        run: npm run test:fumaca

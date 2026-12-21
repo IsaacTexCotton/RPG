@@ -1,0 +1,6 @@
+{
+ "v": 2, "rev": 3, "created": 5, "turn": 29, "title": "Entregas da meia-noite", "genre": "Uma Janela de Sistema aparece para um entregador", "tone": "Sombrio", "reviewed": true,
+ "hero": { "name": "Davi", "concept": "entregador", "stats": { "Corpo": 1, "Mente": 2 }, "hp": 5, "hpMax": 6, "items": ["bicicleta"] },
+ "log": [{ "id": "a", "kind": "gm", "text": "O beco cheira a óleo." }],
+ "diary": { "npcs": [{ "id": 3, "name": "Marta" }] }
+}

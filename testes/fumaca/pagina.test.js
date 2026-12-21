@@ -9,8 +9,10 @@ const REPO = path.resolve(__dirname, '../..');
 const { instalar } = require(path.join(REPO, 'testes/e2e/mock-claude.js'));
 const PAGE = path.join(REPO, 'app/index.html');
 
-let falhas = 0;
-const confere = (ok, msg) => { console.log((ok ? 'ok   ' : 'FALHA') + ' ' + msg); if (!ok) falhas++; };
+// Só as falhas aparecem; DETALHE=1 mostra também as checagens que passaram.
+const DETALHE = process.env.DETALHE === '1';
+let falhas = 0, checagens = 0;
+const confere = (ok, msg) => { checagens++; if (!ok || DETALHE) console.log((ok ? 'ok   ' : 'FALHA') + ' ' + msg); if (!ok) falhas++; };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function until(fn, ms = 8000, what = '') { const t = Date.now(); while (Date.now() - t < ms) { try { if (fn()) return true; } catch (_) {} await sleep(30); } throw new Error('tempo esgotado: ' + what); }
 
@@ -125,8 +127,7 @@ const pips = P => P.$$('.pip.on').length;
   P.w.close();
 
   // 8. Campanha antiga: conversão com cópia guardada
-  const velha = { v: 2, rev: 3, created: 5, turn: 29, title: 'Entregas da meia-noite', genre: 'Uma Janela de Sistema aparece para um entregador', tone: 'Sombrio', reviewed: true,
-    hero: { name: 'Davi', concept: 'entregador', stats: { Corpo: 1, Mente: 2 }, hp: 5, hpMax: 6, items: ['bicicleta'] }, log: [{ id: 'a', kind: 'gm', text: 'O beco cheira a óleo.' }], diary: { npcs: [{ id: 3, name: 'Marta' }] } };
+  const velha = JSON.parse(require('fs').readFileSync(path.join(REPO, 'exemplos/campanha-antiga.json'), 'utf8'));
   P = await abrir({ 'data/users/u1/campanha': velha });
   await until(() => !P.$('#dlg').classList.contains('hidden'), 8000, 'janela de conversão');
   confere(P.$('#dlg-box').textContent.includes('Regras novas para esta campanha'), 'campanha antiga abre a janela de regras novas');
@@ -141,6 +142,6 @@ const pips = P => P.$$('.pip.on').length;
   confere(Object.keys(P.w.__store).some(k => k.includes('/guardadas/antes-das-regras-5')), 'cópia de antes fica em Campanhas guardadas');
   confere(P.erros.length === 0, 'sem erros na página' + (P.erros.length ? ': ' + P.erros.join(' | ') : ''));
   P.w.close();
-  console.log('\n' + (falhas ? falhas + ' falha(s)' : 'tudo certo'));
+  console.log(`fumaça: ${checagens} checagens, ` + (falhas ? falhas + ' falha(s)' : 'tudo certo'));
   process.exit(falhas ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

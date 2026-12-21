@@ -4,10 +4,12 @@
   "private": true,
   "description": "Mesa de RPG: RPG solo em português com o Claude como mestre (artefato do claude.ai).",
   "scripts": {
-    "test": "node --test \"testes/unitarios/*.test.js\" && node testes/fumaca/pagina.test.js && node testes/e2e/jogo.test.js",
-    "test:unit": "node --test \"testes/unitarios/*.test.js\"",
+    "test": "node --test --test-reporter=dot \"testes/unitarios/*.test.js\" && node testes/fumaca/pagina.test.js && node testes/e2e/jogo.test.js",
+    "test:unit": "node --test --test-reporter=dot \"testes/unitarios/*.test.js\"",
     "test:fumaca": "node testes/fumaca/pagina.test.js",
-    "test:e2e": "node testes/e2e/jogo.test.js"
+    "test:e2e": "node testes/e2e/jogo.test.js",
+    "test:unit:detalhe": "node --test \"testes/unitarios/*.test.js\"",
+    "mapa": "node ferramentas/mapa.js"
   },
   "devDependencies": {
     "jsdom": "^24.1.3"
