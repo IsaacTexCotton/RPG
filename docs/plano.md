@@ -1,6 +1,6 @@
 # Plano do repositório `rpg`
 
-Estado em 2026-12-18. Marque cada tarefa quando o teste dela passar.
+Estado em 2026-12-21. Marque cada tarefa quando o teste dela passar.
 
 | Fase | Tarefa | Teste que prova que está pronta | Estado |
 |---|---|---|---|
@@ -14,6 +14,11 @@ Estado em 2026-12-18. Marque cada tarefa quando o teste dela passar.
 | 5. Playtest | 3 sessões reais com o mestre de verdade, anotadas em `docs/playtest.md` | Lista de falhas e de ajustes | a fazer |
 | 6. Melhorias | Priorizadas pelo playtest: exportar e importar campanha, tabelas de oráculo, combate, várias campanhas, voz | Um teste por melhoria | a fazer |
 | 7. Qualidade do mestre | Checklist fixo para rodar a cada mudança no prompt | Chama `roll_check` antes de narrar, não revela segredo, não decide pelo jogador | a fazer |
+| 8a. Núcleo d20 | Corrigir as falhas 1, 2 e 4 da auditoria (escudo, avanço por sessões, ataque de Potência 1) | `docs/nucleo-d20/simulacao/audit2.py`: escudista entre 40% e 50%; avanço do Tier 9 ao 10 possível; Potência 1 melhor que o ataque básico | a fazer |
+| 8b. Núcleo d20 | Turno e ação, Controle e condições, cura, Esgotamento, Assinatura, empilhamento de bônus | Nenhum efeito vence mais de 55% sozinho nas simulações de Controle e cura | a fazer |
+| 8c. Núcleo d20 | Criaturas e grupo para jogo solo: orçamento de ameaça, papéis, multidões, chefe | Herói contra 1, 2, 3 e 6 inimigos por papel cai na faixa de vitória da dificuldade pedida | a fazer |
+| 8d. Núcleo d20 | Encontros por descanso e itens | Simulação de 1, 3 e 6 lutas por descanso; Reserva cobre 2 a 4 habilidades por cena | a fazer |
+| 8e. Núcleo d20 | Módulo cósmico completo e cena de exemplo; depois decidir com o Isaac como o d20 entra no motor | Checklist anti-quebra do núcleo passa; decisão registrada em `decisoes.md` | a fazer |
 
 ## Riscos
 - Etapa 2 ainda não jogada com o mestre de verdade: a pausa antes do dado (risco desesperado) e a oferta de Determinação esperam o toque do jogador dentro da resposta do mestre. Se isso estourar o tempo com frequência, a declaração do risco vira uma resposta separada (risco técnico do desenho).

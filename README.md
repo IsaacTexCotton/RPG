@@ -28,3 +28,4 @@ Nada disso testa o mestre de verdade: isso é o playtest (`docs/playtest.md`).
 
 ## Documentação
 `docs/plano.md` (fases e tarefas) · `docs/regras.md` · `docs/contrato-mestre.md` · `docs/decisoes.md` · `docs/pesquisa.md`
+· `docs/nucleo-d20/` (estudo de um núcleo d20 coringa; não está no jogo ainda)

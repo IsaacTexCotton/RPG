@@ -1,6 +1,11 @@
 # Mudanças
 
 ## Não publicado
+- **Núcleo d20 coringa (estudo, só documentação; o motor e a página não mudaram)** em `docs/nucleo-d20/`.
+  - `nucleo-d20.md`: regras exportadas do claude.ai (revisão 17), com o teste de estresse do mundo cósmico (Tiers 6 a 10).
+  - `auditoria-2026-12-21.md`: cruzamento com o relatório de sistemas de alta escalabilidade; 4 falhas confirmadas por simulação (escudo sem duração, avanço de Tier que trava no Tier 9, jogador solo perde para 2 inimigos iguais, ataque de Potência 1 igual ao básico) e 8 regras que faltam.
+  - `simulacao/`: scripts Python que reproduzem os números; `continuar.md`: ordem das tarefas e prompt para retomar.
+  - Decisões D16 e D17; fase 8 no `docs/plano.md`.
 - **Etapa 2: núcleo de risco e módulos** (branch `claude/etapa2-modulos`, ainda não publicada no artefato).
   - O mestre declara o risco (controlado, arriscado, desesperado) e a consequência antes do dado; o cartão mostra os dois, e o código aplica o dano.
   - Risco desesperado para a jogada: Rolar 2d6 ou Mudar de ideia (a ação volta para a caixa).
