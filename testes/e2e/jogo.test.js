@@ -14,9 +14,12 @@ const TELAS = [
   { nome: 'pc', viewport: { width: 1280, height: 800 } },
 ];
 
-let falhas = 0;
+// Só as falhas aparecem; DETALHE=1 mostra também as checagens que passaram.
+const DETALHE = process.env.DETALHE === '1';
+let falhas = 0, checagens = 0, telaAtual = '';
 function confere(ok, msg) {
-  console.log((ok ? 'ok   ' : 'FALHA') + ' ' + msg);
+  checagens++;
+  if (!ok || DETALHE) console.log((ok ? 'ok   ' : 'FALHA') + ' ' + (telaAtual ? '[' + telaAtual + '] ' : '') + msg);
   if (!ok) falhas++;
 }
 // A jogada acabou quando não há botão Parar nem "pensando". Se o jogo oferecer Determinação, aceita o resultado.
@@ -47,7 +50,8 @@ const botaoMenu = (page, texto) => page.locator('#menu-box button', { hasText: t
   fs.mkdirSync(SAIDA, { recursive: true });
   const browser = await chromium.launch();
   for (const tela of TELAS) {
-    console.log('\n== ' + tela.nome + ' ==');
+    telaAtual = tela.nome;
+    if (DETALHE) console.log('\n== ' + tela.nome + ' ==');
     const page = await (await browser.newContext({ viewport: tela.viewport })).newPage();
     const erros = [];
     page.on('pageerror', e => erros.push('pageerror: ' + e.message));
@@ -175,6 +179,6 @@ const botaoMenu = (page, texto) => page.locator('#menu-box button', { hasText: t
     await page.context().close();
   }
   await browser.close();
-  console.log('\n' + (falhas ? falhas + ' falha(s)' : 'tudo certo'));
+  console.log(`e2e: ${checagens} checagens, ` + (falhas ? falhas + ' falha(s)' : 'tudo certo'));
   process.exit(falhas ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
