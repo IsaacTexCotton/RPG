@@ -69,7 +69,7 @@ Cada habilidade tem nome, efeito e custo na ficha. Limite: 8. O mestre só cria 
 | Marcos | Uma melhoria ao fechar cada arco da história |
 | Nenhuma | O herói muda por itens, vínculos e cicatrizes |
 
-Ao subir de nível ou fechar um marco, o jogador escolhe na ficha: +1 em um atributo (máximo +3), uma habilidade nova (o mestre sugere três, ou o jogador descreve a sua) ou +1 na reserva de poder. Missão tem objetivo, recompensa, consequência de falhar e prazo opcional em relógio (até 6 missões).
+Ao subir de nível ou fechar um marco, o jogador escolhe na ficha: +1 em um atributo (máximo +3), uma habilidade nova (o mestre sugere três, ou o jogador descreve a sua) ou +1 na reserva de poder. Missão tem objetivo, recompensa, consequência de falhar e prazo opcional em relógio (até 6 missões). Quando o relógio do prazo completa, a missão falha sozinha: o diário registra a falha e a consequência, e o mestre narra o que acontece. Missão cumprida com recompensa abre um fio "Recompensa devida ao herói" que só fecha quando o herói a recebe na história (esse fio entra mesmo com 20 fios abertos; acima de 20, o mestre é avisado em toda jogada).
 
 ### Sugestão por gênero
 | Gênero | Poder | Progressão | Letalidade |

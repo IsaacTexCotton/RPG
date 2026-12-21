@@ -530,7 +530,7 @@ async function toolRoll(i,tok){
   const out={dados:e.dice, modificador:e.mod, total:e.total, risco:RISKS[risk], resultado:OUT_TXT[e.out], consequencia_aplicada:r.text};
   if(e.pushed) out.determinacao=`O jogador gastou 1 Determinação: o resultado era ${OUT_TXT[e.pushed]}.`;
   if(r.warnings.length) out.avisos=r.warnings;
-  if(r.completed.length) out.aconteceu=`O relógio “${r.completed.join('”, “')}” se completou e já saiu da lista: a consequência acontece agora.`;
+  const ev=Engine.happened(r); if(ev) out.aconteceu=ev;
   await afterHarm(out,tok); renderSide(); return out;
 }
 // Vida ou custo pessoal zerado: a última chance é rolada aqui, sem atributo e sem Determinação.
@@ -540,7 +540,7 @@ async function afterHarm(out,tok){
   if(S.settings.manual){ e.pending='tap'; pushEntry(e); await waitForTap(e,tok,90000,'roll'); guard(tok); }
   doRoll(e); const r=Engine.lastChance(S,e.dice,by); e.lastText=r.text; showEntry(e);
   await keepDice();
-  out.ultima_chance=`${r.text} (2d6 = ${r.total}).`; out.aconteceu=Engine.LAST_ORDER[r.res];
+  out.ultima_chance=`${r.text} (2d6 = ${r.total}).`; out.aconteceu=[out.aconteceu,Engine.LAST_ORDER[r.res]].filter(Boolean).join(' ');
 }
 async function toolDice(i,tok){
   guard(tok);
@@ -562,7 +562,7 @@ async function toolUpdate(i,tok){
   const out={ok:!r.warnings.length, vida:hero.hp, itens:hero.items, local:S.location, relogios:S.clocks.map(c=>`#${c.id} ${c.name} ${c.value}/${c.max}`)};
   if(hero.wounds.length) out.ferimentos=hero.wounds.map(w=>`#${w.id} ${w.name} (${w.stat} −1, ${w.grave?'grave':'leve'})`);
   if(r.warnings.length) out.avisos=r.warnings;
-  if(r.completed.length) out.aconteceu=`O relógio “${r.completed.join('”, “')}” se completou e já saiu da lista: a consequência acontece agora.`;
+  const ev=Engine.happened(r); if(ev) out.aconteceu=ev;
   if(i.rest===true) out.descanso='Enquanto o herói descansava, cada relógio avançou 1. Escolha uma facção e narre o que ela fez nesse tempo.';
   await afterHarm(out,tok); renderSide(); return out;
 }
@@ -570,7 +570,7 @@ async function toolPower(i,tok){
   guard(tok);
   const r=Engine.usePower(S,i); if(r.visible.length) pushEntry({id:uid(),kind:'sys',text:r.visible.join(' · ')});
   const out={ok:r.ok}; if(r.text) out.resultado=r.text; if(r.warnings.length) out.avisos=r.warnings;
-  if(r.completed.length) out.aconteceu='A dívida do poder se completou: cobre agora um preço maior, que mude a história.';
+  const ev=[r.completed.length?'A dívida do poder se completou: cobre agora um preço maior, que mude a história.':'',...r.orders].filter(Boolean).join(' '); if(ev) out.aconteceu=ev;
   await afterHarm(out,tok); renderSide(); return out;
 }
 async function toolFix(i,tok){
@@ -614,8 +614,8 @@ const TOOL_DEFS=[
      heal_wounds:nums('Ferimentos tratados (graves exigem tratamento e tempo).'),
      rest:{type:'boolean',description:'true quando o herói descansa de verdade: recupera 2 de vida, 1 Determinação, ferimentos leves, energia e usos; cada relógio avança 1.'},
      xp:{type:'object',description:'Só em níveis e missões: 1 por descoberta importante.',properties:{amount:num,reason:txt},required:['amount']},
-     mission:{type:'object',description:'Só em níveis e missões: missão nova.',properties:{goal:txt,reward:txt,failure:txt,deadline:{type:'integer',description:'Prazo opcional: segmentos do relógio (2 a 12).'}},required:['goal']},
-     complete_mission:{type:'integer',description:'Número da missão cumprida.'}, mission_xp:{type:'integer',description:'XP da missão cumprida, de 1 a 3.'}, fail_mission:{type:'integer',description:'Número da missão que falhou.'},
+     mission:{type:'object',description:'Só em níveis e missões: missão nova.',properties:{goal:txt,reward:txt,failure:txt,deadline:{type:'integer',description:'Prazo opcional: segmentos do relógio (2 a 12). Quando o relógio completa, a missão falha sozinha.'}},required:['goal']},
+     complete_mission:{type:'integer',description:'Número da missão cumprida. Se tinha recompensa, ela vira um fio aberto até ser entregue.'}, mission_xp:{type:'integer',description:'XP da missão cumprida, de 1 a 3.'}, fail_mission:{type:'integer',description:'Número da missão que falhou.'},
      milestone:{type:'string',description:'Só em marcos: o arco que se fechou, até 200 caracteres.'},
      sequel:{type:'object',description:'Só quando a última chance pedir: atributo que perde 1 para sempre e o motivo (até 200 caracteres).',properties:{stat:{type:'string',enum:STATS},reason:txt},required:['stat','reason']},
      grave_loss:{type:'string',description:'Só quando a última chance pedir: a perda grave que aconteceu, até 200 caracteres.'},

@@ -90,8 +90,12 @@ const pips = P => P.$$('.pip.on').length;
   // 5. Poder e descanso
   await jogar(P, 'PODER faísca');
   confere(P.S().hero.energy === 5 && P.$('#sheet').textContent.includes('5/6'), 'usar a habilidade gasta mana');
+  P.w.eval('S.clocks.find(c => c.id === S.hero.missions[0].clock).value = 5');
   await jogar(P, 'DESCANSO');
   confere(P.S().hero.hp === 5 && P.S().hero.energy === 6, 'descanso recupera vida e mana');
+  confere(P.S().hero.missions.length === 0 && !P.$('#sheet').textContent.includes('Achar a água'), 'prazo vencido no descanso tira a missão da ficha');
+  confere(P.$('#diary').textContent.includes('Missão falhou (o prazo acabou): Achar a água. Consequência: a vila parte.'), 'a missão falhada fica no diário');
+  confere(/falhou porque o prazo acabou: a vila parte\. Narre/.test(P.w.__ultimo.aconteceu || ''), 'o mestre recebe a ordem de narrar a consequência');
 
   // 6. Melhoria
   P.w.eval('S.hero.advances=1; renderSide()');

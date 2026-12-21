@@ -153,8 +153,8 @@ const Engine = (() => {
 
   /* ---------- mudanças de estado pedidas pelo mestre ---------- */
   function applyUpdate(S, i, opts = {}) {
-    const visible = [], warnings = [], completed = []; let sceneChanged = false;
-    const done = () => ({ visible, warnings, completed, sceneChanged });
+    const visible = [], warnings = [], completed = [], orders = []; let sceneChanged = false;
+    const done = () => ({ visible, warnings, completed, orders, sceneChanged });
     if (!isObj(i)) return done();
     const hero = S.hero, d = S.diary;
     if (i.hp_delta != null && int(i.hp_delta, null) === null) warnings.push(`hp_delta "${i.hp_delta}" não é um número. A vida não mudou.`);
@@ -172,7 +172,7 @@ const Engine = (() => {
     if (i.scene_changed === true) sceneChanged = true;
     if (str(i.bond)) hero.bond = str(i.bond).slice(0, 200);
 
-    if (i.remove_clock != null) { const k = S.clocks.findIndex(c => c.id === toId(i.remove_clock)); if (k >= 0) S.clocks.splice(k, 1); else warnings.push(`Não existe relógio ${i.remove_clock}.`); }
+    if (i.remove_clock != null) { const k = S.clocks.findIndex(c => c.id === toId(i.remove_clock)); if (k >= 0) unlinkClock(S, S.clocks.splice(k, 1)[0].id); else warnings.push(`Não existe relógio ${i.remove_clock}.`); }
     if (isObj(i.clock)) {
       const q = i.clock, nm = str(q.name).slice(0, 60); let c = null, ok = true;
       if (q.id != null) { c = S.clocks.find(x => x.id === toId(q.id)); if (!c) { ok = false; warnings.push(`Não existe relógio ${q.id}.`); } }
@@ -184,7 +184,7 @@ const Engine = (() => {
       if (ok) {
         if (q.id != null && nm) c.name = nm;
         if (q.max != null) c.max = clamp(int(q.max, c.max), 2, 12);
-        setClock(S, c, int(q.value, c.value), visible, completed);
+        setClock(S, c, int(q.value, c.value), visible, completed, orders);
       }
     }
 
@@ -211,7 +211,7 @@ const Engine = (() => {
       else if (nm) { if (d.npcs.length >= LIMITS.npcs) warnings.push(`Já existem ${LIMITS.npcs} NPCs. Remova algum antes de criar "${nm}".`); else { n = { id: S.nextId++, name: nm, want: '', view: '', note: '' }; d.npcs.push(n); } }
       if (n) applyNpc(S, n, q, opts, warnings);
     }
-    applyModules(S, i, opts, visible, warnings, completed);
+    applyModules(S, i, opts, visible, warnings, completed, orders);
     return done();
   }
   // NPC: a nota, o desejo e o olhar podem mudar, mas o que valia antes vira lembrança; lembranças só crescem.
@@ -240,12 +240,38 @@ const Engine = (() => {
       else n.memory.push(keep(rem));
     }
   }
-  function setClock(S, c, value, visible, completed) {
+  // Relógio completo sai da lista; se era o prazo de uma missão, a missão falha agora (orders: o que o mestre narra).
+  function setClock(S, c, value, visible, completed, orders) {
     const was = c.value; c.value = clamp(value, 0, c.max);
     if (c.value !== was) visible.push(`Relógio “${c.name}” ${c.value}/${c.max}`);
     if (c.value >= c.max) { completed.push(c.name); S.clocks.splice(S.clocks.indexOf(c), 1);
-      if (S.hero.debtClock === c.id) S.hero.debtClock = null;
-      engineFact(S, `O relógio “${c.name}” se completou`); }
+      engineFact(S, `O relógio “${c.name}” se completou`);
+      const m = S.hero.missions.find(x => x.clock === c.id); unlinkClock(S, c.id);
+      if (m) endMission(S, m, 'deadline', visible, orders); }
+  }
+  // Relógio que saiu da lista: missão e dívida deixam de apontar para ele.
+  function unlinkClock(S, id) { S.hero.missions.forEach(m => { if (m.clock === id) m.clock = null; }); if (S.hero.debtClock === id) S.hero.debtClock = null; }
+  // Fio que o próprio motor abre (recompensa devida): sempre guardado e inteiro, como os fatos do motor.
+  function engineThread(S, text) { const t = { id: S.nextId++, text: sentence(text) }; S.diary.threads.push(t); return t; }
+  // Missão encerrada: cumprida (won), falhada pelo mestre (lost) ou pelo prazo (deadline). Nada some sem registro.
+  function endMission(S, m, how, visible, orders) {
+    const h = S.hero, k = h.missions.indexOf(m); if (k >= 0) h.missions.splice(k, 1);
+    const c = S.clocks.findIndex(x => x.id === m.clock); if (c >= 0) S.clocks.splice(c, 1);
+    if (how === 'won') {
+      engineFact(S, `Missão cumprida: ${m.reward ? sentence(m.goal) + ' Recompensa: ' + m.reward : m.goal}`); visible.push('Missão cumprida: ' + m.goal);
+      if (m.reward) { const t = engineThread(S, `Recompensa devida ao herói: ${m.reward} (missão: ${m.goal})`);
+        orders.push(`A recompensa prometida ficou como fio aberto #${t.id}: entregue-a na história e feche o fio quando o herói a receber.`); }
+      return;
+    }
+    const late = how === 'deadline';
+    engineFact(S, `Missão falhou${late ? ' (o prazo acabou)' : ''}: ${m.failure ? sentence(m.goal) + ' Consequência: ' + m.failure : m.goal}`);
+    visible.push('Missão falhou: ' + m.goal + (late ? ' (o prazo acabou)' : ''));
+    if (late) orders.push(`A missão “${m.goal}” falhou porque o prazo acabou${m.failure ? ': ' + sentence(m.failure) : '.'} Narre essa consequência agora.`);
+  }
+  // O que a página conta ao mestre depois de uma ferramenta: relógios completos e consequências a narrar.
+  function happened(r) {
+    const p = []; if (arr(r && r.completed).length) p.push(`O relógio “${r.completed.join('”, “')}” se completou e já saiu da lista: a consequência acontece agora.`);
+    return p.concat(arr(r && r.orders)).join(' ');
   }
   function addWound(S, w, visible, warnings) {
     const hero = S.hero, name = str(w && w.name).slice(0, 60) || 'Ferimento', stat = STATS.includes(w && w.stat) ? w.stat : null;
@@ -259,22 +285,22 @@ const Engine = (() => {
     h.xp = Math.min(h.xp, MOD_LIMITS.xpPerLevel - 1);
   }
   // Descanso: recupera, mas o mundo anda (docs/regras.md).
-  function rest(S, visible, completed) {
+  function rest(S, visible, completed, orders) {
     const h = S.hero, R = rulesOf(S); visible.push('Descanso');
     if (h.hp < h.hpMax) { const n = Math.min(2, h.hpMax - h.hp); h.hp += n; visible.push('Vida +' + n); }
     if (h.det < h.detMax) { h.det++; visible.push('Determinação +1'); }
     const light = h.wounds.filter(w => !w.grave); if (light.length) { h.wounds = h.wounds.filter(w => w.grave); visible.push('Curou: ' + light.map(w => w.name).join(', ')); }
     if (hasEnergy(R) && h.energy < h.energyMax) { h.energy = h.energyMax; visible.push(`${R.energyName} cheia`); }
     if (h.abilities.some(a => a.used)) { h.abilities.forEach(a => { a.used = false; }); visible.push('Habilidades de volta'); }
-    [...S.clocks].filter(c => c.id !== h.debtClock).forEach(c => setClock(S, c, c.value + 1, visible, completed));
+    [...S.clocks].filter(c => c.id !== h.debtClock).forEach(c => setClock(S, c, c.value + 1, visible, completed, orders));
   }
-  function applyModules(S, i, opts, visible, warnings, completed) {
+  function applyModules(S, i, opts, visible, warnings, completed, orders) {
     const h = S.hero, R = rulesOf(S);
     const fact = t => engineFact(S, t), tooLong = (t, what) => { if (t.length <= MOD_LIMITS.textMax) return false;
       warnings.push(`${what} passou de ${MOD_LIMITS.textMax} caracteres e não foi aplicado. Reescreva mais curto.`); return true; };
     if (isObj(i.wound)) addWound(S, i.wound, visible, warnings);
     arr(i.heal_wounds).forEach(x => { const k = h.wounds.findIndex(w => w.id === toId(x)); if (k >= 0) visible.push('Curou: ' + h.wounds.splice(k, 1)[0].name); else warnings.push(`Não existe ferimento ${x}.`); });
-    if (i.rest === true) rest(S, visible, completed);
+    if (i.rest === true) rest(S, visible, completed, orders);
     if (isObj(i.xp)) { if (R.progression !== 'levels') warnings.push('Esta campanha não usa XP.'); else gainXp(S, clamp(int(i.xp.amount, 1), 1, 3), visible); }
     if (isObj(i.mission)) {
       const m = i.mission, goal = str(m.goal).slice(0, 160);
@@ -286,11 +312,10 @@ const Engine = (() => {
         if (dl) { if (S.clocks.length >= LIMITS.clocks) warnings.push('Sem espaço para o relógio de prazo da missão.'); else { const c = { id: S.nextId++, name: ('Prazo: ' + goal).slice(0, 60), value: 0, max: clamp(dl, 2, 12) }; S.clocks.push(c); clock = c.id; } }
         h.missions.push({ id: S.nextId++, goal, reward: str(m.reward).slice(0, 160), failure: str(m.failure).slice(0, 160), clock }); visible.push('Missão: ' + goal); }
     }
-    const endMission = (x, won) => { const k = h.missions.findIndex(m => m.id === toId(x)); if (k < 0) { warnings.push(`Não existe missão ${x}.`); return null; }
-      const m = h.missions.splice(k, 1)[0], c = S.clocks.findIndex(c => c.id === m.clock); if (c >= 0) S.clocks.splice(c, 1);
-      fact(won ? `Missão cumprida: ${m.goal}` : `Missão falhou: ${m.failure ? sentence(m.goal) + ' Consequência: ' + m.failure : m.goal}`); visible.push((won ? 'Missão cumprida: ' : 'Missão falhou: ') + m.goal); return m; };
-    if (i.complete_mission != null && endMission(i.complete_mission, true) && R.progression === 'levels') gainXp(S, clamp(int(i.mission_xp, 1), 1, 3), visible);
-    if (i.fail_mission != null) endMission(i.fail_mission, false);
+    const close = (x, how) => { const m = h.missions.find(m => m.id === toId(x)); if (!m) { warnings.push(`Não existe missão ${x}.`); return false; }
+      endMission(S, m, how, visible, orders); return true; };
+    if (i.complete_mission != null && close(i.complete_mission, 'won') && R.progression === 'levels') gainXp(S, clamp(int(i.mission_xp, 1), 1, 3), visible);
+    if (i.fail_mission != null) close(i.fail_mission, 'lost');
     if (str(i.milestone)) { const t = str(i.milestone);
       if (R.progression !== 'milestones') warnings.push('Esta campanha não usa marcos.');
       else if (!tooLong(t, 'O marco')) { h.advances++; fact('Marco: ' + t); visible.push('Marco alcançado: escolha uma melhoria na ficha'); } }
@@ -329,15 +354,15 @@ const Engine = (() => {
     S.hero.det--; e.pushed = e.out; e.out = e.out === 'fail' ? 'cost' : 'full'; return true;
   }
   function applyCheck(S, e) {
-    const c = consequenceOf(e.risk, e.out, e.harm), visible = [], warnings = [], completed = [], h = S.hero;
-    const done = (kind, text) => ({ kind, text, visible, warnings, completed });
+    const c = consequenceOf(e.risk, e.out, e.harm), visible = [], warnings = [], completed = [], orders = [], h = S.hero;
+    const done = (kind, text) => ({ kind, text, visible, warnings, completed, orders });
     const what = str(e.consequence);
     if (!c) return done('none', 'Sucesso pleno: nenhuma consequência.');
     if (c.kind === 'hp') { const n = Math.min(c.n, h.hp); h.hp -= n; visible.push('Vida −' + c.n); return done('hp', `O herói perdeu ${c.n} de vida${what ? ': ' + what : ''}.`); }
     if (c.kind === 'wound') { const before = h.wounds.length; addWound(S, { name: e.wound || what || 'Ferimento', stat: STATS.includes(e.wound_stat) ? e.wound_stat : STATS.includes(e.attr) ? e.attr : 'Corpo', grave: c.n }, visible, warnings);
       return done('wound', h.wounds.length > before ? `Ferimento ${c.n ? 'grave' : 'leve'}: ${h.wounds.at(-1).name}.` : 'Ferimento demais: a vida do herói zerou.'); }
     if (c.kind === 'clock') { const cl = S.clocks.find(x => x.id === toId(e.clock));
-      if (cl) { setClock(S, cl, cl.value + c.n, visible, completed); return done('clock', `O relógio “${cl.name}” avançou ${c.n}.`); }
+      if (cl) { setClock(S, cl, cl.value + c.n, visible, completed, orders); return done('clock', `O relógio “${cl.name}” avançou ${c.n}.`); }
       warnings.push(`O relógio ${e.clock ?? ''} não existe; a consequência virou complicação.`); }
     if (c.kind === 'item') { const x = str(e.item).toLowerCase(), k = x ? h.items.findIndex(it => it.toLowerCase().includes(x) || x.includes(it.toLowerCase())) : -1;
       if (k >= 0) { const it = h.items.splice(k, 1)[0]; visible.push('Perdeu: ' + it); return done('item', `O herói perdeu ${it}.`); }
@@ -367,8 +392,8 @@ const Engine = (() => {
 
   /* ---------- poderes ---------- */
   function usePower(S, i) {
-    const R = rulesOf(S), h = S.hero, visible = [], warnings = [], completed = [];
-    const out = (ok, text) => ({ ok, text, visible, warnings, completed });
+    const R = rulesOf(S), h = S.hero, visible = [], warnings = [], completed = [], orders = [];
+    const out = (ok, text) => ({ ok, text, visible, warnings, completed, orders });
     if (R.power === 'none') { warnings.push('Esta campanha não tem poderes.'); return out(false); }
     if (R.power === 'free') {
       const eff = str(i.effect).slice(0, 160), price = str(i.price).slice(0, 160);
@@ -376,7 +401,7 @@ const Engine = (() => {
       let c = S.clocks.find(x => x.id === h.debtClock);
       if (!c) { if (S.clocks.length >= LIMITS.clocks) { warnings.push('Sem espaço para o relógio da dívida. Remova ou junte um relógio.'); return out(false); }
         c = { id: S.nextId++, name: 'Dívida do poder', value: 0, max: 6 }; S.clocks.push(c); h.debtClock = c.id; }
-      visible.push(`Poder: ${eff} · preço: ${price}`); setClock(S, c, c.value + 1, visible, completed);
+      visible.push(`Poder: ${eff} · preço: ${price}`); setClock(S, c, c.value + 1, visible, completed, orders);
       return out(true, completed.length ? 'A dívida se completou: cobre o preço maior agora.' : `A dívida está em ${c.value}/${c.max}.`);
     }
     const a = h.abilities.find(x => x.id === toId(i.ability)) || h.abilities.find(x => sameName(x.name, i.ability));
@@ -495,6 +520,7 @@ LOCAL: ${S.location || 'ainda não definido'}
 RELÓGIOS: ${S.clocks.map(c => `#${c.id} ${c.name} ${c.value}/${c.max}`).join('; ') || 'nenhum'}`;
   }
   const sign = n => (n >= 0 ? '+' : '') + n;
+  const deadline = (S, m) => { const c = S.clocks.find(x => x.id === m.clock); return c ? ` | prazo: relógio #${c.id} ${c.value}/${c.max}` : ''; };
   function moduleState(S) {
     const h = S.hero, R = rulesOf(S), l = [];
     if (S.rules) l.push(`DETERMINAÇÃO: ${h.det}/${h.detMax}`);
@@ -504,7 +530,7 @@ RELÓGIOS: ${S.clocks.map(c => `#${c.id} ${c.name} ${c.value}/${c.max}`).join(';
     if (R.power !== 'none' && R.power !== 'free') l.push('HABILIDADES: ' + (h.abilities.map(a => `#${a.id} ${a.name}: ${a.effect}${hasEnergy(R) ? ` (custa ${a.cost})` : ''}${a.used ? ' [usada]' : ''}`).join('; ') || 'nenhuma'));
     if (R.progression === 'levels') {
       l.push(`NÍVEL ${h.level}, XP ${h.xp}/${MOD_LIMITS.xpPerLevel}`);
-      l.push('MISSÕES: ' + (h.missions.map(m => `#${m.id} ${m.goal}${m.reward ? ' | recompensa: ' + m.reward : ''}${m.failure ? ' | se falhar: ' + m.failure : ''}${m.clock ? ' | prazo: relógio #' + m.clock : ''}`).join('; ') || 'nenhuma'));
+      l.push('MISSÕES: ' + (h.missions.map(m => `#${m.id} ${m.goal}${m.reward ? ' | recompensa: ' + m.reward : ''}${m.failure ? ' | se falhar: ' + m.failure : ''}${deadline(S, m)}`).join('; ') || 'nenhuma'));
     }
     if (h.sequels.length) l.push('SEQUELAS: ' + h.sequels.map(x => `${x.stat} −1 (${x.text || 'sem motivo anotado'})`).join('; '));
     if (h.dead) l.push('O HERÓI ESTÁ MORTO.');
@@ -549,7 +575,7 @@ ${numbered(d.facts)}
 NPCS
 ${d.npcs.map(n => `#${n.id} ${n.name}: ${n.note || '(sem nota)'}${n.want ? ' Quer: ' + n.want + '.' : ''}${n.view ? ' Vê o herói assim: ' + n.view + '.' : ''}${npcMemory(n)}`).join('\n') || '(nenhum)'}
 
-FIOS ABERTOS
+FIOS ABERTOS${d.threads.length > LIMITS.threads ? ` (${d.threads.length}, acima do limite de ${LIMITS.threads}: feche os resolvidos com close_threads)` : ''}
 ${numbered(d.threads)}`;
   }
   function npcMemory(n) {
@@ -673,7 +699,7 @@ ${S.log.map(fmtEntry).filter(Boolean).join('\n\n')}`;
   function applyReview(S, items) {
     const d = S.diary, drop = (l, id) => { const k = l.findIndex(x => x.id === id); if (k >= 0) l.splice(k, 1); };
     items.forEach(i => {
-      if (i.type === 'clock') drop(S.clocks, i.id);
+      if (i.type === 'clock') { drop(S.clocks, i.id); unlinkClock(S, i.id); }
       if (i.type === 'thread') drop(d.threads, i.id);
       if (i.type === 'fact') { const f = d.facts.find(x => x.id === i.id); if (f) f.text = i.text; }
       if (i.type === 'npc') { const a = d.npcs.find(x => x.id === i.keep), b = d.npcs.find(x => x.id === i.remove); if (!a || !b || a === b) return;
@@ -688,6 +714,6 @@ ${S.log.map(fmtEntry).filter(Boolean).join('\n\n')}`;
     clone, clamp, normName, outcomeOf, migrate, newCampaign, applyUpdate, applySecrets, beginTurn, keepBefore, drawDie, rollback, afterTurn, parseInput,
     buildPrompt, narrationHints, compactPlan, applySummary, saveDecision, exportSave, importSave, codeReview, parseReview, reviewPrompt, applyReview,
     normRules, rulesFor, rulesOf, guessGenre, hasEnergy, hasPersonal, statOf, newHero, convertRules, consequenceOf, canPush, pushCheck, applyCheck,
-    downed, lastChance, usePower, applyAdvance, conversionPrompt, parseConversion, abilityPrompt, parseAbilities, moduleRules };
+    downed, lastChance, usePower, happened, applyAdvance, conversionPrompt, parseConversion, abilityPrompt, parseAbilities, moduleRules };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;

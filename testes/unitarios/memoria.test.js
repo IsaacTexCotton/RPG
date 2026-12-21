@@ -119,3 +119,50 @@ test('C2: juntar NPCs na revisão, migrar, exportar e importar mantêm as lembra
   assert.deepEqual(E.migrate({ ...S, diary: { ...S.diary, npcs: [{ id: 1, name: 'B' }] } }).diary.npcs[0].memory, [], 'save antigo ganha a lista vazia');
   const R = E.importSave(E.exportSave(M)); assert.deepEqual(R.S.diary.npcs[0].memory, M.diary.npcs[0].memory);
 });
+
+const missao = (S, o) => { E.applyUpdate(S, { mission: { goal: 'Sobreviver até as 19h', failure: 'o Sistema cobra uma memória', deadline: 3, ...o } }); return S.hero.missions.at(-1); };
+const falhou = /^Missão falhou \(o prazo acabou\): Sobreviver até as 19h\. Consequência: o Sistema cobra uma memória\.$/;
+
+test('C3: prazo vencido falha a missão, registra o fato e manda o mestre narrar a consequência', () => {
+  const S = nova('sistema'), m = missao(S);
+  const r = E.applyUpdate(S, { clock: { id: m.clock, value: 3 } });
+  assert.equal(S.hero.missions.length, 0, 'a missão sai da ficha'); assert.ok(tem(S, falhou));
+  assert.ok(r.visible.some(v => /Missão falhou: Sobreviver até as 19h/.test(v)));
+  const msg = E.happened(r);
+  assert.match(msg, /O relógio “Prazo: Sobreviver até as 19h” se completou/);
+  assert.match(msg, /A missão “Sobreviver até as 19h” falhou porque o prazo acabou: o Sistema cobra uma memória\. Narre essa consequência agora\./);
+  assert.equal(E.happened({ completed: [], orders: [] }), '', 'nada aconteceu, nada a dizer');
+});
+
+test('C3: o prazo também vence pelo descanso e pela falha num teste', () => {
+  const S = nova('sistema'), m = missao(S, { deadline: 2 }); S.clocks.find(c => c.id === m.clock).value = 1;
+  const r = E.applyUpdate(S, { rest: true });
+  assert.equal(S.hero.missions.length, 0); assert.ok(tem(S, falhou)); assert.match(E.happened(r), /falhou porque o prazo acabou/);
+  const T = nova('sistema'), n = missao(T);
+  const c = E.applyCheck(T, { attr: 'Corpo', risk: 'desperate', out: 'fail', harm: 'clock', clock: n.clock, consequence: 'o tempo voa' });
+  assert.equal(T.hero.missions.length, 0); assert.match(E.happened(c), /falhou porque o prazo acabou/);
+});
+
+test('C3: tirar o relógio de prazo deixa a missão sem prazo, e o mestre vê quanto falta', () => {
+  const S = nova('sistema'), m = missao(S);
+  E.applyUpdate(S, { clock: { id: m.clock, value: 1 } });
+  assert.match(E.buildPrompt(S, 'turn', 'x'), new RegExp(`prazo: relógio #${m.clock} 1/3`));
+  E.applyUpdate(S, { remove_clock: m.clock });
+  assert.equal(S.hero.missions.length, 1); assert.equal(S.hero.missions[0].clock, null);
+  assert.doesNotMatch(E.buildPrompt(S, 'turn', 'x'), /prazo: relógio/);
+});
+
+test('C3: recompensa de missão cumprida fica no fato e num fio aberto até ser entregue', () => {
+  const S = nova('sistema'); for (let k = 0; k < E.LIMITS.threads; k++) E.applyUpdate(S, { thread: 'fio ' + k });
+  const m = missao(S, { reward: 'uma habilidade nova' });
+  const r = E.applyUpdate(S, { complete_mission: m.id, mission_xp: 2 });
+  assert.ok(tem(S, /^Missão cumprida: Sobreviver até as 19h\. Recompensa: uma habilidade nova\.$/));
+  const f = S.diary.threads.at(-1);
+  assert.equal(f.text, 'Recompensa devida ao herói: uma habilidade nova (missão: Sobreviver até as 19h).');
+  assert.equal(S.diary.threads.length, E.LIMITS.threads + 1, 'guardado mesmo com 20 fios');
+  assert.match(E.happened(r), new RegExp(`fio aberto #${f.id}`));
+  assert.match(E.buildPrompt(S, 'turn', 'x'), /FIOS ABERTOS \(21, acima do limite de 20: feche os resolvidos com close_threads\)/);
+  assert.equal(E.applyUpdate(S, { thread: 'fio novo do mestre' }).warnings.length, 1);
+  const T = nova('sistema'), n = missao(T, { reward: '' }); E.applyUpdate(T, { complete_mission: n.id });
+  assert.equal(T.diary.threads.length, 0, 'sem recompensa, sem fio');
+});

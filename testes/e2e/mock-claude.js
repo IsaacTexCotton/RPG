@@ -6,7 +6,7 @@
 // "FALHA" faz o mestre falhar depois de rolar os dados. Etapa 2: "DESESPERADO" pede um teste desesperado,
 // "PODER" usa a primeira habilidade, "DESCANSO" descansa, "MORTE" zera a vida (última chance).
 // A abertura cria 1 habilidade e 1 missão; o pedido de conversão e o de sugestões têm respostas fixas.
-// Ganchos de teste: window.__store (documentos), window.__prompts, window.__downloads,
+// Ganchos de teste: window.__store (documentos), window.__prompts, window.__downloads, window.__ultimo (resposta do descanso ao mestre),
 // window.__remoto(path, dados) simula outro aparelho gravando.
 function instalar() {
   const CHAVE = '__mock_db';
@@ -83,7 +83,7 @@ function instalar() {
       const r = await T.use_power.execute({ ability: id });
       texto = r.ok ? 'A faísca pula dos dedos.' : 'Nada acontece.';
     } else if (/DESCANSO/.test(agora)) {
-      await T.update_state.execute({ rest: true });
+      window.__ultimo = await T.update_state.execute({ rest: true });
       texto = 'A noite passa devagar.';
     } else if (/MORTE/.test(agora)) {
       await T.update_state.execute({ hp_delta: -99 });
