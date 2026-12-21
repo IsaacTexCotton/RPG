@@ -7,7 +7,7 @@ Estudo de um segundo sistema de regras para a Mesa de RPG: um núcleo d20 fixo, 
 ## Arquivos
 | Arquivo | Conteúdo |
 |---|---|
-| `nucleo-d20.md` | As regras (revisões 18 a 21, corrigidas a partir da 17 do claude.ai), com o teste de estresse do mundo cósmico e o registro de revisões |
+| `nucleo-d20.md` | As regras (revisões 18 a 22, corrigidas a partir da 17 do claude.ai), com o teste de estresse do mundo cósmico e o registro de revisões |
 | `auditoria-2026-12-21.md` | O que está falho: 4 falhas com número, regras que faltam, checklist do relatório |
 | `simulacao/` | Scripts Python que sustentam os números das tabelas e da auditoria |
 | `continuar.md` | Onde paramos, ordem das tarefas e o prompt para retomar |

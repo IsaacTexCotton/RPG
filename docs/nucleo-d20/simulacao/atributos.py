@@ -1,0 +1,174 @@
+"""Revisão 22: papéis dos atributos e custo crescente (escolha do Isaac em 21/12/2026, D29).
+
+Mede o que a revisão 22 promete:
+  A) cada ponto acima de 2 em Vigor, Mente ou Presença vale na luta, sem passar do valor de +1 no ataque;
+  B) os três heróis de referência (ataque pelo Vigor, pela Mente ou pela Presença) ficam na faixa da dificuldade pedida
+     e jogam de jeitos diferentes; sem os papéis eles seriam iguais;
+  C) a Reserva com Mente no teto paga de 2 a 4 golpes fortes por cena;
+  D) duelo entre iguais com os papéis: 3 a 7 rodadas, crítico em até 25% dos ataques;
+  E) custo crescente: sobra o que comprar no fim do Tier 10 em todo ritmo de PE, e a referência é alcançável.
+O orçamento completo (300 células, receitas, multidões, déficit) fica em tarefa3.py, que já usa as regras da rev. 22.
+
+Rodar de dentro de simulacao/:  python3 atributos.py [semente]     (cerca de 1 minuto)
+"""
+import random, statistics, sys, math
+from turnos import *
+
+confere_tabelas()
+SEMENTE = int(sys.argv[1]) if len(sys.argv) > 1 else 18
+T = Teste()
+TOL = 3
+
+def heroi(t, ataque='V', extra=None):
+    """Herói de referência (ataque pelo atributo pedido) com pontos a mais num atributo que não é o de ataque."""
+    c = heroi_ref(t, ataque=ataque)
+    if extra: aplica_atributos(c, t, **extra)
+    return c
+
+def gasta_sobra(me, ot):
+    """Habilidade mais forte que a energia paga sem gastar o último ponto (a sobra vai numa habilidade menor)."""
+    for P in range(me['P'], 0, -1):
+        if me['en'] - custo(P) >= 1: return dict(tipo='atq', P=P)
+    return dict(tipo='atq', P=0)
+
+def heroi_sobra(me, vivos):
+    a = gasta_sobra(me, vivos[0]); a['alvo'] = 0; return a
+
+def espelho(t, base, extra, n=6000, sobra=False):
+    """Herói de referência com o ponto extra contra uma cópia dele sem o ponto (50% = igual).
+    sobra=True: os dois gastam a energia que sobra numa habilidade menor (como um jogador faria)."""
+    def inimigo():
+        c = heroi(t, base); c['papel'] = 'padrao'
+        if sobra: c['pol'] = gasta_sobra
+        return [c]
+    return vit_grupo(lambda: heroi(t, base, extra), inimigo, n, pol_h=heroi_sobra if sobra else heroi_grupo)[0]
+
+# ----------------------------------------------------------------- A) valor de um ponto
+random.seed(SEMENTE * 1000 + 1)
+print("=== A) Valor de 1 ponto acima de 2 (herói de referência contra cópia de si mesmo; 50% = igual; 6000 lutas) ===")
+valor = {}
+for t in (4, 6, 10):
+    linha = {}
+    linha['igual'] = espelho(t, 'V', None)
+    linha['ataque +1'] = vit_grupo(lambda: (lambda c: (c.update(atk=c['atk'] + 1), c)[1])(heroi(t, 'V')),
+                                   lambda: [dict(heroi(t, 'V'), papel='padrao')], 6000)[0]
+    linha['Defesa +1'] = vit_grupo(lambda: (lambda c: (c.update(dfn=c['dfn'] + 1), c)[1])(heroi(t, 'V')),
+                                   lambda: [dict(heroi(t, 'V'), papel='padrao')], 6000)[0]
+    linha['Vigor 2→3 (Vida)'] = espelho(t, 'M', dict(V=3))
+    linha['Mente 2→3 (Reserva)'] = espelho(t, 'V', dict(M=3))
+    linha['Mente 2→3, gastando a sobra'] = espelho(t, 'V', dict(M=3), sobra=True)
+    linha['Presença 2→3 (1 dado de Esforço)'] = espelho(t, 'V', dict(P=3))
+    linha['Vigor 2→5'] = espelho(t, 'M', dict(V=5))
+    linha['Mente 2→5'] = espelho(t, 'V', dict(M=5))
+    linha['Presença 2→5 (2 dados)'] = espelho(t, 'V', dict(P=5))
+    valor[t] = linha
+nomes = list(valor[4])
+print("  " + " " * 34 + "".join(f"{'Tier ' + str(t):>10s}" for t in (4, 6, 10)))
+for k in nomes: print(f"  {k:34s}" + "".join(f"{valor[t][k] - (50 if k != 'igual' else 0):+9.1f} " if k != 'igual' else f"{valor[t][k]:9.1f}%" for t in (4, 6, 10)))
+um = [valor[t][k] - 50 for t in (4, 6, 10) for k in ('Vigor 2→3 (Vida)', 'Mente 2→3, gastando a sobra', 'Presença 2→3 (1 dado de Esforço)')]
+print("  (Mente 2→3 sozinha dá meio golpe forte de Reserva: a política das simulações só usa a Potência máxima, então o ponto")
+print("   só aparece quando a sobra vai numa habilidade menor, como um jogador faria.)")
+atq = [valor[t]['ataque +1'] - 50 for t in (4, 6, 10)]
+tres = [valor[t][k] - 50 for t in (4, 6, 10) for k in ('Vigor 2→5', 'Mente 2→5', 'Presença 2→5 (2 dados)')]
+T.ok(min(um) >= 1 and max(um) <= max(atq) + TOL,
+     f"cada ponto acima de 2 em Vigor, Mente (gastando a sobra) ou Presença vale de {min(um):+.1f} a {max(um):+.1f} pontos: mais que nada e não mais que +1 no ataque ({min(atq):+.1f} a {max(atq):+.1f})")
+T.ok(min(tres) >= 5, f"3 pontos acima de 2 em qualquer um deles valem de {min(tres):+.1f} a {max(tres):+.1f} pontos: a escolha se sente na luta")
+
+# ----------------------------------------------------------------- B) três heróis de referência
+random.seed(SEMENTE * 1000 + 2)
+print("\n=== B) Heróis de referência pelo atributo de ataque: vitória e rodadas (2000 lutas por célula) ===")
+CENAS = {'Normal: 1 padrão (10 pts)': ('Normal', [('padrao', 0, 1)]),
+         'Difícil: 1 chefe (13 pts)': ('Difícil', [('chefe', 0, 1)]),
+         'Difícil: 1 padrão + 2 capangas (11,5 pts)': ('Difícil', [('padrao', 0, 1), ('capanga', 0, 2)]),
+         'Normal: 1 elite 1 abaixo + 2 capangas (8,5 pts)': ('Normal', [('elite', 1, 1), ('capanga', 0, 2)])}
+def monta(t, comp): return [criatura(t - a, p) for p, a, n in comp for _ in range(n)]
+def faixa_ok(v, nome):
+    lo, hi = FAIXAS[nome]; return lo - TOL <= v < hi + TOL
+fora = []; rods = {}
+for cena, (ped, comp) in CENAS.items():
+    print(f"  {cena}")
+    for a, nome in (('V', 'Vigor'), ('M', 'Mente'), ('P', 'Presença')):
+        cel = []
+        for t in (4, 6, 8, 10):
+            v, r, s = vit_grupo(lambda: heroi_ref(t, ataque=a), lambda: monta(t, comp), 2000)
+            rods[(cena, a, t)] = r
+            ok = faixa_ok(v, ped)
+            if not ok: fora.append((cena, nome, t, v))
+            cel.append(f"T{t}: {v:5.1f}% {r:4.1f}r{'' if ok else '!'}")
+        print(f"    ataque pela {nome:9s} " + " | ".join(cel))
+for f in fora: print(f"  FORA: {f[0]}, ataque pela {f[1]}, Tier {f[2]}: {f[3]:.1f}%")
+T.ok(not fora, "os três heróis de referência (ataque pelo Vigor, pela Mente ou pela Presença) caem na faixa pedida nos Tiers 4 a 10")
+dif_ch = [max(rods[('Difícil: 1 chefe (13 pts)', a, t)] for a in 'VMP') - min(rods[('Difícil: 1 chefe (13 pts)', a, t)] for a in 'VMP') for t in (4, 6, 8, 10)]
+T.ok(min(dif_ch) >= 0.7, f"os heróis jogam diferente: contra o chefe, o mais rápido termina {min(dif_ch):.1f} a {max(dif_ch):.1f} rodadas antes do mais lento")
+REG['atributos'] = False
+iguais = [vit_grupo(lambda: heroi_ref(10, ataque=a), lambda: monta(10, [('chefe', 0, 1)]), 2000)[0] for a in 'VMP']
+REG['atributos'] = True
+print(f"  contraprova sem os papéis (Tier 10, chefe): Vigor {iguais[0]:.1f}%, Mente {iguais[1]:.1f}%, Presença {iguais[2]:.1f}%")
+T.ok(max(iguais) - min(iguais) < 2 * TOL, "sem os papéis, os três heróis seriam o mesmo herói (diferença dentro do sorteio)")
+
+# ----------------------------------------------------------------- C) Reserva com Mente no teto
+print("\n=== C) Reserva com Mente no teto: quantos golpes da habilidade mais forte (sem gastar o último ponto) ===")
+usos = {}
+for t in range(1, 11):
+    c = heroi_ref(t, ataque='M'); usos[t] = (c['en'] - 1) // custo(pmax(t))
+print("  " + " ".join(f"T{t}: {c} ({heroi_ref(t, ataque='M')['en']})" for t, c in usos.items()))
+T.ok(all(2 <= u <= 4 for u in usos.values()), f"com Mente no teto a Reserva paga de {min(usos.values())} a {max(usos.values())} golpes fortes por cena (checklist: 2 a 4)")
+
+# ----------------------------------------------------------------- D) duelo contra a padrão e crítico
+random.seed(SEMENTE * 1000 + 3)
+print("\n=== D) Herói de referência contra 1 criatura padrão: rodadas e crítico do herói (2000 lutas) ===")
+print("  (a calibragem de 3 a 7 rodadas entre dois personagens típicos continua em tarefa1.py: o típico tem tudo em 2)")
+import turnos as _t
+_r = _t.rolar_ataque
+cont = dict(n=0, c=0)
+def conta(me, ot, **kw):
+    nat, g = _r(me, ot, **kw)
+    if me.get('conta'): cont['n'] += 1; cont['c'] += g == 3
+    return nat, g
+_t.rolar_ataque = conta
+rd = {}; cr = {}
+for t in (1, 4, 6, 10):
+    for a in 'VMP':
+        cont.update(n=0, c=0)
+        v, r, s_ = vit_grupo(lambda: dict(heroi_ref(t, ataque=a), conta=True), lambda: [criatura(t)], 2000)
+        rd[(t, a)] = r; cr[(t, a)] = 100 * cont['c'] / max(1, cont['n'])
+_t.rolar_ataque = _r
+print("  " + " | ".join(f"T{t} {a}: {rd[(t, a)]:.1f}r, crítico {cr[(t, a)]:.0f}%" for t in (1, 4, 6, 10) for a in 'VMP'))
+T.ok(all(3 <= x <= 7 for x in rd.values()), f"a luta contra a criatura padrão dura de {min(rd.values()):.1f} a {max(rd.values()):.1f} rodadas (alvo: 3 a 7)")
+T.ok(max(cr.values()) <= 25, f"o crítico do herói fica em {min(cr.values()):.0f}% a {max(cr.values()):.0f}% dos ataques (até 25%)")
+
+# ----------------------------------------------------------------- E) custo crescente
+print("\n=== E) Custo crescente: Atributo custa 3 x o valor novo; Perícia, 1 x o valor novo ===")
+CRIA_A = (3, 3, 1, 1); CRIA_P = (2, 2, 2, 0, 0, 0, 0, 0)       # criação: 8 pontos de Atributo (até 3), 6 de Perícia (até 2)
+def custo_ate(v, k): return sum(k * x for x in range(1, v + 1))
+def custo_plano(v, k): return k * v
+def estoque(t, cresc=True):
+    cap = teto_ap(t); f = custo_ate if cresc else custo_plano
+    atr = sum(f(cap, 3 if cresc else 4) - f(min(c, cap), 3 if cresc else 4) for c in CRIA_A)
+    per = sum(f(cap, 1 if cresc else 2) - f(min(c, cap), 1 if cresc else 2) for c in CRIA_P)
+    hab = 3 * t + (3 + t) * (pmax(t) - 1) * 3 - 9                # Espaços e Potência (como em pe_altos.py)
+    return atr + per + hab
+ref_pe = {}
+for t in range(1, 11):
+    cap = teto_ap(t)
+    ref_pe[t] = 2 * (custo_ate(cap, 3) - custo_ate(3, 3)) + 2 * (custo_ate(cap, 1) - custo_ate(2, 1)) + 3 * (pmax(t) - 2)
+print("  PE para chegar à referência (ataque e Agilidade no teto, as duas Perícias no teto, a habilidade de ataque na Potência máxima):")
+print("  " + " ".join(f"T{t}: {v}" for t, v in ref_pe.items()))
+print("  estoque de compras no Tier 10: hoje (custo plano) " + str(estoque(10, False)) + " PE; com o custo crescente " + str(estoque(10)) + " PE")
+sobra = {}
+for inicio in (1, 6):
+    for pe in (3, 4, 5):
+        ganho = (0 if inicio == 1 else 30 * (inicio - 1)) + pe * 8 * (11 - inicio)
+        sobra[(inicio, pe)] = estoque(10) - ganho
+print("  sobra para comprar no fim do Tier 10 (estoque - PE ganhos; 8 sessões por Tier): " +
+      ", ".join(f"começa T{i} com {p} PE/sessão: {s:+d}" for (i, p), s in sobra.items()))
+T.ok(min(sobra.values()) > 0, f"com o custo crescente sempre sobra o que comprar no fim do Tier 10 (de {min(sobra.values())} a {max(sobra.values())} PE), então o corte de PE da rev. 20 deixa de ser preciso")
+alc = {}
+for t in range(2, 11):
+    acumulado = 4 * 8 * (t - 1)                                  # 4 PE por sessão começando no Tier 1, ao entrar no Tier t
+    alc[t] = (acumulado, 30 * (t - 1))
+pronto = min(t for t in range(2, 11) if 30 * (t - 1) >= ref_pe[t])
+print("  PE ao entrar no Tier (4 PE por sessão desde o Tier 1 / criação no Tier): " + " ".join(f"T{t}: {a}/{c}" for t, (a, c) in alc.items()))
+T.ok(pronto <= 5, f"um personagem criado no Tier {pronto} ou acima já paga a referência com o PE de criação (30 x (Tier - 1)); abaixo disso vale a regra do déficit")
+
+T.fim()

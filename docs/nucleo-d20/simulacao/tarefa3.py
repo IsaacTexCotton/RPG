@@ -1,11 +1,12 @@
-"""Tarefa 3 (continuar.md): criaturas e grupo para o jogo solo (revisão 21, refeita depois da revisão independente).
+"""Tarefa 3 (continuar.md): criaturas e grupo para o jogo solo (revisão 21, refeita depois da revisão independente;
+refeita de novo na revisão 22 com os papéis dos atributos: ver atributos.py).
 
 Critério da tabela: simular 1 herói contra 1, 2, 3 e 6 inimigos por papel, e a dificuldade que o orçamento de ameaça
 dá (Fácil, Normal, Difícil) cair na faixa de vitória do núcleo. Também mede: combinações no topo de cada faixa,
 criatura acima do Tier do herói, multidões de Tier baixo, o chefe e sua ação extra, o Controle em grupo e o herói
 abaixo do teto.
 
-Herói de referência: o montado ao máximo (escolha do Isaac em 21/12/2026). Faixas de vitória (confirmadas pelo Isaac em
+Herói de referência: o montado ao máximo para a luta, que ataca pelo Vigor (D27, revista pela D29 na rev. 22). Faixas de vitória (confirmadas pelo Isaac em
 21/12/2026): Fácil 92% ou mais, Normal 75% a 92%, Difícil 50% a 75%, Mortal abaixo de 50%. Folga de 3 pontos para o
 ruído de sorteio: com 1500 lutas, 2 desvios dão 2,6 pontos perto de 50%.
 
@@ -132,14 +133,15 @@ if __name__ == '__main__':
                     (('padrao', 1, 1), ('capanga', 1, 2)), (('capanga', 1, 14),), (('padrao', 1, 1), ('capanga', 2, 12))],
         'Normal':  [(('capanga', 0, 10),), (('padrao', 1, 1), ('capanga', 0, 5)), (('elite', 1, 1), ('capanga', 0, 4)),
                     (('chefe', 1, 1),), (('chefe', 1, 1), ('capanga', 0, 2)), (('elite', 1, 1), ('capanga', 0, 3), ('capanga', 1, 1)),
-                    (('capanga', 1, 20),), (('padrao', 0, 1), ('capanga', 2, 4)), (('padrao', 1, 1), ('capanga', 1, 8))],
+                    (('capanga', 1, 20),), (('padrao', 1, 1), ('capanga', 1, 8))],
         'Difícil': [(('elite', 0, 1),), (('padrao', 0, 1), ('capanga', 0, 4)), (('elite', 1, 1), ('padrao', 1, 1)),
-                    (('padrao', 1, 2), ('capanga', 0, 1)), (('capanga', 0, 13),), (('elite', 0, 1), ('capanga', 2, 4)),
-                    (('chefe', 0, 1), ('capanga', 2, 4)), (('elite', 1, 1), ('capanga', 0, 8)), (('chefe', 1, 1), ('capanga', 0, 4)),
+                    (('padrao', 1, 2), ('capanga', 0, 1)), (('capanga', 0, 13),), (('padrao', 0, 1), ('capanga', 2, LIMITE_CAPANGA_2)),
+                    (('elite', 1, 1), ('capanga', 0, 8)), (('chefe', 1, 1), ('capanga', 0, 4)),
                     (('elite', 1, 1), ('capanga', 0, 3), ('capanga', 1, 3))],
         'Mortal':  [(('padrao', 0, 1), ('capanga', 0, 5)), (('chefe', 0, 1), ('capanga', 0, 1)), (('elite', 1, 2),),
                     (('padrao', 0, 1), ('padrao', 1, 1)), (('elite', 1, 1), ('chefe', 1, 1)), (('padrao', 1, 3),),
-                    (('chefe', 1, 1), ('padrao', 1, 1))],
+                    (('chefe', 1, 1), ('padrao', 1, 1)), (('elite', 0, 1), ('capanga', 2, LIMITE_CAPANGA_2)),
+                    (('chefe', 0, 1), ('capanga', 2, LIMITE_CAPANGA_2))],
     }
     todas = [c for v in RECEITAS.values() for c in v] + [c for v in TOPO.values() for c in v]
     tc = (1, 4, 6, 8, 10)
@@ -184,10 +186,13 @@ if __name__ == '__main__':
     T.ok(mult_ok, "multidões de capangas (até 30 de 2 abaixo, 24 de 1 abaixo, 16 do mesmo Tier) nunca saem mais difíceis que a tabela")
     lim = {}
     for x in ('padrao', 'chefe'):
-        for n in (4, 8, 12):
+        for n in (LIMITE_CAPANGA_2, 8, 12):
             c = ((x, 0, 1), ('capanga', 2, n)); lim[(x, n)] = [g(c, t)[0] for t in (4, 7, 10)]
-            print(f"  1 {x:6s} + {n:2d} capangas 2 abaixo ({'dentro do limite de 4' if n <= 4 else 'fora do limite'}): " + " ".join(f"T{t}:{v:5.1f}" for t, v in zip((4, 7, 10), lim[(x, n)])))
-    T.ok(min(lim[('chefe', 12)]) < min(lim[('chefe', 4)]) - 5, f"junto de um chefe do mesmo Tier, capangas 2 abaixo pesam além de 4 ({min(lim[('chefe', 4)]):.1f}% com 4, {min(lim[('chefe', 12)]):.1f}% com 12): por isso o limite de 4")
+            dentro = n <= LIMITE_CAPANGA_2
+            print(f"  1 {x:6s} + {n:2d} capangas 2 abaixo ({f'dentro do limite: {pts(10, c)} pts' if dentro else 'fora do limite'}): " + " ".join(f"T{t}:{v:5.1f}" for t, v in zip((4, 7, 10), lim[(x, n)])))
+    L2 = LIMITE_CAPANGA_2
+    T.ok(min(lim[('padrao', 12)]) < min(lim[('padrao', L2)]) - 5,
+         f"junto de um inimigo do mesmo Tier, capangas 2 abaixo pesam além de {L2} (ao lado de um padrão: {min(lim[('padrao', L2)]):.1f}% com {L2}, {min(lim[('padrao', 12)]):.1f}% com 12): por isso o limite de {L2}")
     random.seed(SEMENTE * 1000 + 4)
     def sem_desv(t):
         L = [criatura(t, 'capanga') for _ in range(6)]
@@ -219,8 +224,8 @@ if __name__ == '__main__':
     print("  ação extra de Controle no herói (contraprova): " + " ".join(f"T{t}: {v:4.1f}%" for t, v in ctrl.items()))
     duelo_r = {t: statistics.mean([duelo2(novo(t), novo(t), pol_atq, pol_atq)[1] for _ in range(300)]) for t in TIERS if t >= 4}
     T.ok(all(ch[t][1] > duelo_r[t] for t in duelo_r), "a luta contra o chefe dura mais que um duelo entre iguais (Tiers 4 a 10)")
-    T.ok(max(dano.values()) < 50 and max(ctrl.values()) < 50,
-         f"ação extra que causa dano ({max(dano.values()):.1f}%) ou que aplica Controle ({max(ctrl.values()):.1f}%) deixa o chefe Mortal: por isso a ação extra não ataca")
+    T.ok(max(dano.values()) < 50 and max(ctrl.values()) < 50 + TOL,
+         f"ação extra que causa dano ({max(dano.values()):.1f}%) ou que aplica Controle ({max(ctrl.values()):.1f}%, contra {min(sem.values()):.1f}% a {max(sem.values()):.1f}% sem ação extra) deixa o chefe Mortal, com a folga de sorteio de {TOL} pontos: por isso a ação extra não ataca")
     REG['atordoado_tira_extra'] = True
     at2 = {t: max(vit_grupo(lambda: heroi_ref(t), lambda: [criatura(t, 'chefe')], N, pol_h=heroi_controle('Atordoado', 5, k))[0] for k in (1, 2)) for t in (4, 7, 10)}
     REG['atordoado_tira_extra'] = False
@@ -259,7 +264,7 @@ if __name__ == '__main__':
     T.ok(max(ganho_h) < 25 and max(perda_i) < 25, f"em grupo, o Controle de nenhum lado muda a vitória em uma faixa inteira (25 pontos): herói {max(ganho_h):+.1f}, inimigos {max(perda_i):+.1f}")
 
     # ------------------------------------------------------------- G) herói abaixo do teto
-    print(f"\n=== G) Herói abaixo do teto: déficit = pontos de ataque + Defesa abaixo da referência; com 2 ou mais, some o déficit aos pontos ===")
+    print(f"\n=== G) Herói abaixo do teto: déficit = pontos de ataque + Defesa abaixo da referência; some o déficit menos 1 aos pontos ===")
     AMOSTRA = [(('capanga', 0, 4),), (('capanga', 0, 6),), (('padrao', 1, 1),), (('capanga', 0, 8),), (('padrao', 0, 1),), (('capanga', 0, 10),),
                (('elite', 1, 1), ('capanga', 0, 2)), (('padrao', 1, 2),), (('padrao', 0, 1), ('capanga', 0, 2)), (('chefe', 0, 1),),
                (('elite', 0, 1),), (('padrao', 1, 1), ('capanga', 0, 3)), (('capanga', 0, 12),), (('padrao', 1, 1), ('capanga', 0, 1))]

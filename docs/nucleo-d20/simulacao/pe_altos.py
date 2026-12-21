@@ -1,4 +1,6 @@
-"""Achado 5 da auditoria: nos Tiers 9 e 10 faltam compras para os PE. Mede opções de correção.
+"""(Histórico: a opção C escolhida aqui, D26, foi substituída na rev. 22 pelo custo crescente; ver atributos.py.)
+
+Achado 5 da auditoria: nos Tiers 9 e 10 faltam compras para os PE. Mede opções de correção.
 
 Para cada opção:
   (1) PE que sobram sem uso numa campanha (começando nos Tiers 1 e 6, com 3, 4 e 5 PE por sessão);
