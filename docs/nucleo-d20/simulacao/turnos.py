@@ -319,7 +319,8 @@ def heroi_controle(cond, P, tentativas=2):
     return pol
 
 def vit_grupo(heroi_fn, inimigos_fn, n=3000, pol_h=heroi_grupo, pol_i=None):
-    """% de vitória do herói, rodadas médias e Vida média que sobra nas vitórias."""
+    """% de vitória do herói, rodadas médias e Vida média que sobra nas vitórias.
+    heroi_fn e inimigos_fn são chamadas uma só vez, e todas as lutas usam as mesmas fichas: não sorteie nada nelas."""
     v = 0; rods = []; sobra = []
     heroi, inimigos = heroi_fn(), inimigos_fn()
     for _ in range(n):
