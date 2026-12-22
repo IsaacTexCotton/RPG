@@ -5,12 +5,12 @@ Atualizada em 2026-12-22. Branch `claude/tender-thompson-b07qq2`, a partir do co
 ## Estado conferido
 - Núcleo na **revisão 24** (`nucleo-d20.md`): tarefa 4 (8d) com código e texto feitos, incluindo a proteção contra um tipo de dano (D34). Nada entrou no motor do app.
 - Rodado agora: `regras.py` 57/57; `tarefa4.py` semente 18, 7 de 7 critérios; `tarefa1`, `tarefa2`, `tarefa3`, `atributos` e `pe_altos` com a mesma saída de antes da tarefa 4.
-- Não conferido neste commit: as outras 10 sementes (quem roda é o fluxo "Simulações do núcleo d20" do GitHub, no push).
+- Fluxo "Simulações do núcleo d20" do GitHub (11 sementes, inclui o `tarefa4.py`) verde no commit `4e44429`, o último que mudou `.py`.
 - Critérios com menos folga: herói atrás, Tiers 4 a 10 (4,4% a 5,2%; limite 6%) e habilidades por luta (máximo 4,0).
 - Achado relatado, sem critério: contra chefe e grupo, o par raro com proteção transforma luta Difícil em quase Normal (melhor caso).
 
 ## Próxima tarefa
-Conferir o fluxo do GitHub neste commit e esperar a revisão do Isaac. Antes de juntar na `main`, o fluxo precisa estar verde no commit que vai ser juntado.
+Esperar a revisão do Isaac e aplicar o que ele pedir. Antes de juntar na `main`, o fluxo precisa estar verde no commit que vai ser juntado (se o último só mudar texto, disparar à mão em Actions).
 Prova: revisão aprovada e fluxo verde nesse commit.
 
 ## Depois
