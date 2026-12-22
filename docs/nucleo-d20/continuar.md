@@ -17,8 +17,8 @@ Estado em 21/12/2026. O núcleo está em `nucleo-d20.md` (**revisão 22**). **Ta
 - **Faixas de vitória** (Fácil 92%+, Normal 75–92%, Difícil 50–75%, Mortal abaixo de 50%): propostas como 95%+, 80–90% e 55–70% e tornadas contíguas porque as originais tinham buracos. **Confirmadas pelo Isaac em 21/12/2026.**
 - Todas as medições da tarefa 3 são de uma luta com Vida e Reserva cheias. A tarefa 4 (lutas por descanso) precisa usar o orçamento: 3 lutas Normais seguidas sem descanso não foram medidas.
 - Nos Tiers 2 e 3 o orçamento sai até um degrau mais fácil (9 de 300 células na semente 18); aceito e escrito como regra.
-- Suspeitas da revisão independente, sem prova: a Área sempre alcança todos os inimigos e o herói usa uma política só; um terreno que espalha os inimigos ou um jogador pior deixam as lutas mais duras. Vale medir na tarefa 4 ou no playtest.
-- A regra do herói abaixo do teto (rev. 22: soma o déficit menos 1) erra para o lado perigoso em 5 de 336 casos (1%).
+- A Área que não alcança todos foi medida na segunda revisão de 22/12: o orçamento agora supõe a Área alcançando todos e dá o limite de capangas do herói sem Área (regra 6). O herói usa uma política só; um jogador pior acha as lutas mais duras. Vale conferir no playtest.
+- A regra do herói abaixo do teto (déficit inteiro a partir de 2, com o papel do atributo perdido junto) erra para o lado perigoso em 2% a 3% dos casos, quase todos com déficit 1.
 - A política do herói nas simulações (Área com 2 capangas ou 3 inimigos; alvo pela ameaça por ponto de Vida) é uma só; um jogador que joga pior acha as lutas mais duras.
 - O Controle do herói em grupo vale pouco (no máximo +4,6 pontos na rev. 22); se o Isaac quiser o Controle mais forte no jogo solo, isso é uma mudança de regra a medir.
 
@@ -33,7 +33,7 @@ Estado em 21/12/2026. O núcleo está em `nucleo-d20.md` (**revisão 22**). **Ta
 - Controle e cura (tarefa 2) foram medidos com o personagem típico, que tem tudo em 2. Com os papéis, um herói de Vigor alto aguenta mais Controle e cura menos em proporção: medir na tarefa 4.
 - O primeiro ponto de Mente só aparece quando a sobra de Reserva vai numa habilidade menor; a política das simulações usa só a Potência máxima.
 - O Esforço em testes de Perícia fora da luta não foi simulado.
-- Com o custo crescente, a referência custa 87 PE (antes 28): nos Tiers 1 a 3 o herói real fica abaixo dela por mais tempo, e a regra do déficit cobre isso.
+- Com o custo crescente, a referência custa 87 PE (com o custo plano, as mesmas compras custavam 37): nos Tiers 1 a 3 o herói real fica abaixo dela por mais tempo, e a regra do déficit cobre isso.
 
 ## Pendências fora do núcleo
 - ~~Repositório público ou privado~~ **decidido (D22): público, sem licença.** Por isso o `CLAUDE.md` proíbe campanha real e dado pessoal no repositório.

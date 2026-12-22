@@ -273,6 +273,28 @@ def heroi_grupo(me, vivos):
     a = atq_max(me, vivos[alvo]); a['alvo'] = alvo
     return a
 
+def heroi_sem_area(me, vivos):
+    """Rev. 22 (revisão de 22/12): herói sem habilidade em Área. Mira como heroi_grupo; num capanga usa o ataque
+    básico (o capanga cai com qualquer acerto, e assim a energia fica para os outros)."""
+    if len(vivos) == 1:
+        a = atq_max(me, vivos[0]); a['alvo'] = 0; return a
+    def ameaca(c):
+        dif = me['t'] - c['t']
+        f = 0 if dif >= 3 else 0.25 if dif == 2 else 1
+        meu = golpe(me['base'], me['P'] if me['en'] - custo(me['P']) >= 1 else 0)
+        meu = max(1, math.ceil(meu / 2)) if c['t'] - me['t'] == 2 else meu
+        forte = c['base'] if c.get('papel') == 'capanga' else golpe(c['base'], c['P'])
+        return f * forte * c.get('acoes', 1) * min(1.0, meu / max(1, c['hp']))
+    alvo = max(range(len(vivos)), key=lambda i: ameaca(vivos[i]))
+    a = dict(tipo='atq', P=0) if vivos[alvo].get('papel') == 'capanga' else atq_max(me, vivos[alvo]); a['alvo'] = alvo
+    return a
+
+def heroi_so_area1(me, vivos):
+    """Rev. 22 (revisão de 22/12): herói com uma só habilidade em Área, na Potência 1."""
+    capangas = sum(1 for c in vivos if c.get('papel') == 'capanga')
+    if capangas >= 2 and me['en'] - (custo(1) + 1) >= 1: return dict(area=True, P=1)
+    return heroi_sem_area(me, vivos) if capangas else heroi_grupo(me, [c for c in vivos])
+
 def heroi_controle(cond, P, tentativas=2):
     """Herói que abre com Controle no inimigo mais perigoso que não é capanga (até 'tentativas' turnos), depois heroi_grupo."""
     def pol(me, vivos):
@@ -321,13 +343,16 @@ def aplica_atributos(c, t, V=2, M=2, P=2, esforco=True):
 def heroi_ref(t, deficit_atk=0, deficit_dfn=0, ataque=None):
     """Herói de referência do Tier t: Atributo e Perícia de ataque e de defesa (Agilidade) no teto do Tier; os outros
     atributos em 2 ou menos (não contam). ataque = 'V', 'M' ou 'P': o atributo da habilidade de ataque, que também dá
-    o papel dele (sem ataque: REG['ataque_ref'], 'V' por padrão). deficit_*: pontos a menos que a referência."""
+    o papel dele (sem ataque: REG['ataque_ref'], 'V' por padrão). deficit_*: pontos a menos que a referência.
+    Rev. 22 (revisão de 22/12): o déficit sai do atributo (o caso mais duro e o mais comum, porque o atributo custa o
+    triplo da Perícia), então o herói abaixo do teto perde junto o papel dele: Vida, Reserva ou Esforço, e a iniciativa."""
     ataque = ataque or REG['ataque_ref']
     c = novo(t); ev = min(4, t - 1); cap = teto_ap(t)
     c['atk'] += 2 * cap - (4 + ev) - deficit_atk      # o típico tem Atributo + Perícia de ataque = 4 + evolução
     c['dfn'] += 2 * cap - (3 + ev) - deficit_dfn      # e Atributo + Perícia de defesa = 3 + evolução
-    c['agi'] = cap
-    return aplica_atributos(c, t, V=cap if ataque == 'V' else 2, M=cap if ataque == 'M' else 2, P=cap if ataque == 'P' else 2)
+    c['agi'] = cap - deficit_dfn
+    a = cap - deficit_atk
+    return aplica_atributos(c, t, V=a if ataque == 'V' else 2, M=a if ataque == 'M' else 2, P=a if ataque == 'P' else 2)
 
 def ataque_basico(me, ot): return dict(tipo='atq', P=0)
 def acao_nada(me, ot): return dict(tipo='nada')
@@ -337,8 +362,8 @@ def extra_escudo(me, ot):
     return dict(tipo='escudo', P=P) if me['en'] - custo(P) >= 1 else dict(tipo='nada')
 
 PAPEIS = {          # valores calibrados em tarefa3.py; mudar aqui muda o núcleo
-    # rev. 22: com os papéis dos atributos o herói ficou mais forte contra grupos; padrão, elite e chefe passaram de
-    # ataque -2 para -1 (o capanga continua -2 e com desvantagem).
+    # rev. 22: com os papéis dos atributos o herói ficou mais forte contra grupos; padrão e elite passaram de ataque -2
+    # para -1. O chefe e o capanga continuam com -2 (o chefe com -1 ficava na divisa do Mortal).
     'padrao':  dict(atk=-1, dfn=-3, vida=1.0, reserva=1.0),           # herói de referência com ataque -1 e Defesa -3
     'capanga': dict(atk=-2, dfn=-3, vida=0,   reserva=0),             # cai com qualquer acerto; golpe forte sem custo, sempre com desvantagem
     'elite':   dict(atk=-1, dfn=-3, vida=1.5, reserva=1.0),
@@ -375,10 +400,19 @@ LIMITES = (7, 10, 13)   # Fácil até 7; Normal acima de 7 até 10; Difícil aci
 FAIXAS = {'Fácil': (92, 100), 'Normal': (75, 92), 'Difícil': (50, 75), 'Mortal': (0, 50)}   # % de vitória do herói de referência
 NOMES = ('Fácil', 'Normal', 'Difícil', 'Mortal')
 
-def pontos(t_heroi, inimigos, deficit=0):
+LIMITE_SEM_AREA = (3, 2)  # rev. 22 (revisão de 22/12): herói sem Área: no máximo 3 capangas numa luta só de capangas, 2 com outro inimigo
+CAPANGA_CHEIOS = 8        # rev. 22 (revisão de 22/12): numa luta só de capangas, os 8 primeiros do mesmo Tier valem 1; os outros, ½
+LIMITE_HORDA_2 = 4        # rev. 22 (revisão de 22/12): luta só de capangas: no máximo 4 capangas 2 abaixo junto de capangas mais fortes
+                          # (com 10, o herói que ataca pela Mente vencia 87% a 90% de 7 capangas + 10, abaixo do Fácil)
+REG.update(deficit_inteiro=True, tier5_mais1=True, desconto_tudo_no_teto=2)
+
+def pontos(t_heroi, inimigos, deficit=0, area=True, tudo_no_teto=False):
     """Soma do orçamento. inimigos = [(papel, Tier), ...].
-    Devolve None se alguma criatura está acima do herói (fora do orçamento) ou se a luta passa do limite de capangas.
-    deficit: pontos de ataque + Defesa que o herói tem a menos que a referência (soma o déficit menos 1)."""
+    Devolve None se alguma criatura está acima do herói (fora do orçamento) ou se a luta passa de um limite de capangas.
+    deficit: pontos de ataque + Defesa que o herói tem a menos que a referência.
+    area: o herói tem habilidade em Área que alcança todos os inimigos (a referência tem). Sem ela, valem LIMITE_SEM_AREA.
+    tudo_no_teto: Vigor, Mente e Presença também no teto (além da Agilidade): tira REG['desconto_tudo_no_teto'] pontos,
+    menos numa luta só de capangas."""
     forte = any(p != 'capanga' and t_heroi - t < 2 for p, t in inimigos)
     s = 0
     for papel, t in inimigos:
@@ -388,10 +422,22 @@ def pontos(t_heroi, inimigos, deficit=0):
         if papel == 'capanga' or d == 2: s += CAPANGA[d][1 if forte else 0]
         else: s += PONTOS[(papel, d)]
     n2 = sum(1 for p, t in inimigos if t_heroi - t == 2)
+    ncap = sum(1 for p, t in inimigos if (p == 'capanga' or t_heroi - t == 2) and t_heroi - t < 3)
     if forte and n2 > LIMITE_CAPANGA_2:            # rev. 22: o limite vale também com o inimigo forte 1 Tier abaixo
         return None
+    if not forte and n2 > LIMITE_HORDA_2 and ncap > n2:   # horda de capangas 2 abaixo junto de capangas mais fortes
+        return None
+    if not area and ncap > LIMITE_SEM_AREA[1 if forte else 0]:
+        return None
     if forte: s += CAPANGA_2_COM_FORTE * n2       # rev. 22: dentro do limite, cada um vale ½
-    return s + max(0, deficit - 1)      # rev. 22: soma o déficit menos 1 (antes: o déficit inteiro, a partir de 2)
+    if not forte:                                  # rev. 22 (revisão de 22/12): numa luta só de capangas, do 9º capanga do
+        n0 = sum(1 for p, t in inimigos if t_heroi - t == 0)   # mesmo Tier em diante cada um vale ½ (12 capangas: 79% a 82%)
+        s -= 0.5 * max(0, n0 - CAPANGA_CHEIOS)
+    if REG['tier5_mais1'] and t_heroi == 5 and sum(1 for p, t in inimigos if p != 'capanga' and t_heroi - t == 1) >= 2:
+        s += 1                                     # rev. 22 (revisão de 22/12): no Tier 5, 2 inimigos 1 abaixo pesam mais
+    if tudo_no_teto and forte: s -= REG['desconto_tudo_no_teto']   # numa luta só de capangas o ½ do 9º em diante já desconta
+    if REG['deficit_inteiro']: return s + (deficit if deficit >= 2 else 0)   # rev. 21 e rev. 22 (revisão de 22/12)
+    return s + max(0, deficit - 1)      # contraprova: o déficit menos 1
 
 def dificuldade(s):
     if s is None: return 'Mortal'
