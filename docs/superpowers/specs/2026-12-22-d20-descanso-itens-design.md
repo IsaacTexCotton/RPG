@@ -1,6 +1,6 @@
 # Núcleo d20: descanso e itens (tarefa 4 / 8d), desenho
 
-Situação: **esperando a aprovação do Isaac**. Nada mudou no `nucleo-d20.md` nem nas simulações.
+Situação: **revisado por um revisor independente; ainda não pode virar regra** (ver "Pendências da revisão"). Nada mudou no `nucleo-d20.md` nem nas simulações.
 
 ## Para que serve
 
@@ -79,7 +79,7 @@ Todo inimigo capaz de usar item usa (bicho sem mãos não usa). Arma e armadura 
 | 4 a 6 | comum | raro | raro |
 | 7 a 10 | raro | raro | lendário |
 
-**Herói atrás:** se o equipamento dos inimigos é 1 ou 2 graus melhor que o dele, some **2 pontos** ao encontro; 3 graus (nada contra lendário), **4 pontos**. Se a arma e a armadura do herói têm graus diferentes, vale o menor (suposição, não medida). O que o inimigo usa pode virar saque.
+**Herói atrás** (medida só nos Tiers 4 a 10; nos Tiers 1 a 3, somar 1 acerta mais que somar 2): se o equipamento dos inimigos é 1 ou 2 graus melhor que o dele, some **2 pontos** ao encontro; 3 graus (nada contra lendário), **4 pontos**. Se a arma e a armadura do herói têm graus diferentes, vale o menor (suposição, não medida). O que o inimigo usa pode virar saque.
 
 ## O que já foi medido (rascunho, a refazer em `simulacao/tarefa4.py`)
 
@@ -88,16 +88,32 @@ Herói de referência, política única, 1500 a 4000 casos por célula. Poção 
 - **De pé após 1 / 3 / 4 / 6 lutas Normais** (Tiers 1 a 10): 83% a 86% / 57% a 60% / 47% a 50% / 0% a 1%. Com 2 testes arriscados antes de cada luta: 82% a 84% / 53% a 56% / 40% a 44% / 0%.
 - **Determinação** no começo do ciclo 2, 1 ou 0 (4 lutas, 2 testes em cada): 39% a 43%, 36% a 39%, 30% a 36%.
 - **Reserva:** o herói que ataca usa 2,0 a 3,8 habilidades por luta (critério: 2 a 4). O que só usa Controle chega a 5,1 contra o chefe, porque o Lento é barato.
-- **Par de arma e armadura, 4 lutas:** comum 63% a 67%, raro 71% a 79%, lendário 86% a 88%.
+- **Par de arma e armadura, 4 lutas, contra inimigo sem item:** comum 63% a 67%, raro 71% a 79%, lendário 86% a 88%. As poções abaixo também foram medidas contra inimigo sem item.
+- **Os dois lados equipados, 4 lutas** (o caso comum contra quem usa item): comum 40% a 42% (Tiers 1 a 6), raro 34% a 36% (Tiers 7, 8 e 10); sem item de nenhum lado, 46% a 49%.
 - **Mesmo grau dos dois lados** (Tiers 4, 7, 10): os grupos medidos ficam na faixa da tabela ou a 1 ponto dela.
 - **Herói atrás com a regra acima** (12 encontros, Tiers 4, 5, 7, 10): 65% a 96% na faixa; no máximo 6% mais duros que a tabela.
 - **Poções de cura, 4 lutas:** 1, 2 e 3 poções dão 65% a 67%, 78% a 79% e 88% a 89%.
 
 ## Problema achado, não resolvido aqui
 
-Herói que **só ataca com o golpe básico** e gasta a Reserva em defesa, cura ou Controle vence duelos (57% a 93% contra 1 padrão), mas quase nunca vence grupos: 1% a 13% contra 1 padrão + 2 capangas, que é um encontro Difícil. O orçamento de encontros só vale para quem ataca.
+Herói que **só ataca com o golpe básico** e gasta a Reserva em defesa, cura ou Controle vence duelos (57% a 93% contra 1 padrão), mas vence menos grupos do que a tabela promete: 26% a 55% contra 1 padrão + 2 capangas, um encontro Difícil (faixa de 50% a 75%). O número de 1% a 13% que estava aqui era erro do robô, que deixava os capangas vivos.
 
 Proposta: registrar como achado aberto e resolver na tarefa das classes, que é onde esses heróis ganham poderes. O robô do teste é simples (nunca usa habilidade de ataque), então é o pior caso.
+
+## Pendências da revisão (22/12/2026)
+
+Três decisões do Isaac:
+1. O que acontece quando o herói cai com 0 de Vida. Hoje não há regra, e com 4 lutas por descanso ele chega ao fim em menos da metade das vezes.
+2. Com que equipamento o herói começa. Um herói recém-criado, sem item, contra um padrão com par comum vence perto da metade (pela tabela, o encontro é Mortal).
+3. O que o inimigo leva além de arma e armadura, o que se pode tomar dele, e se o lendário é um só.
+
+Correções a propor junto:
+- Lendário não se perde num teste falho, e o requisito de Perícia não sobe ao despertar (no Tier 1 o teto é 3, e o lendário desperto pediria 4).
+- O checklist "todo ganho de poder cobra um custo" precisa valer para arma e armadura.
+- Item não conta como Truque permanente; Reserva ou Vida sacrificada por um Truque só volta no descanso longo.
+- Descanso longo precisa de um freio; "um respiro por cena" precisa dizer o que é uma cena.
+- Para o motor: item em campos fechados, com o código calculando os números, e limite de itens guardados (a ficha salva cabe em 256 KiB).
+- Definir: Potência do efeito de item, Tier que dá o 10/20/30%, bônus antes do multiplicador, o que ocorre sem a Perícia, grau em encontro misto.
 
 ## Não medido
 
