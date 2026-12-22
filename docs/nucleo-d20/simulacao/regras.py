@@ -8,6 +8,7 @@ Rodar de dentro de simulacao/:  python3 regras.py
 import copy, random
 import turnos
 from turnos import *
+import risco as R
 
 T = Teste()
 C = lambda t, n: [('capanga', t)] * n     # n capangas do Tier t
@@ -90,5 +91,22 @@ sorteio = turnos.d20; turnos.d20 = lambda: 10
 sem = rolar_ataque(me, ot)[1]; ot['cond'] = {'Preso': 3}; com = rolar_ataque(me, ot)[1]
 turnos.d20 = sorteio
 T.ok((sem, com) == (1, 2), "a condição do alvo conta mesmo quando quem ataca não tem nenhuma")
+
+print("\n=== Risco antes do dado e Determinação ===")
+g = R.grau_risco
+T.ok([g(x, 20, 10, 'arriscado') for x in (10, 19, 20, 24, 25, 30)] == [R.FC, R.F, R.CUSTO, R.CUSTO, R.S, R.CRIT],
+     "risco alto: passar por menos de 5 é sucesso com custo")
+T.ok([g(x, 20, 10, 'controlado') for x in (10, 19, 20, 30)] == [R.FC, R.F, R.S, R.CRIT], "risco controlado não tem custo")
+T.ok(g(19, 20, 20, 'desesperado') == R.CUSTO and g(19, 20, 20, 'controlado') == R.S
+     and g(20, 20, 1, 'arriscado') == R.F and g(30, 20, 20, 'arriscado') == R.CRIT, "20 sobe e 1 desce um degrau")
+T.ok([R.determinacao(x, 'arriscado', 2) for x in (R.FC, R.F, R.CUSTO, R.S, R.CRIT)]
+     == [(R.F, 1), (R.CUSTO, 1), (R.S, 1), (R.S, 2), (R.CRIT, 2)], "Determinação sobe um degrau, nunca acima de sucesso")
+T.ok(R.determinacao(R.F, 'controlado', 2) == (R.F, 2) and R.determinacao(R.F, 'arriscado', 0) == (R.F, 0),
+     "Determinação só em risco alto e com ponto")
+T.ok([R.vale_esforco(x) for x in (None,) + R.RISCOS] == [True, True, False, False], "Esforço: ataque e risco controlado")
+T.ok([[R.dano(x, r, 4) for x in (R.FC, R.F, R.CUSTO, R.S, R.CRIT)] for r in R.RISCOS]
+     == [[0] * 5, [9, 9, 0, 0, 0], [18, 18, 9, 0, 0]], "Vida perdida por risco, no Dano base do Tier do desafio")
+T.ok(R.DET_MAX == {'leve': 3, 'normal': 2, 'brutal': 1} and R.descanso_longo(0, 2) == 1
+     and R.descanso_longo(2, 2) == 2, "Determinação máxima e o que o descanso longo devolve")
 
 T.fim()
