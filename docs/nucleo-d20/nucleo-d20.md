@@ -1,6 +1,6 @@
 # Núcleo d20 coringa
 
-> Exportado do documento "Núcleo d20 coringa" do claude.ai (revisão 17) em 21/12/2026 e corrigido aqui nas **revisões 18 e 19** (ver "Registro de revisões" no fim). A versão deste arquivo vale como referência no repositório; o documento ao vivo do claude.ai ainda está na revisão 17 e precisa ser atualizado pelo Isaac. Os números vêm de `simulacao/` (`base.py`, `turnos.py`, `tarefa1.py`, `tarefa2.py`).
+> Exportado do documento "Núcleo d20 coringa" do claude.ai (revisão 17) em 21/12/2026 e corrigido aqui nas **revisões 18 a 22** (ver "Registro de revisões" no fim). A versão deste arquivo vale como referência no repositório; o documento ao vivo do claude.ai ainda está na revisão 17 e precisa ser atualizado pelo Isaac. Os números vêm de `simulacao/` (`base.py`, `turnos.py`, `tarefa1.py`, `tarefa2.py`, `tarefa3.py`, `atributos.py`).
 
 ## Visão geral e princípios
 
@@ -29,7 +29,20 @@ Toda ação incerta se resolve com uma rolagem: d20 + Atributo + Perícia + Bôn
 - **Bônus de Tier** = Tier − 1.
 - **Atributo** e **Perícia** vão de 0 a +5 (o teto depende do Tier, ver Progressão).
 - **Dificuldade de um desafio** = Dificuldade Normal do Tier do desafio (tabela abaixo) + Ajuste.
-- **Defesa passiva** de um personagem ou criatura = 10 + Atributo defensivo + Perícia + Bônus de Tier. Quem ataca faz uma só rolagem contra esse número; o defensor não rola.
+- **Defesa passiva** de um personagem ou criatura = 10 + Agilidade + Perícia + Bônus de Tier. Quem ataca faz uma só rolagem contra esse número; o defensor não rola.
+
+**Atributos e seus papéis** (revisão 22, escolha do Isaac). Os quatro atributos são Vigor, Agilidade, Mente e Presença; o módulo pode renomeá-los, mas não mudar o papel. Além de somar no teste, cada um mexe em uma coisa da luta:
+
+| Atributo | Soma no teste de | Papel na luta |
+|---|---|---|
+| Vigor | Ataque da habilidade que usa Vigor; testes de força e resistência física | Cada ponto **acima de 2** soma o Bônus de Vigor do Tier à Vida (tabela em Tiers de poder) |
+| Agilidade | Defesa passiva; testes de reflexo e precisão | Iniciativa (d20 + Agilidade) |
+| Mente | Ataque da habilidade que usa Mente; testes de conhecimento e percepção | Cada ponto **acima de 2** soma a Potência máxima do Tier à Reserva |
+| Presença | Ataque da habilidade que usa Presença; testes sociais e de vontade | Esforço = pontos acima de 2 (Presença 3 dá +1; Presença 4, +2; Presença 5, +3), uma vez por luta ou cena |
+
+- Cada habilidade de ataque diz qual atributo usa: Vigor, Mente ou Presença. A Agilidade nunca é atributo de ataque, porque já dá a Defesa.
+- Pontos em 2 ou menos não tiram nada: com tudo em 2, o personagem é igual ao das revisões 18 a 21.
+- Medição (`atributos.py`, contra uma cópia de si mesmo, 50% = igual): o 3º ponto (o primeiro acima de 2) vale de +2,5 a +6,4 pontos de vitória (Vigor +2,5 a +3,0; Mente +3,0 a +6,4 quando a sobra de Reserva vai numa habilidade menor; Presença +5,5 a +6,2), e 3 pontos acima de 2 valem de +6,0 a +12,9. Os pontos seguintes não valem todos o mesmo: nos Tiers 8 a 10, o 5º ponto de Vigor e o 4º de Mente quase não mudam a luta (de −0,7 a +0,7 ponto, medido pela revisão independente de 22/12; no Tier 10, o 5º de Vigor vale +0,1). Quem gasta 15 PE nesses pontos compra Vida ou Reserva fora da luta, mas quase nada para vencer. Na Presença, todo ponto conta: com 3, 4 e 5 ela vale +5,5 a +6,2, +8,0 a +10,5 e +12,7 a +12,9. Para comparar: +1 no ataque vale +13; +1 na Defesa, +6,5 a +7,4. Sem os papéis, Vigor e Mente acima de 2 quase não mudavam a luta (+2 de Vida por ponto é 0,4% da Vida no Tier 10).
 
 | Ajuste | Valor | Quando usar |
 |---|---|---|
@@ -57,6 +70,8 @@ Um 20 natural sobe o grau em um nível; um 1 natural desce em um nível (nunca a
 
 **Vantagem e desvantagem:** role 2d20 e use o maior (vantagem) ou o menor (desvantagem). Não acumulam: no máximo uma de cada, e uma anula a outra.
 
+**Esforço** (revisão 22; bônus fixo escolhido pelo Isaac em 22/12/2026). Uma vez por luta ou cena, depois de ver que um teste próprio de ataque ou de Perícia falhou, o personagem soma o Esforço ao total: +1 com Presença 3, +2 com Presença 4 e +3 com Presença 5 (os pontos acima de 2). O mestre diz por quanto o teste falhou, e o jogador decide se usa o Esforço; se não usar, não perde. Ele não vale em testes de resistência nem muda a Defesa, e o 1 natural continua falha. Medição (`atributos.py`, parte F): contra a criatura padrão, o acerto do herói de referência na luta passa de 70% a 71% para 74% a 75% com +1, 77% a 78% com +2 e 80% com +3, e o crítico não muda (20%). Antes era 1d6 por dado, com 1 dado na Presença 3 ou 4 e 2 na Presença 5: o 4º ponto não dava nada na luta e o 3º dava demais (+10 a +11 pontos de vitória, contra +2,5 a +3,5 do Vigor).
+
 **Iniciativa e arredondamento.** Em combate, cada um rola d20 + Agilidade. Age primeiro quem tem o maior total, e o empate vai para quem tem mais Agilidade. Toda conta de dano ou cura arredonda para cima.
 
 **Turno e ação.** Uma rodada é a vez de cada participante, na ordem da iniciativa. No seu turno, o personagem tem:
@@ -81,7 +96,8 @@ Toda duração em "turnos" conta os turnos de quem sofre o efeito (ver Controle 
 2. Bônus e penalidades circunstanciais (Precisão, condições que mudam o ataque ou a Defesa, itens, terreno) somam, e o total por teste fica **entre −4 e +4**.
 3. O **Truque** (+5 do lado de Tier menor) fica fora desse teto, porque as tabelas de diferença de Tier foram calibradas com ele.
 4. Vantagem e desvantagem não somam com bônus: seguem a regra própria (uma de cada, e uma anula a outra). O Esgotamento conta como desvantagem.
-5. Sem o teto, atordoar o alvo (+4 na Defesa dele) e usar Precisão (+2) dava 56% a 58% de vitória contra quem só ataca; com o teto, 51% a 53%.
+5. O **Esforço** fica fora do teto: é um bônus somado depois de ver o resultado, uma vez por luta ou cena.
+6. Sem o teto, atordoar o alvo (+4 na Defesa dele) e usar Precisão (+2) dava 56% a 58% de vitória contra quem só ataca; com o teto, 51% a 53%.
 
 **Efeito dos graus**
 
@@ -107,7 +123,7 @@ O Tier (1 a 10) mede a escala do que um personagem consegue afetar, e uma regra 
 | 9 | Um continente | 46 | 332 |
 | 10 | Um mundo inteiro | 65 | 469 |
 
-**Fórmulas:** o Dano base cresce 20% por Tier até o Tier 4 e 40% por Tier a partir do Tier 5, como na tabela; a partir do Tier 4 a Potência máxima pára de subir, e a curva mais forte compensa isso. Vida = Vida base da tabela + 2 × Vigor. A Vida base é 3,2 × (Dano base × Multiplicador da Potência máxima do Tier) + 1, arredondada: um personagem aguenta cerca de 3 golpes da habilidade mais forte de um igual. Se o multiplicador mudar, a Vida base se recalcula (foi o que a revisão 18 fez). O módulo escolhe em que faixa de Tiers o cenário existe (por exemplo, só os Tiers 1 a 3, ou só os 6 a 10).
+**Fórmulas:** o Dano base cresce 20% por Tier até o Tier 4 e 40% por Tier a partir do Tier 5, como na tabela; a partir do Tier 4 a Potência máxima pára de subir, e a curva mais forte compensa isso. Vida = Vida base da tabela + 4 + (Vigor − 2) × Bônus de Vigor, contando só o Vigor acima de 2 (com Vigor 2 ou menos, Vida base + 4, como nas revisões 18 a 21). Bônus de Vigor = ⌈0,25 × Dano base⌉: 2, 2, 2, 3, 3, 5, 6, 9, 12 e 17 do Tier 1 ao 10. A Vida base é 3,2 × (Dano base × Multiplicador da Potência máxima do Tier) + 1, arredondada: um personagem aguenta cerca de 3 golpes da habilidade mais forte de um igual. Se o multiplicador mudar, a Vida base se recalcula (foi o que a revisão 18 fez). O módulo escolhe em que faixa de Tiers o cenário existe (por exemplo, só os Tiers 1 a 3, ou só os 6 a 10).
 
 **Regra de diferença de Tier**
 
@@ -126,7 +142,7 @@ O Tier (1 a 10) mede a escala do que um personagem consegue afetar, e uma regra 
 
 Todo poder especial gasta de uma única reserva, que cada módulo renomeia e descreve; o núcleo só fixa os números.
 
-- **Reserva máxima** = 6 × Potência máxima do Tier + Atributo de Energia (o atributo que o módulo indicar). Com Atributo 2, isso dá 14 no Tier 1, 20 no Tier 2, 26 no Tier 3 e 32 do Tier 4 em diante, o bastante para cerca de 3 usos da habilidade mais forte por luta. **Valor da energia:** em qualquer Potência, cada ponto gasto rende +0,125 × Dano base de dano a mais que o ataque básico. Por isso nenhuma Potência é a escolha óbvia só por eficiência, e gastar a energia toda cedo (maior Potência que ela paga) vence só 50% a 54% contra usar apenas a Potência máxima.
+- **Reserva máxima** = 6 × Potência máxima do Tier + 4, mais a Potência máxima para cada ponto de Mente acima de 2. Com Mente 2 ou menos: 16 no Tier 1, 22 no Tier 2, 28 no Tier 3 e 34 do Tier 4 em diante, o bastante para cerca de 3 usos da habilidade mais forte por luta. Com Mente no teto: 18, 28, 40 e 49, sempre 4 usos (medido em `atributos.py`). Antes da revisão 22 a fórmula somava "o Atributo de Energia"; as simulações sempre usaram + 4. **Valor da energia:** em qualquer Potência, cada ponto gasto rende +0,125 × Dano base de dano a mais que o ataque básico. Por isso nenhuma Potência é a escolha óbvia só por eficiência, e gastar a energia toda cedo (maior Potência que ela paga) vence só 50% a 54% contra usar apenas a Potência máxima.
 - **Custo de uma habilidade** = 2 × Potência da habilidade, ajustado por aprimoramentos e limitações (mínimo 1).
 - **Ataques e ações comuns** (sem habilidade) não gastam energia.
 
@@ -170,7 +186,7 @@ Toda habilidade é montada com um efeito, uma Potência de 1 a 5, aprimoramentos
 
 | Aprimoramento | Efeito |
 |---|---|
-| Área | Atinge todos num raio curto; o dano cai pela metade |
+| Área | Atinge todos num raio curto; o dano cai pela metade. O orçamento de ameaça supõe que a Área alcança todos os inimigos da luta; quando não alcança, vale o limite de capangas do herói sem Área (regra 6 do orçamento) |
 | Alcance | Dobra o alcance |
 | Duração | Dobra a duração, sem passar do teto de duração das condições |
 | Precisão | +2 no teste de acerto; soma **+2** ao custo e só vale uma vez por habilidade |
@@ -206,7 +222,7 @@ Controle é sempre um teste do alvo, nunca um efeito automático.
 | Preso | 3 | Não se move; −2 nos ataques e −3 na Defesa passiva | 3 |
 | Atordoado | 5 | Perde a Ação; −4 na Defesa passiva | 2 |
 
-- **Teste do alvo.** O alvo rola d20 + Resistência, onde Resistência = Defesa passiva − 10 (Atributo defensivo + Perícia + Bônus de Tier). A Dificuldade é a Dificuldade Normal do Tier de quem usa o Controle + Potência usada + 1. Um 20 natural resiste sempre; um 1 natural nunca resiste. Se o alvo passa, nada acontece e a energia está gasta.
+- **Teste do alvo.** O alvo rola d20 + Resistência, onde Resistência = Defesa passiva − 10 (Agilidade + Perícia + Bônus de Tier). A Dificuldade é a Dificuldade Normal do Tier de quem usa o Controle + Potência usada + 1. Um 20 natural resiste sempre; um 1 natural nunca resiste. Se o alvo passa, nada acontece e a energia está gasta.
 - **Teto de duração.** Nenhuma condição dura mais de 3 turnos do alvo, e a que tira a Ação dura no máximo 2. O aprimoramento Duração não passa disso. A contagem começa no próximo turno do alvo e a condição acaba no fim do último turno.
 - **Imunidade.** Depois que uma condição acaba, o alvo fica imune a ela até o fim da cena. Uma condição que já está no alvo não é imposta de novo.
 - **Potência acima do mínimo** só aumenta a Dificuldade em 1 por ponto e o custo em 2 por ponto: não muda o efeito.
@@ -221,7 +237,7 @@ Medições (6000 lutas por célula, 1 contra 1, quem usa o Controle e depois ata
 | Preso (3) | — | 49,4% | 52,8% | 50,2% | 51,1% |
 | Atordoado (5) | — | — | 52,5% | 51,6% | 50,7% |
 
-Nenhuma passa de 55% (o maior valor em 8 sementes foi 53,1%), e nenhuma Potência acima do mínimo passa de 55% (maior: 54,1%, dentro do erro de amostragem de cerca de ±1 ponto). Chance de o Controle pegar entre iguais (Tiers 4, 7 e 10): Lento 50% a 55%, Desorientado 55% a 60%, Preso 60% a 65%, Atordoado 70% a 75%: quanto mais cara a condição, mais segura. Com o conjurador 1 Tier abaixo: 45%, 50%, 55% e 65%; com 2 abaixo (alvo com vantagem): 16%, 20%, 25% e 36%. O Controle vale menos num duelo do que num grupo, porque custa a Ação de quem o usa; o ganho maior vem na tarefa 3 (criaturas e grupos).
+Nenhuma passa de 55% (o maior valor em 8 sementes foi 53,1%), e nenhuma Potência acima do mínimo passa de 55% (maior: 54,1%, dentro do erro de amostragem de cerca de ±1 ponto). Chance de o Controle pegar entre iguais (Tiers 4, 7 e 10): Lento 50% a 55%, Desorientado 55% a 60%, Preso 60% a 65%, Atordoado 70% a 75%: quanto mais cara a condição, mais segura. Com o conjurador 1 Tier abaixo: 45%, 50%, 55% e 65%; com 2 abaixo (alvo com vantagem): 16%, 20%, 25% e 36%. Em grupo, no jogo solo, o Controle vale ainda menos para o herói (no máximo +4,6 pontos; ver Criaturas e encontros).
 
 ### Cura
 
@@ -235,7 +251,7 @@ O personagem melhora em dois ritmos: um ganho pequeno a cada sessão e um salto 
 
 **Criação**
 
-- **Atributos:** Vigor, Agilidade, Mente e Presença. Distribua 8 pontos, com no máximo +3 em cada. O módulo indica qual deles alimenta a Reserva de energia.
+- **Atributos:** Vigor, Agilidade, Mente e Presença (papéis em Teste básico). Distribua 8 pontos, com no máximo +3 em cada.
 - **Perícias:** a lista vem do módulo. Distribua 6 pontos, com no máximo +2 em cada.
 - **Habilidades:** 3 habilidades de Potência até 2, montadas pelas regras de blocos.
 - **Tier inicial:** o que o módulo definir (normalmente 1).
@@ -248,14 +264,14 @@ Cada sessão dá 3 PE, mais 1 PE por objetivo pessoal cumprido, com máximo de 5
 
 | Compra | Custo |
 |---|---|
-| Atributo +1 | 4 PE |
-| Perícia +1 | 2 PE |
+| Atributo +1 | 3 × o valor novo (de 2 para 3: 9 PE; de 4 para 5: 15 PE) |
+| Perícia +1 | o valor novo (de 2 para 3: 3 PE; de 4 para 5: 5 PE) |
 | Nova habilidade (se houver espaço) | 3 PE |
 | Potência +1 em uma habilidade | 3 PE |
 
 O teto de Atributo e de Perícia é o menor valor entre 5 e (2 + Tier).
 
-**O PE da sessão nunca passa do que ainda dá para comprar.** Se o personagem tem menos PE compráveis do que o ganho da sessão, a sessão dá só o que falta (pode ser 0). Isso só aparece nos Tiers altos, onde as compras acabam: com 4 PE por sessão, começando no Tier 1, restam 22 PE para comprar no Tier 9 e 15 no Tier 10 (32 PE ganhos por Tier). O avanço de Tier não depende disso: ele fecha por 8 sessões. Nas sessões sem PE, o mestre dá a recompensa em outra forma (item, aliado, domínio, segredo; ver tarefa 4). O teto de Atributo e Perícia **não sobe** acima de 5: subir para 6 e 7 absorveria os PE, mas o herói passaria a vencer 95% a 99% contra o típico do mesmo Tier.
+**Custo crescente** (revisão 22, escolha do Isaac). Subir Atributo e Perícia fica mais caro a cada ponto, então ninguém compra tudo o que existe até o Tier 10. Mas o que pesa na luta (os 4 atributos, as 2 Perícias de ataque e defesa e 1 habilidade na Potência máxima) custa 171 PE, e com 4 PE por sessão o herói tem 192 ao entrar no Tier 7: a partir daí os heróis podem ficar iguais na luta, e o que sobra para comprar são as outras Perícias e habilidades. Esse herói com tudo no teto usa o desconto do orçamento (regra 7 em Criaturas e encontros). Manter os heróis diferentes até o Tier 10 pediria um teto para a soma dos atributos, que é decisão do Isaac. Medição (`atributos.py`, 8 sessões por Tier): o que há para comprar no Tier 10 passa de 293 para 426 PE, e no fim do Tier 10 ainda sobram de 26 a 186 PE de compras (3, 4 ou 5 PE por sessão, começando no Tier 1 ou no 6). Por isso saiu a regra da revisão 20 ("o PE da sessão nunca passa do que ainda dá para comprar"): toda sessão volta a dar PE. O teto de Atributo e Perícia continua 5.
 
 **Ritmo longo: avanço de Tier**
 
@@ -273,6 +289,97 @@ O personagem sobe de Tier quando cumpre as três condições:
   - O personagem tem **uma por vez**: ao avançar, ele a refaz (a nova substitui a anterior, com a Potência máxima do novo Tier).
   - Ela **não ocupa Espaço de habilidade** e não custa PE; a limitação obrigatória é o preço disso e **não dá desconto de custo**.
   - Medição (Potência máxima, Uso único, sem desconto, contra quem não a tem): 50,5% a 51,2% nos Tiers 1, 2, 4 e 10. Com o desconto de −1 no custo, o Tier 1 sobe para 55% (55,0% a 55,8% em 8 sementes), no limite.
+
+## Criaturas e encontros (jogo solo)
+
+O herói luta sozinho contra grupos; o orçamento de ameaça diz quantos inimigos cabem numa luta para ela sair Fácil, Normal ou Difícil. Os números vêm de `simulacao/tarefa3.py` e `simulacao/atributos.py` (semente 18; revisão 22).
+
+**Herói de referência.** As criaturas são calibradas contra o herói **montado ao máximo para a luta**: Atributo de ataque, Agilidade e as duas Perícias (de ataque e de defesa) no teto do Tier (o menor valor entre 5 e 2 + Tier), a habilidade de ataque na Potência máxima, **uma habilidade em Área** (a Potência 1 basta) e os outros atributos em 2 ou menos. Escolha do Isaac (21/12/2026, D27, revista na revisão 22 com os papéis dos atributos, D29). Como o atributo de ataque está no teto, ele dá o papel dele: a referência que ataca pelo **Vigor** (mais Vida) é a usada para calibrar; as que atacam pela **Mente** (mais Reserva) e pela **Presença** (Esforço +3) ficam na mesma faixa (ver abaixo). Com o custo crescente, chegar à referência custa 87 PE a partir do Tier 4 (com o custo plano, as mesmas compras custavam 37); um personagem criado no Tier 4 ou acima já a paga com o PE de criação, e quem está abaixo dela usa a regra do déficit. Contra uma criatura padrão do mesmo Tier, a referência vence 82% a 86% em todos os Tiers; o personagem típico das simulações antigas vence 11% a 42%.
+
+**Criatura padrão** = a referência que ataca pelo Vigor, do mesmo Tier, com **ataque −1 e Defesa −3** (Agilidade 2 e Perícia de defesa 1 abaixo do teto), com as mesmas habilidades (Potência máxima do Tier) e a mesma Vida e Reserva, e sem Esforço.
+
+| Tier | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Herói de referência: bônus de ataque / Defesa passiva | +6 / 16 | +9 / 19 | +12 / 22 | +13 / 23 | +14 / 24 | +15 / 25 | +16 / 26 | +17 / 27 | +18 / 28 | +19 / 29 |
+| Criatura padrão: bônus de ataque / Defesa passiva | +5 / 13 | +8 / 16 | +11 / 19 | +12 / 20 | +13 / 21 | +14 / 22 | +15 / 23 | +16 / 24 | +17 / 25 | +18 / 26 |
+| Vida (padrão e referência pelo Vigor) | 31 | 43 | 56 | 79 | 100 | 142 | 196 | 270 | 372 | 524 |
+| Golpe forte (Dano base × Multiplicador da Potência máxima) | 8 | 11 | 14 | 21 | 27 | 39 | 54 | 75 | 104 | 147 |
+| Reserva (padrão) | 16 | 22 | 28 | 34 | 34 | 34 | 34 | 34 | 34 | 34 |
+
+**As três referências** (`atributos.py`, 2000 lutas por célula, Tiers 4 a 10): todas caem na faixa pedida.
+
+| Encontro | Ataque pelo Vigor | Ataque pela Mente | Ataque pela Presença |
+|---|---|---|---|
+| 1 padrão (Normal) | 84% a 85%, 5,7 a 6,1 rodadas | 81% a 83%, 4,9 a 5,2 rodadas | 83% a 86%, 4,8 a 5,1 rodadas |
+| 1 chefe (Difícil) | 62% a 68%, 9,2 a 10,2 rodadas | 56% a 59%, 8,4 a 9,2 rodadas | 61% a 62%, 8,1 a 8,9 rodadas |
+| 1 padrão + 2 capangas (Difícil) | 64% a 67% | 60% a 66% | 66% a 68% |
+
+Sem os papéis, os três seriam o mesmo herói (contra o chefe no Tier 10: 62%, 63% e 64%). Com eles, o de Vigor aguenta mais e demora mais; os de Mente e de Presença derrubam o chefe 1,0 a 1,3 rodada antes, e o de Presença vence um pouco mais contra capangas. Rodando o `tarefa3.py` inteiro com a referência de Mente ou de Presença (`python3 tarefa3.py 18 M` e `python3 tarefa3.py 18 P`; conferido também com a semente 3), nenhuma das 444 células, das receitas, das combinações do topo, das multidões, das hordas e das lutas do herói com tudo no teto sai mais difícil que a tabela, e a regra do déficit sai mais difícil em no máximo 17 de 600 casos (3%; limite 6%). A exceção é o herói sem Área (regra 6): para quem ataca pela Mente ou pela Presença, 1 padrão + 2 capangas e 2 padrões 1 abaixo + 1 capanga saem 43% a 47%, abaixo do Difícil. Os outros critérios que não passam erram para o lado fácil ou são contraprovas calibradas com o herói de Vigor: a referência de Presença acha 6 capangas sem desvantagem mais fáceis (78% a 79%), e com a de Mente a diferença entre 2 e 12 capangas 2 abaixo ao lado do chefe cai para 4 a 5 pontos.
+
+**Papéis.** Cada papel muda a criatura padrão assim (vitória do herói de referência contra o papel sozinho, Tiers 1 a 10):
+
+| Papel | O que muda | Vitória sozinho |
+|---|---|---|
+| Capanga | Cai com qualquer acerto. Sem Reserva: só faz o ataque básico, com o dano do golpe forte e **sempre com desvantagem**. Ataque −2 (e não −1) | 96% a 100% (de 1 a 6 capangas) |
+| Padrão | Nada | 84% a 86% |
+| Elite | Vida × 1,5 | 56% a 61% |
+| Chefe | Vida × 1,2, Reserva × 2, uma ação extra por rodada e ataque −2 (e não −1) | 57% a 67% |
+
+- A desvantagem do capanga é parte do papel. Sem ela, 6 capangas dariam 73% de vitória (Difícil) e não 96% (Fácil).
+- **Criatura 2 Tiers ou mais abaixo do herói é sempre capanga.** Uma multidão de elites ou chefes 2 Tiers abaixo era barata demais no orçamento: com 12 elites 2 abaixo, o herói vencia só 45% a 54% das lutas (revisão 21).
+- **Criatura 3 Tiers ou mais abaixo** não causa dano (regra de diferença): 6 padrões 3 abaixo deixam o herói com 100% da Vida.
+- Por que padrão e elite atacam com −1 e o chefe com −2: com os papéis dos atributos o herói ficou mais forte contra grupos (2 padrões 1 Tier abaixo passaram de 70% para 76% a 80% de vitória, saindo do Difícil). Com −1, voltam a 69% a 75%. O chefe com −1 ficava na divisa do Mortal (49% a 58%), então ele continua com −2.
+
+**Ação extra do chefe.** No fim de cada rodada, o chefe faz mais uma ação, que **não causa dano nem impõe condição**: escudo, Movimento ou uma ordem (chamar capangas só vale se eles já estiverem no orçamento). Esse turno extra não conta a duração das condições, e o Atordoado tira só a Ação do turno principal.
+
+- A ação extra mexe pouco na vitória (sem ela, 62% a 65%; com o escudo, 58% a 65%). Ela existe para o chefe não ficar parado quando é atordoado e para a luta ter movimento: dura 8 a 10 rodadas, contra 5 a 7 de um duelo.
+- Se a ação extra causasse dano, o chefe ficaria Mortal (29% a 33%); se impusesse Controle no herói, também ficaria Mortal (44% a 49%; o maior valor em 10 sementes foi 49,5%, com 6000 lutas por célula). Por isso ela não ataca.
+
+**Orçamento de ameaça.** Some os pontos de cada inimigo, pelo papel e por quantos Tiers ele está abaixo do herói:
+
+| Papel | Mesmo Tier | 1 abaixo | 2 abaixo |
+|---|---|---|---|
+| Padrão | 10 | 6 | vira capanga |
+| Elite | 13 | 7 | vira capanga |
+| Chefe | 13 | 8 | vira capanga |
+| Capanga, numa luta só de capangas | 1; ½ do 9º em diante (ver regra 8) | ½ | 0; no máximo 4 junto de capangas mais fortes (ver regra 8) |
+| Capanga, numa luta com outro inimigo | ¾ | ½ | 0; **½** se houver um inimigo que não é capanga do mesmo Tier do herói ou 1 abaixo (no máximo 2 nesse caso) |
+
+| Dificuldade | Pontos | Vitória do herói de referência |
+|---|---|---|
+| Fácil | até 7 | 92% ou mais |
+| Normal | mais de 7 até 10 | 75% a 92% |
+| Difícil | mais de 10 até 13 | 50% a 75% |
+| Mortal | mais de 13 | menos de 50% |
+
+Por que o capanga vale diferente sozinho e acompanhado: sozinhos, os capangas caem em grupo com um ataque em Área; ao lado de um inimigo forte, cada um é um golpe a mais por rodada, e o herói gasta Ações com eles. Um padrão sozinho dá 83% a 85% de vitória; com 2 capangas ao lado, 63% a 66%.
+
+**Exemplos medidos** (Tiers 1, 4, 6, 8 e 10; 1500 lutas por célula):
+
+| Pedido | 1 inimigo | 2 inimigos | 3 inimigos | 6 inimigos |
+|---|---|---|---|---|
+| Fácil | 1 padrão 1 abaixo (6 pts): 99,7% a 99,9% | 2 capangas (2): 99,9% a 100% | 3 capangas (3): 99% a 100% | 6 capangas (6): 96% a 97% |
+| Normal | 1 padrão (10): 83% a 85% | 1 elite 1 abaixo + 1 capanga (7¾): 90% a 93% | 1 elite 1 abaixo + 2 capangas (8½): 89% a 92% | 1 padrão 1 abaixo + 3 capangas + 2 capangas 1 abaixo (9¼): 85% a 91% |
+| Difícil | 1 chefe (13): 57% a 65% | 2 padrões 1 abaixo (12): 69% a 75% | 1 padrão + 2 capangas (11½): 63% a 66% | 1 padrão + 5 capangas 1 abaixo (12½): 59% a 60% |
+
+**Regras do orçamento**
+
+1. **Acima do herói não entra no orçamento: é Mortal.** Um padrão 1 Tier acima vence 4% a 36%; elite e chefe, 0% a 12%. Vencer exige Truques ou mudar a situação (regra de diferença de Tier). Não existe capanga acima do herói: contra um capanga 1 Tier acima o herói vence 98% a 100% das vezes, então ele não seria ameaça.
+2. **Multidões.** Capangas 2 Tiers abaixo não ameaçam sozinhos (30 deles: 100%). Junto de um inimigo que não é capanga e está no mesmo Tier do herói ou 1 abaixo, valem ½ ponto cada e ficam no máximo 2: um padrão com 2 (11 pontos, Difícil) vence 78% a 83%, um degrau mais fácil; um chefe com 2 (14 pontos, Mortal), 51% a 61%; um elite 1 abaixo e um padrão 1 abaixo com 2 (14 pontos, Mortal), 42% a 54%. Passar do limite pesa mais do que o orçamento conta: com 12, o padrão cai para 67% a 78% e o chefe para 44% a 55%; e o elite 1 abaixo com o padrão 1 abaixo, que sem os capangas é Difícil (58% a 60%), cai para 36% a 46%. Capangas 1 Tier abaixo seguem a tabela até 24 (12 pontos: 83% a 85%, um degrau mais fácil).
+3. **Tiers 2 e 3.** A tabela erra para o lado seguro: a luta pode sair um degrau mais fácil, sobretudo com inimigos 1 Tier abaixo (2 padrões 1 abaixo: 77% a 90%, Normal em vez de Difícil). Nesses Tiers o teto de Atributo e Perícia ainda sobe 1 por Tier, então a referência se afasta mais de quem está abaixo.
+4. **Herói abaixo do teto.** Déficit = (ataque da referência − ataque do herói) + (Defesa da referência − Defesa do herói). **Com déficit 2 ou mais, some o déficit inteiro** aos pontos do encontro (déficit 1 não muda nada; déficit 3 soma 3). Medido com o déficit saindo do atributo, que é o caso mais duro: o herói perde junto o papel dele (Vida, Reserva ou Esforço) e a iniciativa. Com déficits de 1 a 6 em 15 encontros e 5 Tiers (4, 5, 7, 9 e 10), incluindo só Defesa a menos (déficits de Defesa 1 a 3): 674 de 750 casos na faixa (90%) e 11 (1%) mais difíceis que a tabela, 10 deles com déficit 1 (semente 18). A regra de antes (o déficit menos 1) só tinha sido medida com o papel mantido; com o papel perdido, saía mais difícil em 7% a 8% dos casos.
+5. **Tier 5.** Com 2 ou mais inimigos que não são capangas 1 Tier abaixo, some 1 ponto. No Tier 5 a criatura 1 abaixo (Tier 4) já tem Atributo e Perícia no teto, e a diferença de Vida e dano entre os Tiers 4 e 5 é a menor da tabela: 1 elite 1 abaixo + 1 padrão 1 abaixo vence 48% a 49% no Tier 5, contra 55% a 60% nos outros Tiers. Com o ponto a mais (14, Mortal) a luta cai na faixa.
+6. **Habilidade em Área.** O orçamento supõe que o herói tem uma habilidade em Área que alcança todos os inimigos. Sem ela, ou se o terreno espalha os inimigos e a Área não alcança todos, a luta pode ter **no máximo 3 capangas numa luta só de capangas, ou 2 ao lado de outro inimigo** (contando os capangas 2 Tiers abaixo). Sem Área, 6 capangas (6 pontos, Fácil) deixam o herói em 24% a 27%, e 1 elite 1 abaixo + 4 capangas (10, Normal) em 28% a 39%. Dentro do limite, 56 de 56 lutas medidas ficam na faixa ou um degrau mais fáceis para quem ataca pelo Vigor, e com só uma Área na Potência 1 nenhuma de 68 lutas sai mais difícil que a tabela. Para quem ataca pela Mente ou pela Presença sem Área, o limite não basta em 2 lutas Difíceis (segunda rodada da revisão de 22/12, 6000 lutas por célula, Tiers 4 a 10): 1 padrão + 2 capangas dá 47% a 51% com a Mente e 52% a 54% com a Presença; 2 padrões 1 abaixo + 1 capanga dá 44% a 49% com a Mente e 46% a 52% com a Presença. Com uma Área na Potência 1, usada também quando sobra 1 capanga entre 3 inimigos vivos, as duas lutas ficam na faixa (49% ou mais); os 43% a 47% que este texto dava antes vinham do robô do teste, que só usa a Área com 2 capangas vivos. **O Isaac decidiu em 22/12/2026 não exigir habilidade em Área na criação, porque nem todo herói vai ser de ataque.** O caso fica como limite conhecido: o herói de Mente sem Área pode achar essas 2 lutas até 6 pontos mais duras que o Difícil.
+7. **Herói com tudo no teto.** Se Vigor, Mente e Presença também estão no teto (além da Agilidade), **tire 2 pontos** do encontro, menos numa luta só de capangas. Sem o desconto, esse herói acha 20 de 54 lutas um degrau mais fáceis (1 padrão: 92% a 94%; 1 padrão + 2 capangas: 79% a 80%); com ele, 54 de 54 caem na faixa (6000 lutas por célula). A luta mais apertada é 1 chefe 1 abaixo + 1 padrão 1 abaixo, que com o desconto fica Difícil: 49% no Tier 8, na divisa do Mortal. Com um só atributo a mais no teto, nada muda.
+8. **Hordas só de capangas.** Numa luta só de capangas, do 9º capanga do mesmo Tier em diante cada um vale ½ (12 capangas: 10 pontos, Normal, 79% a 82%; antes 12 pontos, Difícil). **Se falta Defesa ao herói** (Defesa abaixo da referência), todos valem 1: com o ½, 12 capangas contra um herói com 3 pontos a menos de Defesa davam 41% a 47%, abaixo do Difícil (segunda rodada da revisão de 22/12). Capangas 2 Tiers abaixo junto de capangas mais fortes ficam no máximo 4: 7 capangas + 4 deles vencem 94% a 95% com quem ataca pelo Vigor e 90% a 93% com quem ataca pela Mente (Fácil); com 10, quem ataca pela Mente cai para 87% a 90%, e com 30, quem ataca pelo Vigor cai para 85% a 91%, mais difícil que o Fácil que a tabela daria.
+
+**Controle em grupo** (no duelo: 45% a 53%). No jogo solo, a Ação do herói é o recurso mais caro:
+
+- O herói que abre com Controle ganha no máximo 4,6 pontos (Desorientado no chefe). Contra elite e capangas ele perde até 15 pontos, porque a Ação valia mais derrubando capangas.
+- Inimigos que usam Controle no herói quase sempre o ajudam (gastam a Ação deles). A exceção é um grupo tentando Atordoar: 2 padrões 1 Tier abaixo tiram até 20 pontos (72% para 52%).
+- Nenhum lado muda a vitória numa faixa inteira (25 pontos).
+
+**Suposições das medições:** o herói ataca em Área (metade do dano, custo +1, uma rolagem por alvo, todos os inimigos vivos ao alcance) quando há 2 capangas ou 3 inimigos vivos (o herói sem Área da regra 6 derruba capangas com o ataque básico); senão usa a habilidade mais forte no inimigo cujo golpe ele mais reduz (golpe forte do inimigo × fração da Vida dele que um golpe do herói tira); ninguém gasta o último ponto de energia; o Esforço é usado na primeira falha que ele vira acerto; a iniciativa é d20 + Agilidade, uma rolagem para o herói e uma por papel de inimigo (os do mesmo papel agem juntos); a regra de diferença de Tier vale em grupo (2 abaixo: desvantagem e metade do dano; 3 ou mais: sem dano e Controle falha). A Área que alcança todos e a política única do herói podem favorecer o herói; um jogador que joga pior acha as lutas mais duras.
 
 ## Livro de consequências
 
@@ -304,7 +411,7 @@ Um módulo é esta ficha preenchida; ela cobre um cenário e não pode alterar a
 |---|---|
 | Nome do cenário e tom |  |
 | Nome e natureza da energia |  |
-| Atributo que alimenta a energia |  |
+| Nomes dos quatro atributos no cenário (os papéis não mudam) |  |
 | Regra de recuperação da energia (se diferente da padrão) |  |
 | Faixa de Tiers (mínimo, inicial e teto) |  |
 | Lista de Perícias |  |
@@ -330,6 +437,10 @@ Antes de usar um módulo, o mestre confere cada item; qualquer “não” obriga
 - Bônus circunstanciais ficam entre −4 e +4 por teste (o Truque fica de fora).
 - Todo ganho de poder cobra um custo (energia, Vida, espaço ou limitação).
 - A Reserva de energia cobre 2 a 4 habilidades por cena, nem 1, nem 10.
+- Toda luta é montada pelo orçamento de ameaça; criatura acima do Tier do herói só com Truque ou mudança de situação.
+- Criatura 2 Tiers ou mais abaixo do herói é capanga; a ação extra do chefe não causa dano nem impõe condição.
+- Atributos: só os pontos acima de 2 dão papel, a Agilidade nunca é atributo de ataque, e o custo crescente vale (ninguém compra tudo o que existe; o herói com tudo da luta no teto usa o desconto do orçamento).
+- O herói tem uma habilidade em Área que alcança todos os inimigos; senão, a luta respeita o limite de capangas do herói sem Área.
 - Cada Tier tem um Marco de avanço claro, que o jogador conhece.
 - Existem de 3 a 5 regras especiais do mundo, e nenhuma muda as fórmulas do núcleo.
 - A lista de efeitos proibidos está preenchida.
@@ -343,14 +454,14 @@ O primeiro teste de estresse levou o núcleo ao extremo de poder alto e achou qu
 
 | Falha encontrada | Medição | Correção |
 |---|---|---|
-| A energia deixava de limitar | Com Reserva de 10 × Tier + 4, o personagem usava habilidade em 96% a 100% dos turnos do Tier 6 em diante | Reserva = 6 × Potência máxima + Atributo; agora 47% a 56% dos turnos do Tier 2 ao 10 (77% no Tier 1, que tem Reserva de 16 e custo 4) |
+| A energia deixava de limitar | Com Reserva de 10 × Tier + 4, o personagem usava habilidade em 96% a 100% dos turnos do Tier 6 em diante | Reserva = 6 × Potência máxima + 4 (+ Mente acima de 2, desde a revisão 22); agora 47% a 56% dos turnos do Tier 2 ao 10 (77% no Tier 1, que tem Reserva de 16 e custo 4) |
 | Desafios do mesmo Tier ficavam triviais | Chance de passar no Normal subia de 75% (Tier 1) para 95% (Tier 6 em diante) | Dificuldade Normal tabelada por Tier; agora 65% / 40% / 15% (Normal / Difícil / Extremo) em todos os Tiers |
 | A diferença de Tier ficava mais fraca nos Tiers altos | Tier 7 contra Tier 8: 14% sem Truque e 50% com 1 Truque, contra 3% e 22% nos Tiers baixos | Crescimento de 40% por Tier a partir do Tier 5; agora 4% e 29% (revisão 18) |
 | Faltava regra de criação em Tier alto | Um personagem inicial no Tier 6 não tinha como ser montado | PE iniciais = 30 × (Tier inicial − 1) |
 
 **O que se manteve:** a luta entre iguais dura de 5,6 a 6,1 rodadas do Tier 4 ao 10, e a diferença de 3 Tiers ou mais continua em 0% no combate direto, mesmo com 2 Truques (0,0% a 0,1% nas simulações da revisão 18).
 
-**Limites do teste:** só duelos 1 contra 1. Ataque, escudo, Controle, cura, Esgotamento e Assinatura foram medidos (revisões 18 e 19); grupos e criaturas ainda não. Os testes fora do combate usam um personagem típico e não um jogo real.
+**Limites do teste:** ataque, escudo, Controle, cura, Esgotamento e Assinatura foram medidos em duelo (revisões 18 e 19); criaturas e grupos, na revisão 21 (1 herói contra até 30 inimigos); os papéis dos atributos e o custo crescente, na revisão 22. Os testes fora do combate usam um personagem típico e não um jogo real.
 
 ## Registro de revisões
 
@@ -387,5 +498,89 @@ Suposições: duelo 1 contra 1 com os mesmos personagens típicos da revisão 18
 
 Limites conhecidos: (1) o Controle foi medido em duelo, onde ele vale menos; em grupo o valor muda e será medido na tarefa 3. (2) Em Tier 1 a Reserva é de só 16, então a energia limita menos (77% dos turnos com habilidade). (3) A diferença de 2 Tiers para o Controle (alvo com vantagem) é só conta de chance, sem simulação de luta. (4) Os valores da cura nos Tiers 1 e 2 (42% a 43%) estão perto do piso que defini (40%; menor em 8 sementes: 41,7%).
 
-**Revisão 20 (21/12/2026, achado 5 da auditoria).** Regra nova: o PE da sessão nunca passa do que ainda dá para comprar (opção C de `simulacao/pe_altos.py`, escolhida pelo Isaac entre cinco medidas). Nenhum PE fica sem uso. Custo medido: com 4 PE por sessão, começando no Tier 1, 2 sessões do Tier 9 e 4 do Tier 10 saem sem PE; com 5 PE por sessão, a reserva de compras já acaba no Tier 8 (5 sessões sem PE por Tier a partir dele). Com 3 PE por sessão nenhuma sessão fica sem PE. A opção de subir o teto de Atributo e Perícia (6 e 7) foi medida e descartada: herói a 95% e 99% de vitória contra o típico.
+**Revisão 20 (21/12/2026, achado 5 da auditoria; substituída pelo custo crescente na revisão 22).** Regra nova: o PE da sessão nunca passa do que ainda dá para comprar (opção C de `simulacao/pe_altos.py`, escolhida pelo Isaac entre cinco medidas). Nenhum PE fica sem uso. Custo medido: com 4 PE por sessão, começando no Tier 1, 2 sessões do Tier 9 e 4 do Tier 10 saem sem PE; com 5 PE por sessão, a reserva de compras já acaba no Tier 8 (5 sessões sem PE por Tier a partir dele). Com 3 PE por sessão nenhuma sessão fica sem PE. A opção de subir o teto de Atributo e Perícia (6 e 7) foi medida e descartada: herói a 95% e 99% de vitória contra o típico.
 
+
+**Revisão 21 (21/12/2026, tarefa 3 de `continuar.md`; refeita depois da revisão independente).** Escreve "Criaturas e encontros (jogo solo)": herói de referência, criatura padrão por Tier, quatro papéis, ação extra do chefe, orçamento de ameaça, multidões de Tier baixo, herói abaixo do teto e Controle em grupo. Prova: `python3 tarefa3.py` em `simulacao/`, 14 critérios, passa com as sementes 1 a 7, 18, 99 e 123 (1500 lutas por célula, cerca de 1 minuto com 4 núcleos). Os números do texto são da semente 18. Critério da tabela: 1 herói contra 1, 2, 3 e 6 inimigos de cada papel (e de 1 a 12 capangas), no mesmo Tier e abaixo, em 300 células nos Tiers 1, 2, 3, 4, 6, 8 e 10: nenhuma sai mais difícil que a tabela; 287 caem na faixa exata, 4 saem um degrau mais fáceis (1 chefe 1 Tier abaixo, 97% a 98%, contado como Normal) e 9 saem um degrau mais fáceis pela exceção dos Tiers 2 e 3. Folga de 3 pontos para o sorteio (2 desvios com 1500 lutas dão 2,6). Também passam: as 12 receitas de Fácil, Normal e Difícil com 1, 2, 3 e 6 inimigos (todas na faixa exata) e 32 combinações no topo de cada faixa (7, 10 e 13 pontos) e logo acima do Difícil, que nunca saem mais difíceis que a tabela (6 de 189 células um degrau mais fáceis).
+
+| Regra nova | Decisão | Medição |
+|---|---|---|
+| Herói de referência | Montado ao máximo (escolha do Isaac) | Contra 1 padrão do mesmo Tier: 84% a 88%; o típico: 15% a 51% |
+| Criatura padrão | Referência com ataque −2 e Defesa −3 | 1 padrão: 84% a 88% em todos os Tiers. O chefe varia mais entre Tiers (57% nos Tiers 1 e 2, 68% a 69% nos Tiers 3 e 4) |
+| Papéis | Capanga (cai com 1 acerto, ataca com desvantagem), padrão, elite (Vida × 1,5), chefe (Vida × 1,2, Reserva × 2, ação extra) | Sozinhos: 95% a 100%, 84% a 88%, 61% a 71% e 57% a 69% |
+| Ação extra do chefe | No fim da rodada, sem dano e sem condição | Com dano: 36% a 41%; com Controle: 40% a 47% |
+| Orçamento | Pontos por papel e Tiers abaixo; capanga vale diferente sozinho e acompanhado; Fácil até 7, Normal até 10, Difícil até 13 | 300 células, 12 receitas e 32 combinações; nenhuma sai mais difícil que a tabela |
+| Multidões | 2 Tiers abaixo vira capanga (0 ponto); no máximo 4 junto de inimigo do mesmo Tier (na rev. 22: ½ cada e no máximo 2, também com inimigo 1 abaixo); 3 abaixo não causa dano | 30 capangas 2 abaixo: 100%; chefe + 4: 51% a 56%; chefe + 12: 44% a 54% |
+| Herói abaixo do teto | Déficit de 2 ou mais soma aos pontos | 298 de 336 casos na faixa; 3 mais difíceis que a tabela |
+
+**O que a revisão independente achou e o que mudou** (cada achado conferido rodando antes de corrigir):
+
+| Achado | Conferido | Mudança |
+|---|---|---|
+| 1. Elite e chefe 2 Tiers abaixo valiam ½ ponto: 12 elites (6 pontos, Fácil) venciam o herói | Sim: 12 elites 2 abaixo, 45% (Tier 7) e 54% (Tier 10); 1 padrão + 8 padrões 2 abaixo, 26% a 27% | Criatura 2 abaixo é sempre capanga; no máximo 4 delas junto de inimigo do mesmo Tier |
+| 2. O capanga atacava com desvantagem sem a ficha dizer | Sim: vinha da Reserva 0 (Esgotamento). Sem ela, 6 capangas: 64% a 66% | A ficha diz "sempre com desvantagem", e o código marca isso no capanga em vez de depender da Reserva |
+| 3. O teste cobria pouco o Normal e o Difícil | Sim: 7 células de Normal e 20 de Difícil | 23 e 27 células na faixa exata, mais 12 receitas e 32 combinações no topo das faixas |
+| 4. O topo das faixas vazava | Sim: 8 capangas (8 pontos, Fácil) davam 89% a 90%; chefe + padrão 1 abaixo, 48% a 52% | Fácil até 7 e Difícil até 13; elite e chefe valem 13; chefe 1 abaixo vale 8; capanga acompanhado vale diferente; a regra "monte pelo meio da faixa" saiu |
+| 5. A regra do herói abaixo do teto era vaga | Sim: déficit 2 saía um degrau mais difícil em 7 de 15 casos | Regra nova (déficit de 2 ou mais soma aos pontos), medida com déficits 1 a 6 |
+| 6. A busca em grade citada não tinha script | Sim | A frase saiu; os valores foram ajustados medindo, e a prova é o `tarefa3.py` |
+| 7. Contradições no texto | Sim, as cinco | Corrigidas: contagem de células, capanga 2 abaixo, Tiers dos exemplos, Reserva (nota abaixo da tabela de criaturas) e o parágrafo das faixas |
+
+Também mudou a política do herói: antes ele atacava o inimigo com mais golpe forte por ponto de Vida restante, o que o fazia gastar Ações em capangas 2 Tiers abaixo, que quase não ferem. Agora ele ataca quem tem o golpe que ele mais reduz.
+
+Faixas de vitória: as que propus primeiro (Fácil 95% ou mais, Normal 80% a 90%, Difícil 55% a 70%) tinham buracos (90% a 95% e 70% a 80%), e uma luta que caísse neles ficaria sem dificuldade. Usei faixas contíguas com os mesmos centros: Fácil 92% ou mais, Normal 75% a 92%, Difícil 50% a 75%, Mortal abaixo de 50%. **O Isaac confirmou essas faixas em 21/12/2026.**
+
+Regressão: o motor de grupo foi acrescentado no fim de `turnos.py`. A regra de diferença de Tier entrou no ataque, no dano e no Controle só quando os Tiers diferem; a desvantagem do capanga e a ação "nada" do chefe só existem nas criaturas da tarefa 3. `tarefa1.py`, `tarefa2.py` e `pe_altos.py` dão a mesma saída, número por número, de antes da tarefa 3 (semente 18), e `npm run test:unit` (o jogo 2d6) passa.
+
+Suposições: as da seção "Criaturas e encontros"; o herói de referência tem Vigor 2 e Reserva = 6 × Potência máxima + 4, como o típico; Truques não entram nas lutas de grupo.
+
+Limites conhecidos: (1) a política do herói é uma só, e a Área alcança todos os inimigos vivos; um jogador que joga pior, ou um terreno que espalha os inimigos, deixa as lutas mais duras. (2) Uma luta por vez, com Vida e Reserva cheias: lutas seguidas sem descanso são a tarefa 4. (3) Nos Tiers 2 e 3 a tabela sai um degrau mais fácil em 9 das 300 células (semente 18). (4) O Controle do herói em grupo foi medido só na abertura da luta (1 ou 2 tentativas). (5) Mais de 13 capangas do mesmo Tier saem um degrau mais fáceis que a tabela (14 capangas: 66% a 70%, contados como Mortal).
+
+**Revisão 22 (21/12/2026, atributos; integrada às tarefas 1 a 3).** O Isaac escolheu, entre 10 opções medidas, dar a cada atributo um papel na luta e fazer o custo de compra crescer (D29), e pediu que isso entrasse nas tarefas anteriores como se o núcleo tivesse nascido assim. Prova: `python3 atributos.py` (12 critérios, passa com as sementes 1 a 7, 11, 18, 99 e 123; 6000 lutas por célula no valor de um ponto, 3000 no Esforço e 2000 nas lutas, cerca de 1 minuto) e `python3 tarefa3.py` (19 critérios, refeito com as regras novas e com todos os Tiers de 1 a 10; passa com as sementes 1 a 7, 11, 18, 99 e 123). `tarefa1.py` e `tarefa2.py` dão exatamente a mesma saída: o personagem típico tem tudo em 2, então os papéis não mudam nada nele.
+
+| Regra | Decisão | Medição |
+|---|---|---|
+| Papéis dos atributos | Vigor dá Vida (Bônus de Vigor = ⌈0,25 × Dano base⌉ por ponto acima de 2), Mente dá Reserva (Potência máxima por ponto acima de 2), Presença dá Esforço (+1 por ponto acima de 2, uma vez por luta), Agilidade dá Defesa e iniciativa. O ataque usa Vigor, Mente ou Presença | Cada ponto acima de 2: +2,5 a +6,4 pontos; 3 pontos: +6,0 a +12,9; +1 no ataque: +13 |
+| Esforço | +1, +2 ou +3 (Presença 3, 4 ou 5) somado uma vez por luta depois de ver um teste próprio que falhou; fora do teto de ±4. Era 1d6 por dado (escolha do Isaac em 22/12/2026) | Acerto de 70% para 74%, 77% a 78% e 80%; crítico igual (20%). Presença 3, 4 e 5 valem +6, +8 a +10 e +13 pontos |
+| Custo crescente | Atributo: 3 × o valor novo; Perícia: o valor novo | Sobram de 26 a 186 PE de compras no fim do Tier 10 (antes: faltavam compras com 4 ou 5 PE por sessão) |
+| Corte de PE da revisão 20 | Sai | Não é mais preciso: sempre há o que comprar |
+| Herói de referência | Ataque, Agilidade e as duas Perícias no teto; os outros atributos em 2 ou menos; calibrado com o que ataca pelo Vigor | Mente e Presença na mesma faixa; contra o chefe, terminam 1,0 a 1,3 rodada antes um do outro; com elas, o `tarefa3.py` não acha célula mais difícil que a tabela |
+| Criatura padrão | Ataque −1 (era −2); capanga e chefe continuam com −2 | 1 padrão: 82% a 86%; 2 padrões 1 abaixo: 69% a 75% (com −2, 76% a 80%) |
+| Capanga 2 abaixo ao lado de inimigo que não é capanga, do mesmo Tier ou 1 abaixo | Vale ½ ponto (era 0) e fica no máximo 2 (era 4, e só com inimigo do mesmo Tier) | Chefe + 2: 14 pontos, Mortal (51% a 61%, um degrau mais fácil); elite 1 abaixo + padrão 1 abaixo + 2: 14 pontos, 42% a 54% |
+| Herói abaixo do teto | Com déficit 2 ou mais, soma o déficit inteiro, como na rev. 21; o déficit sai do atributo e leva junto o papel dele | 674 de 750 casos na faixa (90%), 11 (1%) mais difíceis que a tabela |
+| Iniciativa nas simulações | d20 + Agilidade, como a regra já dizia (antes as simulações sorteavam a ordem) | O herói, com Agilidade 2 acima da criatura, age primeiro em 62% das lutas |
+
+Tabela do `tarefa3.py` com as regras novas, em todos os Tiers de 1 a 10 (semente 18): nenhuma das 444 células sai mais difícil que a tabela; 431 caem na faixa exata, 7 saem um degrau mais fáceis e 6 pela exceção dos Tiers 2 e 3; as 12 receitas caem na faixa exata e as 37 combinações do topo nunca saem mais difíceis (45 de 356 células um degrau mais fáceis).
+
+**Correções da revisão independente da revisão 22** (22/12/2026, aprovadas pelo Isaac; cada achado conferido rodando antes de corrigir):
+
+| Achado | Conferido | Mudança |
+|---|---|---|
+| 1. Capangas 2 abaixo só valiam ½ (e tinham limite) ao lado de inimigo do mesmo Tier; ao lado de inimigo 1 Tier abaixo valiam 0 | Sim: elite 1 abaixo + padrão 1 abaixo é Difícil (13 pontos, 58% a 60%); com 12 capangas 2 abaixo continuava 13 pontos e saía 36% a 46%, Mortal | O ½ e o limite valem também com inimigo 1 Tier abaixo, e o limite caiu de 4 para 2: com 4, a diferença para 12 capangas ao lado do chefe era de só 5 a 6 pontos, perto do sorteio |
+| 2. Dois critérios do `tarefa3.py` tinham sido afrouxados para passar | Sim | Voltaram à forma original e o núcleo passa neles: ao lado do chefe, 2 capangas dão 52% a 54% e 12 dão 43% a 45% (10 sementes); a ação extra de Controle deixa o chefe abaixo de 50% sem folga (48% a 49,5%). As duas contraprovas usam 6000 lutas por célula em vez de 1500: o limite é o mesmo, a medida fica mais precisa. A margem do Controle é fina (0,5 ponto na pior semente) |
+| 3. Textos desatualizados e números sem script | Sim | Controle em grupo +4,6 (e não +5,5); a criatura tem Agilidade 2 e Perícia 1 abaixo; o ganho do Esforço está em `atributos.py` (parte F) e as referências de Mente e de Presença rodam no `tarefa3.py` |
+
+Os pontos de equilíbrio que a revisão também apontou: o Isaac escolheu em 22/12/2026 trocar os dados de Esforço pelo bônus fixo, porque o 3º ponto de Presença valia +10 a +11 (o de Vigor, +2,5 a +3,5) e o 4º não dava nada na luta. Agora o 3º vale +5,5 a +6,2 e todo ponto conta. O Vigor não mudou. Atributo abaixo de 2 continua sem custo na luta, porque fora dela já piora os testes daquele atributo.
+
+**Correções da segunda revisão independente** (22/12/2026, sobre o commit 2e0d01e; o Isaac mandou corrigir na branch; cada achado conferido com medições próprias antes de mudar, e cada furo entrou num teste do `tarefa3.py` que o pegaria):
+
+| Achado | Conferido | Mudança |
+|---|---|---|
+| 1. Grave: o orçamento só valia para herói com habilidade em Área, e a regra não dizia | Sim: sem Área, 6 capangas (Fácil) 24% a 25%; 1 elite 1 abaixo + 4 capangas (Normal) 29% a 37%. Com a Área pegando só 4 por vez, 1 padrão 1 abaixo + 5 capangas (Normal) 69% a 76% e 14 capangas 1 abaixo (Fácil) 41% a 60% | A referência tem uma Área (Potência 1 basta) que alcança todos; sem ela, ou com a Área sem alcançar todos, no máximo 3 capangas sozinhos ou 2 ao lado de outro inimigo (regra 6). Teste H: herói sem Área dentro do limite e só com a Área na Potência 1 |
+| 2. A regra do herói abaixo do teto errava para o lado perigoso quando o déficit sai do atributo | Sim: com o papel perdido junto, 7% a 8% dos casos mais difíceis (3 sementes) | Volta a regra da rev. 21 (déficit inteiro, a partir de 2): 1% a 3% mais difíceis, 90% a 92% na faixa. O teste G agora tira o papel do atributo junto com o déficit e roda nos Tiers 4, 5, 7, 9 e 10 |
+| 3. O Tier 5 não era testado e tinha luta Difícil saindo Mortal | Sim: 1 elite 1 abaixo + 1 padrão 1 abaixo, 48% no Tier 5 (57% a 62% nos Tiers 4, 6 e 7); 2 padrões 1 abaixo + 2 capangas 1 abaixo, 45% | No Tier 5, 2 inimigos que não são capangas 1 abaixo somam 1 ponto (regra 5), medido antes de adotar. O teste roda todos os Tiers de 1 a 10 |
+| 4. Depois do Tier 7 dá para comprar tudo o que pesa na luta, e os heróis voltam a ficar iguais | Sim: tudo da luta no teto custa 171 PE, e o herói tem 192 ao entrar no Tier 7; com tudo em 5, 20 de 54 lutas saem um degrau mais fáceis | Só o ajuste de dificuldade: 2 pontos a menos, fora de luta só de capangas (regra 7); 54 de 54 na faixa (teste I, com 6000 lutas por célula, porque 1 chefe 1 abaixo + 1 padrão 1 abaixo fica em 49% no Tier 8 e com 1500 lutas o sorteio o jogava abaixo do piso em metade das sementes). A frase do custo crescente foi corrigida. Um teto para a soma dos atributos fica para o Isaac decidir |
+| 5. Horda só de capangas sem limite | Sim: 7 capangas + 30 capangas 2 abaixo (7 pontos, Fácil) 84% a 92% | No máximo 4 capangas 2 abaixo junto de capangas mais fortes (regra 8; teste J). O revisor propôs 10, mas com 10 quem ataca pela Mente vence só 87% a 90% |
+| Textos 6 a 10 | Sim | Valor de cada ponto além do 3º, como usar o Esforço (o mestre diz por quanto faltou), 87 PE contra 37 (e não 28), contagem de critérios no `plano.md`, comentário do chefe no `turnos.py` |
+
+**Segunda rodada da revisão** (22/12/2026, sobre o commit 1b6bbef; veredito: pode juntar, com ressalva):
+
+- O ½ do 9º capanga errava para o lado perigoso quando falta Defesa ao herói: com 3 pontos a menos de Defesa, 12 capangas davam 41% a 47% (tabela: Difícil). Agora, se falta Defesa, todos os capangas valem 1 (regra 8), e o teste G mede também só Defesa a menos (déficits de Defesa 2 e 3).
+- A tabela do orçamento aponta para a regra 8 na linha do capanga.
+- Regra 6: a frase sobre a Área na Potência 1 estava errada (o robô do teste só usava a Área com 2 capangas vivos). O Isaac decidiu não exigir Área na criação, porque nem todo herói vai ser de ataque; o herói de Mente sem Área fica como limite conhecido, com os números do revisor.
+- Para a tarefa 4: o orçamento foi medido só com heróis que vencem atacando; faltam heróis de defesa, cura e Controle.
+
+Um ajuste a mais, que nenhum revisor pediu: com os Tiers 5, 7 e 9 no teste, 15 de 444 células saíam um degrau mais fáceis (limite: 3%), 8 delas de 12 capangas do mesmo Tier (12 pontos, Difícil, mas 79% a 82%). Em vez de afrouxar o critério, a regra 8 faz o 9º capanga do mesmo Tier em diante valer ½ numa luta só de capangas: 12 capangas passam a 10 pontos (Normal) e o limite conhecido "mais de 13 capangas saem um degrau mais fáceis" some (14 capangas: 11 pontos, Difícil, 73% a 75%). Esse desconto não se soma ao da regra 7: numa luta só de capangas, o herói com tudo no teto não tira os 2 pontos (com eles, 10 capangas saíam Fácil e o herói vencia 88% a 91%).
+
+Suposições: as da seção "Criaturas e encontros"; o valor de um ponto de Mente foi medido com o herói gastando a sobra de Reserva numa habilidade menor (a política das outras simulações só usa a Potência máxima, e com ela o primeiro ponto de Mente vale 0); a Presença usa o Esforço só nos ataques.
+
+Limites conhecidos: (1) Controle e cura (tarefa 2) foram medidos com o personagem típico, que tem tudo em 2; com os papéis, um herói de Vigor alto aguenta mais Controle e cura menos em proporção, e isso não foi medido. (2) O Esforço em testes de Perícia fora da luta não foi simulado. (3) Nos Tiers 1 a 3 o custo crescente deixa o herói real abaixo da referência por mais tempo, e a regra do déficit cobre isso.
