@@ -1,6 +1,6 @@
 # Desenho: risco antes do dado e Determinação no d20 (tarefa 3c / 8f)
 
-22/12/2026. Situação: **aguardando a aprovação do Isaac**.
+22/12/2026. Situação: **aprovado pelo Isaac em 22/12/2026**.
 
 ## Para quê
 O d20 será o único sistema (D28). O risco anunciado antes do dado e a Determinação, que vêm do 2d6, vão para ele (D30).
