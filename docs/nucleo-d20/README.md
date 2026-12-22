@@ -7,10 +7,10 @@ Estudo do sistema de regras que vai substituir o 2d6 na Mesa de RPG (D30): um n�
 ## Arquivos
 | Arquivo | Conteúdo |
 |---|---|
-| `nucleo-d20.md` | As regras (revisões 18 a 22, corrigidas a partir da 17 do claude.ai), com o teste de estresse do mundo cósmico e o registro de revisões |
+| `nucleo-d20.md` | As regras (revisões 18 a 23, corrigidas a partir da 17 do claude.ai), com o teste de estresse do mundo cósmico e o registro de revisões |
 | `auditoria-2026-12-21.md` | O que está falho: 4 falhas com número, regras que faltam, checklist do relatório |
 | `simulacao/` | Scripts Python que sustentam os números das tabelas e da auditoria |
-| `continuar.md` | Onde paramos, ordem das tarefas e o prompt para retomar |
+| `continuar.md` | Onde paramos e a próxima tarefa (retomar com `/retomar nucleo-d20`) |
 
 ## Combinado com o Isaac (não mudar sem ele pedir)
 - Os nomes de cenários que ele citou (Hunter x Hunter, Solo Leveling, Dragon Ball, Naruto) eram **só exemplos**. Nada do núcleo nem de módulo de teste se baseia neles; não criar módulo de obra existente sem pedido.
@@ -22,7 +22,7 @@ Estudo do sistema de regras que vai substituir o 2d6 na Mesa de RPG (D30): um n�
 | Jogo atual (v0.2) | Núcleo d20 |
 |---|---|
 | 2d6 + atributo; 10+ pleno, 7–9 custo, 6− falha | d20 + Atributo + Perícia + Bônus de Tier contra Dificuldade; quatro graus |
-| Risco declarado antes do dado; Determinação; ferimentos; última chance | Ainda não tem. O risco antes do dado e a Determinação vão para o d20 (D30), mas a regra ainda não foi desenhada (tarefa 8f do plano). Ferimentos e última chance: em aberto, para decidir com o Isaac se vão para o d20 |
+| Risco declarado antes do dado; Determinação; ferimentos; última chance | Risco e Determinação desde a rev. 23 (D31). Ferimentos e última chance: em aberto, para decidir com o Isaac se vão para o d20 |
 | Módulo de poder: energia, usos, custo pessoal | Reserva única de energia, renomeada pelo módulo; habilidades em blocos |
 | Módulo de progressão: níveis, marcos | Pontos de Evolução por sessão e avanço de Tier por Marco |
 | Módulo de letalidade (vida 6, 4 ou 6) | Vida por Tier (25 a 469) e a linha "quanto a morte e a falha doem" da ficha de módulo |

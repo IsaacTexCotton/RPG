@@ -84,3 +84,17 @@ Observação sobre o item 3: o jogo do repositório é solo (um herói), então 
 | Errata datada | não |
 
 Resumo após a tarefa 3: 8 cumprem (simulação por Tier-chave, valor de +1, empilhamento, custo dos poderes, nenhum efeito encerra a luta, tabela por nível de criaturas, inimigos, chefes), 1 em parte (curva topo/base), 4 não (encontros por descanso, riqueza, playtest, errata), 2 não se aplicam.
+
+## Para a tarefa 4 (achados abertos que vieram das tarefas 1 a 3c)
+- Todas as medições da tarefa 3 são de uma luta com Vida e Reserva cheias: 3 lutas Normais sem descanso não foram medidas.
+- O orçamento foi medido só com heróis que vencem atacando: faltam heróis de defesa, cura e Controle.
+- Controle e cura (tarefa 2) foram medidos com o personagem típico (tudo em 2); medir com os papéis dos atributos.
+- O primeiro ponto de Mente só aparece quando a sobra de Reserva vai numa habilidade menor; o Esforço fora da luta não foi simulado.
+- Nos Tiers 1 a 3 o herói real fica abaixo da referência por mais tempo (87 PE contra 37); a regra do déficit cobre isso.
+- Nos Tiers 2 e 3 o orçamento sai até um degrau mais fácil (9 de 300 células na semente 18); aceito e escrito como regra.
+- A regra do herói abaixo do teto erra para o lado perigoso em 1% a 3% dos casos, quase todos com déficit 1.
+- A política do herói nas simulações é uma só; um jogador pior acha as lutas mais duras. Conferir no playtest.
+- O Controle do herói em grupo vale pouco (até +3,6 pontos); mais forte que isso é mudança de regra a medir.
+- Efeito extra (até 54,3%) e Controle acima da Potência mínima (até 54,1%) estão a cerca de 1 ponto do limite de 55%.
+- Risco e Determinação (rev. 23): não medidos com desafio de outro Tier, tentativas seguidas e testes por descanso.
+

@@ -1,6 +1,6 @@
 # Núcleo d20 coringa
 
-> Exportado do documento "Núcleo d20 coringa" do claude.ai (revisão 17) em 21/12/2026 e corrigido aqui nas **revisões 18 a 22** (ver "Registro de revisões" no fim). A versão deste arquivo vale como referência no repositório; o documento ao vivo do claude.ai ainda está na revisão 17 e precisa ser atualizado pelo Isaac. Os números vêm de `simulacao/` (`base.py`, `turnos.py`, `tarefa1.py`, `tarefa2.py`, `tarefa3.py`, `atributos.py`).
+> Exportado do documento "Núcleo d20 coringa" do claude.ai (revisão 17) em 21/12/2026 e corrigido aqui nas **revisões 18 a 23** (ver "Registro de revisões" no fim). A versão deste arquivo vale como referência no repositório; o documento ao vivo do claude.ai ainda está na revisão 17 e precisa ser atualizado pelo Isaac. Os números vêm de `simulacao/` (`base.py`, `turnos.py`, `tarefa1.py`, `tarefa2.py`, `tarefa3.py`, `atributos.py`, `risco.py`).
 
 ## Visão geral e princípios
 
@@ -70,7 +70,7 @@ Um 20 natural sobe o grau em um nível; um 1 natural desce em um nível (nunca a
 
 **Vantagem e desvantagem:** role 2d20 e use o maior (vantagem) ou o menor (desvantagem). Não acumulam: no máximo uma de cada, e uma anula a outra.
 
-**Esforço** (revisão 22; bônus fixo escolhido pelo Isaac em 22/12/2026). Uma vez por luta ou cena, depois de ver que um teste próprio de ataque ou de Perícia falhou, o personagem soma o Esforço ao total: +1 com Presença 3, +2 com Presença 4 e +3 com Presença 5 (os pontos acima de 2). O mestre diz por quanto o teste falhou, e o jogador decide se usa o Esforço; se não usar, não perde. Ele não vale em testes de resistência nem muda a Defesa, e o 1 natural continua falha. Medição (`atributos.py`, parte F): contra a criatura padrão, o acerto do herói de referência na luta passa de 70% a 71% para 74% a 75% com +1, 77% a 78% com +2 e 80% com +3, e o crítico não muda (20%). Antes era 1d6 por dado, com 1 dado na Presença 3 ou 4 e 2 na Presença 5: o 4º ponto não dava nada na luta e o 3º dava demais (+10 a +11 pontos de vitória, contra +2,5 a +3,5 do Vigor).
+**Esforço** (revisão 22; bônus fixo escolhido pelo Isaac em 22/12/2026). Uma vez por luta ou cena, depois de ver que um teste próprio de ataque, ou um teste de risco controlado (ver Risco antes do dado), falhou, o personagem soma o Esforço ao total: +1 com Presença 3, +2 com Presença 4 e +3 com Presença 5 (os pontos acima de 2). O mestre diz por quanto o teste falhou, e o jogador decide se usa o Esforço; se não usar, não perde. Ele não vale em testes de resistência nem muda a Defesa, e o 1 natural continua falha. Medição (`atributos.py`, parte F): contra a criatura padrão, o acerto do herói de referência na luta passa de 70% a 71% para 74% a 75% com +1, 77% a 78% com +2 e 80% com +3, e o crítico não muda (20%). Antes era 1d6 por dado, com 1 dado na Presença 3 ou 4 e 2 na Presença 5: o 4º ponto não dava nada na luta e o 3º dava demais (+10 a +11 pontos de vitória, contra +2,5 a +3,5 do Vigor).
 
 **Iniciativa e arredondamento.** Em combate, cada um rola d20 + Agilidade. Age primeiro quem tem o maior total, e o empate vai para quem tem mais Agilidade. Toda conta de dano ou cura arredonda para cima.
 
@@ -105,6 +105,46 @@ Toda duração em "turnos" conta os turnos de quem sofre o efeito (ver Controle 
 - **Sucesso:** a ação funciona como descrito.
 - **Falha:** a ação não funciona e o mestre impõe um custo ou complicação leve.
 - **Falha crítica:** a ação falha e o mestre impõe uma consequência séria, registrada no Livro de consequências.
+
+## Risco antes do dado e Determinação
+
+Revisão 23 (D30 e D31). Vale em todo teste que **não é ataque nem resistência a Controle**, dentro ou fora de luta. Antes do dado, o mestre declara o **risco** (controlado, arriscado ou desesperado) e a **consequência**. No desesperado, o jogador pode mudar de ideia antes de rolar.
+
+**Graus.** No risco controlado, os graus são os do Teste básico. No arriscado e no desesperado há cinco degraus: falha crítica, falha, **sucesso com custo**, sucesso e sucesso crítico. Sucesso com custo é passar por menos de 5 (do total igual à Dificuldade até Dificuldade + 4): a ação funciona e a consequência anunciada para o custo acontece. O 20 natural sobe um degrau e o 1 natural desce um.
+
+**Consequências** (o dano usa o Dano base do Tier do desafio; o mestre escolhe o tipo, o tamanho vem da tabela):
+
+| Risco | Na falha | No sucesso com custo |
+|---|---|---|
+| Controlado | Complicação leve ou 1 segmento de relógio | (não existe) |
+| Arriscado | 1 × Dano base, 2 segmentos ou perda de item | 1 segmento ou complicação |
+| Desesperado | 2 × Dano base, 3 segmentos ou captura | 1 × Dano base ou 2 segmentos |
+
+- **Falha crítica:** a consequência da falha e um registro no Livro de consequências. O registro fica mesmo que a Determinação suba o grau.
+- Ferimentos e última chance não fazem parte do núcleo (em aberto). O que acontece com 0 de Vida segue o módulo.
+
+**Determinação.** Só em risco arriscado ou desesperado. Depois do dado, 1 ponto sobe um degrau: no máximo um por teste, e nunca acima de sucesso. O máximo vem da linha "Quanto a morte e a falha doem" da ficha de módulo: **leve 3, normal 2 (o padrão), brutal 1**. Um descanso longo devolve 1 ponto; o respiro não devolve.
+
+**Determinação e Esforço** nunca valem no mesmo teste: o Esforço fica nos ataques e nos testes de risco controlado.
+
+**Medição** (`risco.py`, conta exata; herói típico contra desafio do próprio Tier, dificuldade Normal):
+
+| Tiers | Chance de passar | Falha crítica / falha / custo / sucesso / crítico (risco alto) |
+|---|---|---|
+| 1 e 5 a 10 | 65% | 5 / 30 / 25 / 25 / 15 |
+| 2 a 4 | 60% | 5 / 35 / 25 / 25 / 10 |
+
+Vida perdida por teste, em % da Vida cheia, sem e com 1 ponto de Determinação:
+
+| Dificuldade | Arriscado | Desesperado |
+|---|---|---|
+| Normal | 4,6 a 6,2 → 0,6 a 0,9 | 12,5 a 16,4 → 5,3 a 6,9 |
+| Difícil | 7,9 a 10,3 → 2,0 a 3,1 | 19,1 a 25,0 → 9,9 a 13,1 |
+| Extremo | 11,2 a 14,7 → 5,3 a 6,9 | 23,7 a 31,0 → 16,5 a 21,6 |
+
+Nenhum teste do próprio Tier leva o herói de Vida cheia a 0. Um ponto de Determinação corta mais da metade da perda no teste Normal, então é forte: os máximos (3, 2, 1) são ponto de partida, a ajustar no jogo.
+
+Suposições: herói típico (tudo em 2, como na tarefa 2); o ponto é gasto só quando evita Vida ou custo; relógios, itens e captura não entram na conta. Não foi medido: desafio de Tier diferente do herói, várias tentativas seguidas e quantos testes há por descanso (tarefa 4).
 
 ## Tiers de poder
 
@@ -419,7 +459,7 @@ Um módulo é esta ficha preenchida; ela cobre um cenário e não pode alterar a
 | Efeitos proibidos |  |
 | Limitações extras do mundo |  |
 | Marco de avanço de cada Tier |  |
-| Quanto a morte e a falha doem |  |
+| Quanto a morte e a falha doem (leve, normal ou brutal: Determinação 3, 2 ou 1) |  |
 
 **Regras especiais do mundo** (de 3 a 5, cada uma em uma frase, sem exceções escondidas)
 
@@ -584,3 +624,5 @@ Um ajuste a mais, que nenhum revisor pediu: com os Tiers 5, 7 e 9 no teste, 15 d
 Suposições: as da seção "Criaturas e encontros"; o valor de um ponto de Mente foi medido com o herói gastando a sobra de Reserva numa habilidade menor (a política das outras simulações só usa a Potência máxima, e com ela o primeiro ponto de Mente vale 0); a Presença usa o Esforço só nos ataques.
 
 Limites conhecidos: (1) Controle e cura (tarefa 2) foram medidos com o personagem típico, que tem tudo em 2; com os papéis, um herói de Vigor alto aguenta mais Controle e cura menos em proporção, e isso não foi medido. (2) O Esforço em testes de Perícia fora da luta não foi simulado. (3) Nos Tiers 1 a 3 o custo crescente deixa o herói real abaixo da referência por mais tempo, e a regra do déficit cobre isso.
+
+**Revisão 23 (22/12/2026, risco antes do dado e Determinação; tarefa 3c).** Decisões do Isaac (D30, D31): Determinação e Esforço separados por tipo de teste; Determinação e sucesso com custo só nos riscos arriscado e desesperado. Regra na seção "Risco antes do dado e Determinação"; o Esforço passa a valer nos ataques e nos testes de risco controlado. O motor de lutas não muda, porque os ataques não mudam. Verificações: 8 critérios novos em `regras.py` e 5 em `risco.py`.

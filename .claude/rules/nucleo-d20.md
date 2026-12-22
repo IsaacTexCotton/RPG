@@ -12,6 +12,7 @@ Os scripts rodam de dentro de `docs/nucleo-d20/simulacao/`.
 | Faixas de vitória (`FAIXAS`) | `tarefa3.py`, `atributos.py` |
 | Motor ou fichas (o resto de `turnos.py`) | `tarefa3.py`, `tarefa2.py`, `atributos.py`, `pe_altos.py` |
 | `base.py` | `tarefa1.py`, `tarefa2.py`, `tarefa3.py`, `atributos.py`, `pe_altos.py` |
+| Risco e Determinação (`risco.py`) | `risco.py` |
 | Um script | ele mesmo |
 | Na dúvida | os cinco |
 
