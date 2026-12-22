@@ -11,7 +11,7 @@ Mesa de RPG: RPG de mesa solo em português em que o Claude é o mestre. A pági
 
 ## Onde o código engana
 - O artefato publicado é a referência (D11) e só muda pelo repositório (D23). Publicar: `/publicar`, só quando o Isaac pedir.
-- `docs/nucleo-d20/` é um estudo (D20): não muda `app/` nem `docs/regras.md`.
+- `docs/nucleo-d20/` ainda é estudo (D20): não muda `app/` nem `docs/regras.md`. O jogo vai ser só d20 (D28, D30), mas pôr o d20 no motor é a tarefa 8g do `docs/plano.md`, sem data, e o 2d6 só sai na 8i.
 - Regras de cada parte carregam sozinhas ao mexer nela (`.claude/rules/`). Termos do jogo: `CONTEXT.md`.
 - Retomar uma frente: `/retomar <frente>`, que lê só a ficha `continuar.md` dela.
 
