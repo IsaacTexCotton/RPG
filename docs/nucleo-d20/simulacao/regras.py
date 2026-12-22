@@ -6,6 +6,7 @@ quem prova que a regra é boa é o tarefa3.py. Regra nova ou furo corrigido ganh
 Rodar de dentro de simulacao/:  python3 regras.py
 """
 import copy, random
+import turnos
 from turnos import *
 
 T = Teste()
@@ -49,6 +50,8 @@ T.ok(pontos(7, C(7, 7) + C(5, 4)) == 7 and pontos(7, C(7, 7) + C(5, 5)) is None 
 print("\n=== Herói abaixo do teto ===")
 T.ok(heroi_ref(6, 2, 0)['hpmax'] == heroi_ref(6)['hpmax'] - 2 * bonus_vigor(6),
      "o déficit de ataque sai do atributo: o herói de Vigor perde a Vida junto")
+T.ok(heroi_ref(6, 2, 0, ataque='M')['en'] < heroi_ref(6, ataque='M')['en'], "o herói de Mente com déficit perde a Reserva junto")
+T.ok(heroi_ref(6, 2, 0, ataque='P')['esforco'] == heroi_ref(6, ataque='P')['esforco'] - 2, "o herói de Presença com déficit perde o Esforço junto")
 T.ok(heroi_ref(6, 0, 2)['agi'] == teto_ap(6) - 2, "o déficit de Defesa sai da Agilidade (iniciativa junto)")
 
 print("\n=== Garantias do motor ===")
@@ -59,17 +62,33 @@ T.ok(a == b, "d20() sorteia a mesma sequência que random.randint(1, 20)")
 def usa_assinatura(me, ot): return dict(tipo='atq', P=1, uso='assinatura')
 def usa_assinatura_grupo(me, vivos): return dict(tipo='atq', P=1, uso='assinatura', alvo=0)
 
-# As fichas são montadas uma vez por célula e reaproveitadas: nenhuma luta pode alterar a original.
+# As fichas são montadas uma vez por célula e reaproveitadas: nenhuma luta pode alterar a original. Os dois lados usam
+# Controle, metade das lutas para na 1ª rodada (as condições ainda estão ativas) e a conferência é depois de cada luta.
+def intacto(lutar, fichas, n=100):
+    antes = copy.deepcopy(fichas)
+    for i in range(n):
+        lutar(1 if i % 2 else 200)
+        if fichas != antes: return False
+    return True
+
 random.seed(2)
 heroi = heroi_ref(7)
 inimigos = [criatura(7, 'chefe'), criatura(7), criatura(7, 'capanga')]
-antes = copy.deepcopy((heroi, inimigos))
-for pol in (heroi_grupo, heroi_controle('Atordoado', 5), heroi_controle('Lento', 1), usa_assinatura_grupo):
-    for _ in range(20): luta(heroi, inimigos, pol)
-T.ok((heroi, inimigos) == antes, "uma luta em grupo não altera as fichas originais")
-a, b = novo(7), novo(7); antes = copy.deepcopy((a, b))
-for pol in (pol_atq, faz_controle('Preso', 3), usa_assinatura):
-    for _ in range(20): duelo2(a, b, pol, pol)
-T.ok((a, b) == antes, "um duelo não altera as fichas originais")
+inimigos[0]['pol'] = faz_controle('Lento', 1, 99)
+inimigos[1]['pol'] = usa_assinatura
+T.ok(all(intacto(lambda r: luta(heroi, inimigos, pol, max_rod=r), (heroi, inimigos))
+         for pol in (heroi_grupo, heroi_controle('Atordoado', 5), heroi_controle('Lento', 1, 9), usa_assinatura_grupo)),
+     "uma luta em grupo não altera as fichas originais")
+a, b = novo(7), novo(7)
+T.ok(all(intacto(lambda r: duelo2(a, b, pol, pol, max_rod=r), (a, b))
+         for pol in (pol_atq, faz_controle('Preso', 3, 9), usa_assinatura)),
+     "um duelo não altera as fichas originais")
+
+# O atalho de "sem condição" vale só quando nenhum dos dois tem condição: a do alvo também conta.
+me, ot = novo(7), novo(7); ot['dfn'] = me['atk'] + 12
+sorteio = turnos.d20; turnos.d20 = lambda: 10
+sem = rolar_ataque(me, ot)[1]; ot['cond'] = {'Preso': 3}; com = rolar_ataque(me, ot)[1]
+turnos.d20 = sorteio
+T.ok((sem, com) == (1, 2), "a condição do alvo conta mesmo quando quem ataca não tem nenhuma")
 
 T.fim()

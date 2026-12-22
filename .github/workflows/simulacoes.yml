@@ -29,8 +29,11 @@ jobs:
       - uses: actions/checkout@v7
       - run: python3 regras.py
       - run: python3 tarefa1.py
+        if: success() || failure()
       - run: python3 tarefa2.py
+        if: success() || failure()
       - run: python3 pe_altos.py
+        if: success() || failure()
 
   sementes:
     name: Semente ${{ matrix.semente }}

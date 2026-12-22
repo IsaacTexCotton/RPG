@@ -10,7 +10,7 @@ Mede o que a revisão 22 promete:
   F) Esforço (+1, +2 ou +3, 1 vez por luta): quanto sobe o acerto do herói contra a criatura padrão, sem mudar o crítico.
 O orçamento completo (300 células, receitas, multidões, déficit) fica em tarefa3.py, que já usa as regras da rev. 22.
 
-Rodar de dentro de simulacao/:  python3 atributos.py [semente]     (cerca de 1 minuto)
+Rodar de dentro de simulacao/:  python3 atributos.py [semente]     (cerca de 30 segundos)
 """
 import random, statistics, sys, math
 from turnos import *
