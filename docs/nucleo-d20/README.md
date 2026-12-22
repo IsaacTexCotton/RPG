@@ -2,7 +2,7 @@
 
 Estudo de um segundo sistema de regras para a Mesa de RPG: um núcleo d20 fixo, mais uma ficha de módulo de uma página por cenário. Objetivo do Isaac: "o melhor núcleo possível" para que o Claude mestre qualquer cenário sem quebrar nada e com progressão satisfatória.
 
-**Estado: o Isaac decidiu que o jogo vai usar o d20 (D28 em `../decisoes.md`), mas a troca no app ainda não tem data.** Até lá o núcleo continua em estudo, o 2d6 (`../regras.md`, v0.2) segue no jogo e nada aqui mexe em `app/engine.js`.
+**Estado: o d20 será o único sistema do jogo (D28 e D30 em `../decisoes.md`), mas a troca no app ainda não tem data.** Até lá o núcleo continua em estudo, o 2d6 (`../regras.md`, v0.2) segue no jogo e nada aqui mexe em `app/engine.js`. O 2d6 só sai depois que o d20 for aprovado nas sessões de teste.
 
 ## Arquivos
 | Arquivo | Conteúdo |
@@ -22,10 +22,10 @@ Estudo de um segundo sistema de regras para a Mesa de RPG: um núcleo d20 fixo, 
 | Jogo atual (v0.2) | Núcleo d20 |
 |---|---|
 | 2d6 + atributo; 10+ pleno, 7–9 custo, 6− falha | d20 + Atributo + Perícia + Bônus de Tier contra Dificuldade; quatro graus |
-| Risco declarado antes do dado; Determinação; ferimentos; última chance | Não tem. É a maior diferença a decidir |
+| Risco declarado antes do dado; Determinação; ferimentos; última chance | Ainda não tem. O risco antes do dado e a Determinação vão para o d20 (D30), mas a regra ainda não foi desenhada (tarefa 8f do plano) |
 | Módulo de poder: energia, usos, custo pessoal | Reserva única de energia, renomeada pelo módulo; habilidades em blocos |
 | Módulo de progressão: níveis, marcos | Pontos de Evolução por sessão e avanço de Tier por Marco |
 | Módulo de letalidade (vida 6, 4 ou 6) | Vida por Tier (25 a 469) e a linha "quanto a morte e a falha doem" da ficha de módulo |
 | Fatos, fios abertos, relógios, diário | Livro de consequências com regra do eco |
 
-Decidido (D28): o jogo vai usar o d20. Continua em aberto, para decidir com o Isaac: o 2d6 sai do jogo ou fica como opção na Sessão Zero, e o que acontece com as campanhas já começadas no 2d6. Isso muda o `engine.js` e os testes.
+Decidido (D28 e D30): o d20 será o único sistema; o 2d6 sai quando o d20 for aprovado nas sessões de teste. Continua em aberto, para decidir com o Isaac: o que acontece com as campanhas já começadas no 2d6. A troca muda o `engine.js` e os testes (tarefa 8g do plano).
