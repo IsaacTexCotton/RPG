@@ -21,12 +21,12 @@ Estado em 22/12/2026. O núcleo está em `nucleo-d20.md` (**revisão 22**). **Ta
 - A Área que não alcança todos foi medida na segunda revisão de 22/12: o orçamento agora supõe a Área alcançando todos e dá o limite de capangas do herói sem Área (regra 6). O herói usa uma política só; um jogador pior acha as lutas mais duras. Vale conferir no playtest.
 - A regra do herói abaixo do teto (déficit inteiro a partir de 2, com o papel do atributo perdido junto) erra para o lado perigoso em 1% a 3% dos casos, quase todos com déficit 1.
 - A política do herói nas simulações (Área com 2 capangas ou 3 inimigos; alvo pela ameaça por ponto de Vida) é uma só; um jogador que joga pior acha as lutas mais duras.
-- O Controle do herói em grupo vale pouco (no máximo +4,6 pontos na rev. 22); se o Isaac quiser o Controle mais forte no jogo solo, isso é uma mudança de regra a medir.
+- O Controle do herói em grupo vale pouco (no máximo +3,6 pontos na semente 18 da rev. 22; de 2 a 8 em 11 sementes); se o Isaac quiser o Controle mais forte no jogo solo, isso é uma mudança de regra a medir.
 
 ## Achados das tarefas 1 e 2 (já tratados na tarefa 3)
 - **PE sem uso nos Tiers 9 e 10** (auditoria, achado 5): 32 PE por Tier, mas só 22 e 15 têm o que comprar. Atinge o foco atual (Tiers 6 a 10). Resolvido na rev. 20 com a opção C e **substituído na rev. 22 pelo custo crescente** (D29): sempre sobra o que comprar (26 a 186 PE no fim do Tier 10), e toda sessão volta a dar PE. A tarefa 4 não precisa mais de recompensa para sessões sem PE.
 - **O herói montado ao máximo vence o típico do mesmo Tier em 84–85%** (achado 10 da auditoria). **Resolvido na tarefa 3:** o Isaac escolheu o montado ao máximo como referência (D27).
-- O Controle foi medido só em duelo (45% a 53%). **Medido em grupo na tarefa 3:** o herói ganha no máximo +4,6 pontos (+5,5 na rev. 21); inimigos que tentam Atordoar o herói tiram até 20 (14 na rev. 21).
+- O Controle foi medido só em duelo (45% a 53%). **Medido em grupo na tarefa 3:** o herói ganha no máximo +3,6 pontos (+5,5 na rev. 21); inimigos que tentam Atordoar o herói tiram até 19 (14 na rev. 21).
 - Efeito extra (até 54,3%) e Controle acima da Potência mínima (até 54,1%) estão a cerca de 1 ponto do limite de 55%.
 - O documento do claude.ai continua na revisão 17; a cópia do repositório é a 22.
 
@@ -51,5 +51,5 @@ Contexto: estou construindo um núcleo d20 "coringa" (regras fixas + uma ficha d
 
 Combinados: os nomes de cenários que citei (HxH, Solo Leveling, Dragon Ball, Naruto) eram só exemplos; não crie módulo de obra existente. Parâmetros de campanha (modo, letalidade, Tier inicial, foco) dependem de como o jogador pedir. Foco atual: mundo cósmico abstrato (Tiers 6 a 10). Núcleo primeiro, módulos depois. O jogo é solo: um herói contra grupos.
 
-Tarefa: faça a próxima tarefa aberta de docs/nucleo-d20/continuar.md (a 3c, que vem antes da 4). Para cada regra nova ou alterada: escreva em nucleo-d20.md, rode a simulação e só dê a tarefa por pronta quando o teste da tabela passar, registrando os números e as suposições. Atualize auditoria-2026-12-21.md (estado de cada falha), CHANGELOG.md (seção "Não publicado") e o estado no docs/plano.md. Respostas em português do Brasil, simples e diretas, sem afirmar nada sem número ou justificativa. Faça commit numa branch e pare ao terminar a tarefa para eu revisar.
+Tarefa: faça a próxima tarefa aberta de docs/nucleo-d20/continuar.md (a 3c, que vem antes da 4). Para cada regra nova ou alterada: escreva em nucleo-d20.md, ponha a verificação em simulacao/regras.py, rode a simulação (quando rodar o quê: .claude/rules/nucleo-d20.md) e só dê a tarefa por pronta quando o teste da tabela passar, registrando os números e as suposições. Atualize auditoria-2026-12-21.md (estado de cada falha), CHANGELOG.md (seção "Não publicado") e o estado no docs/plano.md. Respostas em português do Brasil, simples e diretas, sem afirmar nada sem número ou justificativa. Faça commit numa branch e pare ao terminar a tarefa para eu revisar.
 ```

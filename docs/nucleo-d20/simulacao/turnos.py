@@ -28,8 +28,10 @@ def novo(t):
     c.update(cond={}, imune=set(), precisao=0, usos=set())
     return c
 
+_SEM_COND = dict(atk=0, dfn=0, desv=False, perde_acao=False)
 def efeito_cond(c):
     """Soma os efeitos das condições ativas de c."""
+    if not c['cond']: return _SEM_COND
     e = dict(atk=0, dfn=0, desv=False, perde_acao=False)
     for nome in c['cond']:
         f = CONDICOES[nome][2]
@@ -43,9 +45,13 @@ def teto(x):
 
 def rolar_ataque(me, ot, extra=0, truque=0, desv_extra=False, vant=False):
     """Um ataque: d20 + ataque + bônus circunstanciais (com teto) + Truque (fora do teto) contra a Defesa passiva base."""
-    em, eo = efeito_cond(me), efeito_cond(ot)
-    circ = teto(extra + em['atk'] - eo['dfn']) + truque  # eo['dfn'] é negativo: ajuda quem ataca
-    desv = desv_extra or em['desv'] or (REG['esgotamento'] and me['en'] <= 0)
+    if me['cond'] or ot['cond']:
+        em, eo = efeito_cond(me), efeito_cond(ot)
+        circ = teto(extra + em['atk'] - eo['dfn']) + truque  # eo['dfn'] é negativo: ajuda quem ataca
+        desv = desv_extra or em['desv'] or (REG['esgotamento'] and me['en'] <= 0)
+    else:
+        circ = (teto(extra) if extra else 0) + truque
+        desv = desv_extra or (REG['esgotamento'] and me['en'] <= 0)
     if ot['t'] - me['t'] >= 2: desv = True               # regra de diferença de Tier (só em grupo: no duelo os Tiers são iguais)
     if me.get('desv_sempre'): desv = True                # capanga: ataca sempre com desvantagem (tarefa 3)
     n1, n2 = d20(), d20()
@@ -119,6 +125,9 @@ def turno(me, ot, pol):
     me['turns'] += 1
     if REG['escudo'] == 'expira': me['sh'] = 0
     acao = pol(me, ot)
+    if not me['cond']:
+        executar(me, ot, acao)
+        return ot['hp'] <= 0
     if not efeito_cond(me)['perde_acao']:
         executar(me, ot, acao)
     for nome in list(me['cond']):                         # fim do turno: conta a duração
@@ -130,6 +139,7 @@ def duelo2(a, b, pol_a, pol_b, max_rod=120):
     a, b = dict(a), dict(b)
     a['cond'], b['cond'] = dict(a['cond']), dict(b['cond'])
     a['imune'], b['imune'] = set(a['imune']), set(b['imune'])
+    a['usos'], b['usos'] = set(a['usos']), set(b['usos'])
     ordem = [(a, b, pol_a, 'a'), (b, a, pol_b, 'b')]
     if random.random() < .5: ordem.reverse()
     for r in range(1, max_rod + 1):
@@ -139,7 +149,8 @@ def duelo2(a, b, pol_a, pol_b, max_rod=120):
 
 def vit2(t, pol_a, pol_b, n=6000, ajusta_a=None, ajusta_b=None):
     ga = ajusta_a or (lambda c: c); gb = ajusta_b or (lambda c: c)
-    r = [duelo2(ga(novo(t)), gb(novo(t)), pol_a, pol_b)[0] for _ in range(n)]
+    a, b = ga(novo(t)), gb(novo(t))
+    r = [duelo2(a, b, pol_a, pol_b)[0] for _ in range(n)]
     return 100 * sum(1 for x in r if x == 'a') / n
 
 # ---------- políticas ----------
@@ -308,13 +319,15 @@ def heroi_controle(cond, P, tentativas=2):
     return pol
 
 def vit_grupo(heroi_fn, inimigos_fn, n=3000, pol_h=heroi_grupo, pol_i=None):
-    """% de vitória do herói, rodadas médias e Vida média que sobra nas vitórias."""
+    """% de vitória do herói, rodadas médias e Vida média que sobra nas vitórias.
+    heroi_fn e inimigos_fn são chamadas uma só vez, e todas as lutas usam as mesmas fichas: não sorteie nada nelas."""
     v = 0; rods = []; sobra = []
+    heroi, inimigos = heroi_fn(), inimigos_fn()
     for _ in range(n):
-        ok, r, f = luta(heroi_fn(), inimigos_fn(), pol_h, pol_i)
+        ok, r, f = luta(heroi, inimigos, pol_h, pol_i)
         v += ok; rods.append(r)
         if ok: sobra.append(f)
-    return 100 * v / n, statistics.mean(rods), (statistics.mean(sobra) if sobra else 0.0)
+    return 100 * v / n, sum(rods) / n, (math.fsum(sobra) / len(sobra) if sobra else 0.0)
 
 # ---------- herói de referência e criaturas (tarefa 3) ----------
 # Herói de referência (escolha do Isaac em 21/12/2026): o montado ao máximo, com Atributo e Perícia de ataque e de

@@ -237,7 +237,7 @@ Medições (6000 lutas por célula, 1 contra 1, quem usa o Controle e depois ata
 | Preso (3) | — | 49,4% | 52,8% | 50,2% | 51,1% |
 | Atordoado (5) | — | — | 52,5% | 51,6% | 50,7% |
 
-Nenhuma passa de 55% (o maior valor em 8 sementes foi 53,1%), e nenhuma Potência acima do mínimo passa de 55% (maior: 54,1%, dentro do erro de amostragem de cerca de ±1 ponto). Chance de o Controle pegar entre iguais (Tiers 4, 7 e 10): Lento 50% a 55%, Desorientado 55% a 60%, Preso 60% a 65%, Atordoado 70% a 75%: quanto mais cara a condição, mais segura. Com o conjurador 1 Tier abaixo: 45%, 50%, 55% e 65%; com 2 abaixo (alvo com vantagem): 16%, 20%, 25% e 36%. Em grupo, no jogo solo, o Controle vale ainda menos para o herói (no máximo +4,6 pontos; ver Criaturas e encontros).
+Nenhuma passa de 55% (o maior valor em 8 sementes foi 53,1%), e nenhuma Potência acima do mínimo passa de 55% (maior: 54,1%, dentro do erro de amostragem de cerca de ±1 ponto). Chance de o Controle pegar entre iguais (Tiers 4, 7 e 10): Lento 50% a 55%, Desorientado 55% a 60%, Preso 60% a 65%, Atordoado 70% a 75%: quanto mais cara a condição, mais segura. Com o conjurador 1 Tier abaixo: 45%, 50%, 55% e 65%; com 2 abaixo (alvo com vantagem): 16%, 20%, 25% e 36%. Em grupo, no jogo solo, o Controle vale ainda menos para o herói (no máximo +3,6 pontos; ver Criaturas e encontros).
 
 ### Cura
 
@@ -332,8 +332,8 @@ Sem os papéis, os três seriam o mesmo herói (contra o chefe no Tier 10: 62%, 
 
 **Ação extra do chefe.** No fim de cada rodada, o chefe faz mais uma ação, que **não causa dano nem impõe condição**: escudo, Movimento ou uma ordem (chamar capangas só vale se eles já estiverem no orçamento). Esse turno extra não conta a duração das condições, e o Atordoado tira só a Ação do turno principal.
 
-- A ação extra mexe pouco na vitória (sem ela, 62% a 65%; com o escudo, 58% a 65%). Ela existe para o chefe não ficar parado quando é atordoado e para a luta ter movimento: dura 8 a 10 rodadas, contra 5 a 7 de um duelo.
-- Se a ação extra causasse dano, o chefe ficaria Mortal (29% a 33%); se impusesse Controle no herói, também ficaria Mortal (44% a 49%; o maior valor em 10 sementes foi 49,5%, com 6000 lutas por célula). Por isso ela não ataca.
+- A ação extra mexe pouco na vitória (sem ela, 61% a 65%; com o escudo, 57% a 68%). Ela existe para o chefe não ficar parado quando é atordoado e para a luta ter movimento: dura 8 a 10 rodadas, contra 5 a 7 de um duelo.
+- Se a ação extra causasse dano, o chefe ficaria Mortal (30% a 32%); se impusesse Controle no herói, também ficaria Mortal (45% a 48%; o maior valor em 11 sementes foi 49,2%, com 24 000 lutas por célula). Por isso ela não ataca.
 
 **Orçamento de ameaça.** Some os pontos de cada inimigo, pelo papel e por quantos Tiers ele está abaixo do herói:
 
@@ -375,8 +375,8 @@ Por que o capanga vale diferente sozinho e acompanhado: sozinhos, os capangas ca
 
 **Controle em grupo** (no duelo: 45% a 53%). No jogo solo, a Ação do herói é o recurso mais caro:
 
-- O herói que abre com Controle ganha no máximo 4,6 pontos (Desorientado no chefe). Contra elite e capangas ele perde até 15 pontos, porque a Ação valia mais derrubando capangas.
-- Inimigos que usam Controle no herói quase sempre o ajudam (gastam a Ação deles). A exceção é um grupo tentando Atordoar: 2 padrões 1 Tier abaixo tiram até 20 pontos (72% para 52%).
+- O herói que abre com Controle ganha no máximo 3,6 pontos (Desorientado no chefe; em 11 sementes o maior ganho varia de 2 a 8). Contra elite e capangas ele perde até 17 pontos, porque a Ação valia mais derrubando capangas.
+- Inimigos que usam Controle no herói quase sempre o ajudam (gastam a Ação deles). A exceção é um grupo tentando Atordoar: 2 padrões 1 Tier abaixo tiram até 19 pontos (69% para 50%).
 - Nenhum lado muda a vitória numa faixa inteira (25 pontos).
 
 **Suposições das medições:** o herói ataca em Área (metade do dano, custo +1, uma rolagem por alvo, todos os inimigos vivos ao alcance) quando há 2 capangas ou 3 inimigos vivos (o herói sem Área da regra 6 derruba capangas com o ataque básico); senão usa a habilidade mais forte no inimigo cujo golpe ele mais reduz (golpe forte do inimigo × fração da Vida dele que um golpe do herói tira); ninguém gasta o último ponto de energia; o Esforço é usado na primeira falha que ele vira acerto; a iniciativa é d20 + Agilidade, uma rolagem para o herói e uma por papel de inimigo (os do mesmo papel agem juntos); a regra de diferença de Tier vale em grupo (2 abaixo: desvantagem e metade do dano; 3 ou mais: sem dano e Controle falha). A Área que alcança todos e a política única do herói podem favorecer o herói; um jogador que joga pior acha as lutas mais duras.

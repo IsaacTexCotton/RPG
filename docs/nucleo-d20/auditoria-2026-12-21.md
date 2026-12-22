@@ -52,7 +52,7 @@ Observação sobre o item 3: o jogo do repositório é solo (um herói), então 
 - ~~**Ação por turno** (módulo 6 do relatório)~~ **escrito na rev. 19** (1 Ação, 1 Movimento, ações livres, sem reações).
 - ~~**Controle e condições** (9)~~ **escrito na rev. 19**: 4 condições com números, teste do alvo, teto de duração (3 turnos; 2 para a que tira a Ação) e imunidade na cena. Vitória de quem usa Controle: 45% a 53% (maior em 8 sementes: 53,1%). O atordoamento de 5 rodadas da auditoria não existe mais.
 - ~~**Cura**~~ **escrita na rev. 19**: ⌈Dano base × Potência ÷ 3⌉, menor que o golpe forte do inimigo em todos os Tiers. Simulada: Potência máxima vence 42% a 52%. A fórmula antiga (× Multiplicador) dava 74% a 78% para a Potência 1.
-- ~~**Criaturas e grupo, orçamento de ameaça, chefes**~~ **escrito na rev. 21**: herói de referência, criatura padrão por Tier, papéis, ação extra do chefe, orçamento em pontos, multidões, herói abaixo do teto, Controle em grupo (+4,6 pontos no máximo para o herói na rev. 22; +5,5 na rev. 21). A revisão independente achou 7 problemas na primeira versão (2 graves); todos conferidos e corrigidos (ver o registro da revisão 21 no núcleo).
+- ~~**Criaturas e grupo, orçamento de ameaça, chefes**~~ **escrito na rev. 21**: herói de referência, criatura padrão por Tier, papéis, ação extra do chefe, orçamento em pontos, multidões, herói abaixo do teto, Controle em grupo (+3,6 pontos no máximo para o herói na rev. 22, semente 18; +5,5 na rev. 21). A revisão independente achou 7 problemas na primeira versão (2 graves); todos conferidos e corrigidos (ver o registro da revisão 21 no núcleo).
 - **Encontros por descanso** (10): não declarado. (tarefa 4)
 - ~~**Empilhamento de bônus** (16)~~ **escrito na rev. 19**: teto de ±4 nos bônus circunstanciais, Truque de fora, vantagem separada. A Precisão da rev. 17 (+2 por +1 de custo, até 2 vezes) vencia 63% sozinha e foi trocada por +2 por +2 de custo, uma vez (51% a 53%).
 - **Itens e tesouro** (13): não existem. (tarefa 4)
@@ -74,7 +74,7 @@ Observação sobre o item 3: o jogo do repositório é solo (um herói), então 
 | Classes com papel nos três pilares | não se aplica (não há classes) |
 | Marcial e conjurador comparados | não se aplica |
 | Custo de cada poder comparado ao ataque básico | sim em duelo (ataque +0,125 × Dano base por ponto; Defesa, Controle, cura, Esgotamento e Assinatura medidos nas rev. 18 e 19) |
-| Nenhum efeito encerra luta com um teste | sim (rev. 19 em duelo: nada passa de 55%; rev. 21 em grupo: o Controle de nenhum lado muda a vitória em 25 pontos; o herói ganha no máximo +4,6 na rev. 22) |
+| Nenhum efeito encerra luta com um teste | sim (rev. 19 em duelo: nada passa de 55%; rev. 21 em grupo: o Controle de nenhum lado muda a vitória em 25 pontos; o herói ganha no máximo +3,6 na rev. 22) |
 | Orçamento de ameaça e papéis de inimigo | sim (rev. 21) |
 | Chefes com ações extras ou lacaios | sim (rev. 21: ação extra sem dano; capangas entram no orçamento) |
 | Encontros por descanso declarados | não |

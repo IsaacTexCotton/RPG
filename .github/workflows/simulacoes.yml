@@ -1,0 +1,50 @@
+name: Simulações do núcleo d20
+
+# A rodada completa: tarefa3.py e atributos.py em 11 sementes, em paralelo, e os outros scripts na semente padrão.
+# Roda em todo push que muda os scripts, em qualquer ramo. Quando rodar o quê: .claude/rules/nucleo-d20.md.
+on:
+  push:
+    paths:
+      - "docs/nucleo-d20/simulacao/**.py"
+      - ".github/workflows/simulacoes.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: simulacoes-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: docs/nucleo-d20/simulacao
+
+jobs:
+  uma-vez:
+    name: Regras e scripts de uma semente
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 regras.py
+      - run: python3 tarefa1.py
+        if: success() || failure()
+      - run: python3 tarefa2.py
+        if: success() || failure()
+      - run: python3 pe_altos.py
+        if: success() || failure()
+
+  sementes:
+    name: Semente ${{ matrix.semente }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        semente: [18, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 tarefa3.py ${{ matrix.semente }}
+      - run: python3 atributos.py ${{ matrix.semente }}
+        if: success() || failure()
