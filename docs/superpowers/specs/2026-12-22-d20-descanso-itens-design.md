@@ -27,7 +27,7 @@ Dizer quantas lutas o herói aguenta por descanso, dar ao jogo itens clássicos 
 
 ## Regras
 
-Onde está **(proposta)**, a ideia é minha e o Isaac ainda não decidiu.
+Onde está **(proposta)**, a ideia foi minha; o Isaac aprovou junto com o desenho em 22/12/2026.
 
 ### Descanso
 - Entre dois descansos longos há **3 respiros**. Cada um devolve **75% da Vida máxima e a Reserva inteira** (troca os 25% de Reserva de hoje). Um respiro cabe entre uma luta e a seguinte; cai a regra de um por cena **(proposta)**.
@@ -117,7 +117,7 @@ Herói de referência, política única, 1500 a 8000 casos por célula. Poção 
 - **De pé após 1 / 3 / 4 / 6 lutas Normais, sem item** (Tiers 1 a 10): 83% a 86% / 57% a 60% / 47% a 50% / 0% a 1%. Com 2 testes arriscados antes de cada luta: 82% a 84% / 53% a 56% / 40% a 44% / 0%.
 - **Determinação** no começo do ciclo 2, 1 ou 0 (4 lutas, 2 testes em cada): 39% a 43%, 36% a 39%, 30% a 36%.
 - **Reserva:** o herói que ataca usa 2,0 a 3,8 habilidades por luta. O que só usa Controle chega a 5,1 contra o chefe.
-- **Só o herói com par, 4 lutas:** comum 63% a 67%, raro 71% a 79%, lendário 86% a 88%. Poções de cura (1, 2, 3): 65% a 67%, 78% a 79%, 88% a 89%.
+- **Só o herói com par, 4 lutas:** comum 63% a 67%, raro 71% a 79%, lendário 86% a 88%. Poções de cura com o herói **sem** arma e armadura (1, 2, 3 poções): 65% a 67%, 78% a 79%, 88% a 89%.
 - **Os dois lados com par, 4 lutas:** comum 40% a 42% (Tiers 1 a 6), raro 34% a 36% (Tiers 7, 8 e 10).
 - **Mesmo grau dos dois lados** (Tiers 4, 7, 10): os grupos ficam na faixa da tabela ou a 1 ponto dela.
 - **Herói atrás** (12 encontros, Tiers 4, 5, 7, 10, somando 2 ou 4): 65% a 96% na faixa; no máximo 6% mais duros.
