@@ -75,7 +75,13 @@ tres = [valor[t][k] - 50 for t in (4, 6, 10) for k in ('Vigor 2→5', 'Mente 2�
 T.ok(min(um) >= 1 and max(um) <= max(atq) + TOL,
      f"cada ponto acima de 2 em Vigor, Mente (gastando a sobra) ou Presença vale de {min(um):+.1f} a {max(um):+.1f} pontos: mais que nada e não mais que +1 no ataque ({min(atq):+.1f} a {max(atq):+.1f})")
 T.ok(min(tres) >= 5, f"3 pontos acima de 2 em qualquer um deles valem de {min(tres):+.1f} a {max(tres):+.1f} pontos: a escolha se sente na luta")
-pres = {t: [valor[t][k] - 50 for k in ('Presença 2→3 (Esforço +1)', 'Presença 2→4 (Esforço +2)', 'Presença 2→5 (Esforço +3)')] for t in (4, 6, 10)}
+# O passo do 4º e do 5º ponto é a diferença entre duas medidas e fica perto do limite de 1,5 (o 4º vale cerca de 4 e o 5º cerca de
+# 2,9, medidos com 400 mil lutas): com as 6000 lutas da tabela, a semente 9 dava 0,9 por sorteio. Estas células são medidas à parte, com semente
+# própria, para a tabela e os outros critérios não mudarem.
+N_PASSO = 48000
+random.seed(SEMENTE * 1000 + 11)
+pres = {t: [espelho(t, 'V', dict(P=p), N_PASSO) - 50 for p in (3, 4, 5)] for t in (4, 6, 10)}
+print(f"  Presença 3, 4 e 5 com {N_PASSO} lutas (Tiers 4/6/10): " + " | ".join(" ".join(f"{v:+.1f}" for v in pres[t]) for t in (4, 6, 10)))
 passo = [pres[t][i + 1] - pres[t][i] for t in (4, 6, 10) for i in (0, 1)]
 T.ok(min(passo) >= 1.5, f"todo ponto de Presença conta na luta: o 4º e o 5º somam de {min(passo):+.1f} a {max(passo):+.1f} pontos cada (rev. 22, Esforço fixo)")
 
