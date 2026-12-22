@@ -13,7 +13,7 @@ ruído de sorteio: com 1500 lutas, 2 desvios dão 2,6 pontos perto de 50%.
 Uma célula "erra para o lado seguro" quando a luta sai um degrau mais fácil que a tabela (o mestre esperava pior).
 O que nunca pode acontecer é a luta sair mais difícil que a tabela.
 
-Rodar de dentro de simulacao/:  python3 tarefa3.py [semente] [V|M|P]     (cerca de 1 minuto com 4 núcleos; usa todos os que houver)
+Rodar de dentro de simulacao/:  python3 tarefa3.py [semente] [V|M|P]     (cerca de 40 segundos com 4 núcleos; usa todos os que houver)
 Com M ou P, tudo roda com a referência que ataca pela Mente ou pela Presença (as criaturas continuam as mesmas).
 """
 import random, statistics, sys, os, zlib
@@ -28,6 +28,7 @@ T = Teste()
 N = 1500
 TOL = 3            # 2 desvios com 1500 lutas perto de 50% = 2,6 pontos
 N_PRECISO = 6000   # rev. 22: lutas por célula nas contraprovas do limite de capangas e da ação extra do chefe, e no herói com tudo no teto
+N_CHEFE_CTRL = 24000   # a ação extra de Controle fica em 48,4% no Tier 4, perto do limite de 50%: com 6000 lutas reprovava por sorteio
 TIERS = (1, 2, 3, 4, 5, 6, 7, 8, 9, 10)   # rev. 22 (revisão de 22/12): todos os Tiers
 IDX = {n: i for i, n in enumerate(NOMES)}
 
@@ -86,6 +87,55 @@ def mede_pol(lista, n=N, bloco=0):
     jobs = [(c, t, m, n, zlib.crc32(repr((SEMENTE, bloco, c, t, m)).encode())) for c, t, m in lista]
     with Pool(os.cpu_count() or 1) as p: res = p.map(_job_pol, jobs, chunksize=2)
     return {(c, t, m): r for (c, t, m), r in zip(lista, res)}
+
+# ---------- blocos E e F: chefe e Controle. Cada célula é (Tier, composição, variante, lutas) ----------
+def extra_ctrl(me, ot):
+    for cond in ('Atordoado', 'Preso', 'Desorientado', 'Lento'):
+        P = CONDICOES[cond][0]
+        if P <= me['P'] and cond not in ot['cond'] and cond not in ot['imune'] and me['en'] - custo(P) >= 1:
+            return dict(tipo='controle', P=P, cond=cond)
+    return dict(tipo='nada')
+
+def inim_ctrl(cond, P):
+    def pol(me, h):
+        if cond not in h['cond'] and cond not in h['imune'] and me['en'] - custo(P) >= 1:
+            return dict(tipo='controle', P=P, cond=cond)
+        return atq_max(me, h)
+    return pol
+
+EXTRAS = {'escudo': extra_escudo, 'nada': acao_nada, 'dano': atq_max, 'ctrl': extra_ctrl}   # ação extra do chefe
+
+def _job_ef(args):
+    """variantes: ('base',); ('extra', nome em EXTRAS); ('atordoa_chefe', tira as duas ações?, tentativas);
+    ('heroi_ctrl', condição, tentativas); ('inim_ctrl', condição)."""
+    t, comp, var, n, semente = args
+    random.seed(semente)
+    tipo = var[0]; kw = {}
+    ini = lambda: monta(t, comp)
+    REG['atordoado_tira_extra'] = tipo == 'atordoa_chefe' and var[1]
+    if tipo == 'extra':
+        def ini():
+            c = criatura(t, 'chefe'); c['pol_extra'] = EXTRAS[var[1]]; return [c]
+    elif tipo == 'atordoa_chefe':
+        kw['pol_h'] = heroi_controle('Atordoado', 5, var[2])
+    elif tipo == 'heroi_ctrl':
+        kw['pol_h'] = heroi_controle(var[1], CONDICOES[var[1]][0], var[2])
+    elif tipo == 'inim_ctrl':
+        P = CONDICOES[var[1]][0]
+        def ini():
+            L = monta(t, comp)
+            for c in L:
+                if c['papel'] != 'capanga': c['pol'] = inim_ctrl(var[1], P)
+            return L
+    r = vit_grupo(lambda: heroi_ref(t), ini, n, **kw)
+    REG['atordoado_tira_extra'] = False
+    return r
+
+def mede_ef(lista):
+    """lista de (t, comp, variante, lutas). Semente por célula, como nos outros blocos. Devolve {(t, comp, variante): (% de vitória, rodadas, sobra)}."""
+    jobs = [(t, c, v, n, zlib.crc32(repr((SEMENTE, 'ef', t, c, v)).encode())) for t, c, v, n in lista]
+    with Pool(os.cpu_count() or 1) as p: res = p.map(_job_ef, jobs, chunksize=1)
+    return {(t, c, v): r for (t, c, v, n), r in zip(lista, res)}
 
 def linha(comp, res, tiers):
     """Julga cada Tier. Nos Tiers 2 e 3 a regra do núcleo aceita um degrau mais fácil."""
@@ -228,60 +278,49 @@ if __name__ == '__main__':
     T.ok(max(xd.values()) < 75, f"sem a desvantagem, 6 capangas deixariam de ser Fácil ({max(xd.values()):.1f}%): a ficha do capanga diz que ele ataca com desvantagem")
 
     # ------------------------------------------------------------- E) chefe e ação extra
-    random.seed(SEMENTE * 1000 + 5)
     print(f"\n=== E) Chefe: ação extra no fim da rodada que não causa dano (escudo) ===")
-    def chefe_var(t, extra):
-        c = criatura(t, 'chefe'); c['pol_extra'] = extra; return c
-    def vit_chefe(t, extra, n=N): return vit_grupo(lambda: heroi_ref(t), lambda: [chefe_var(t, extra)], n)
-    def extra_ctrl(me, ot):
-        for cond in ('Atordoado', 'Preso', 'Desorientado', 'Lento'):
-            P = CONDICOES[cond][0]
-            if P <= me['P'] and cond not in ot['cond'] and cond not in ot['imune'] and me['en'] - custo(P) >= 1:
-                return dict(tipo='controle', P=P, cond=cond)
-        return dict(tipo='nada')
-    ch = {t: vit_chefe(t, extra_escudo) for t in TIERS}
+    chefe = (('chefe', 0, 1),)
+    res = mede_ef([(t, chefe, ('extra', 'escudo'), N) for t in TIERS]
+                  + [(t, chefe, ('extra', e), n) for e, n in (('nada', N_PRECISO), ('dano', N_PRECISO), ('ctrl', N_CHEFE_CTRL)) for t in (4, 7, 10)]
+                  + [(t, chefe, ('atordoa_chefe', duas, k), N) for duas in (False, True) for t in (4, 7, 10) for k in (1, 2)])
+    ch = {t: res[(t, chefe, ('extra', 'escudo'))] for t in TIERS}
     print("  chefe do núcleo (Vida 1,2 x, Reserva 2 x, ação extra = escudo): " + " ".join(f"T{t}: {x[0]:4.1f}% ({x[1]:.1f} rodadas)" for t, x in ch.items()))
-    sem = {t: vit_chefe(t, acao_nada, N_PRECISO)[0] for t in (4, 7, 10)}     # rev. 22: contraprovas com 6000 lutas
-    dano = {t: vit_chefe(t, atq_max, N_PRECISO)[0] for t in (4, 7, 10)}
-    ctrl = {t: vit_chefe(t, extra_ctrl, N_PRECISO)[0] for t in (4, 7, 10)}
+    sem, dano, ctrl = ({t: res[(t, chefe, ('extra', e))][0] for t in (4, 7, 10)} for e in ('nada', 'dano', 'ctrl'))
     print("  mesma Vida, sem ação extra:                    " + " ".join(f"T{t}: {v:4.1f}%" for t, v in sem.items()))
     print("  ação extra que causa dano (contraprova):       " + " ".join(f"T{t}: {v:4.1f}%" for t, v in dano.items()))
     print("  ação extra de Controle no herói (contraprova): " + " ".join(f"T{t}: {v:4.1f}%" for t, v in ctrl.items()))
+    random.seed(SEMENTE * 1000 + 5)
     duelo_r = {t: statistics.mean([duelo2(novo(t), novo(t), pol_atq, pol_atq)[1] for _ in range(300)]) for t in TIERS if t >= 4}
     T.ok(all(ch[t][1] > duelo_r[t] for t in duelo_r), "a luta contra o chefe dura mais que um duelo entre iguais (Tiers 4 a 10)")
     T.ok(max(dano.values()) < 50 and max(ctrl.values()) < 50,
          f"ação extra que causa dano ({max(dano.values()):.1f}%) ou que aplica Controle ({max(ctrl.values()):.1f}%) deixa o chefe Mortal: por isso a ação extra não ataca")
-    REG['atordoado_tira_extra'] = True
-    at2 = {t: max(vit_grupo(lambda: heroi_ref(t), lambda: [criatura(t, 'chefe')], N, pol_h=heroi_controle('Atordoado', 5, k))[0] for k in (1, 2)) for t in (4, 7, 10)}
-    REG['atordoado_tira_extra'] = False
-    at1 = {t: max(vit_grupo(lambda: heroi_ref(t), lambda: [criatura(t, 'chefe')], N, pol_h=heroi_controle('Atordoado', 5, k))[0] for k in (1, 2)) for t in (4, 7, 10)}
+    at1, at2 = ({t: max(res[(t, chefe, ('atordoa_chefe', duas, k))][0] for k in (1, 2)) for t in (4, 7, 10)} for duas in (False, True))
     print("  herói atordoa o chefe (só a ação principal se perde): " + " ".join(f"T{t}: {v:4.1f}%" for t, v in at1.items()))
     print("  contraprova, se o Atordoado tirasse as duas ações:   " + " ".join(f"T{t}: {v:4.1f}%" for t, v in at2.items()))
 
     # ------------------------------------------------------------- F) Controle em grupo
-    random.seed(SEMENTE * 1000 + 6)
     print(f"\n=== F) Controle em grupo (no duelo: 45% a 53%). Melhor de 1 ou 2 tentativas na abertura ===")
     CENAS = {'1 chefe': (('chefe', 0, 1),), '1 elite + 2 capangas': (('elite', 0, 1), ('capanga', 0, 2)),
              '2 padrões 1 abaixo': (('padrao', 1, 2),), '1 padrão': (('padrao', 0, 1),)}
     ganho_h = []; perda_i = []
-    def inim_ctrl(cond, P):
-        def pol(me, h):
-            if cond not in h['cond'] and cond not in h['imune'] and me['en'] - custo(P) >= 1:
-                return dict(tipo='controle', P=P, cond=cond)
-            return atq_max(me, h)
-        return pol
-    def com(c, pol): c['pol'] = pol; return c
+    conds = ('Lento', 'Desorientado', 'Preso', 'Atordoado')
+    lista = []
+    for comp in CENAS.values():
+        for t in (4, 10):
+            lista.append((t, comp, ('base',), N))
+            for cond in conds:
+                lista += [(t, comp, ('heroi_ctrl', cond, k), N) for k in (1, 2)]
+                if CONDICOES[cond][0] <= pmax(t - max(a for _, a, _ in comp)): lista.append((t, comp, ('inim_ctrl', cond), N))
+    res = mede_ef(lista)
     for nome, comp in CENAS.items():
         for t in (4, 10):
-            base = vit_grupo(lambda: heroi_ref(t), lambda: monta(t, comp), N)[0]
+            base = res[(t, comp, ('base',))][0]
             h = []; i = []
-            for cond in ('Lento', 'Desorientado', 'Preso', 'Atordoado'):
-                P = CONDICOES[cond][0]
-                v = max(vit_grupo(lambda: heroi_ref(t), lambda: monta(t, comp), N, pol_h=heroi_controle(cond, P, k))[0] for k in (1, 2))
+            for cond in conds:
+                v = max(res[(t, comp, ('heroi_ctrl', cond, k))][0] for k in (1, 2))
                 h.append(v); ganho_h.append(v - base)
-                if P <= pmax(t - max(a for _, a, _ in comp)):
-                    w = vit_grupo(lambda: heroi_ref(t), lambda: [com(c, inim_ctrl(cond, P)) if c['papel'] != 'capanga' else c for c in monta(t, comp)], N)[0]
-                    i.append(w); perda_i.append(base - w)
+                w = res.get((t, comp, ('inim_ctrl', cond)))
+                if w is not None: i.append(w[0]); perda_i.append(base - w[0])
                 else: i.append(None)
             print(f"  T{t:2d} {nome:22s} sem Controle {base:5.1f}% | herói usa L/D/P/A: " + " ".join(f"{v:5.1f}" for v in h)
                   + " | inimigos usam no herói: " + " ".join('  -  ' if w is None else f"{w:5.1f}" for w in i))

@@ -6,7 +6,7 @@ Scripts em Python 3 puro (só biblioteca padrão). Rode **de dentro desta pasta*
 cd docs/nucleo-d20/simulacao
 python3 regras.py    # confere as regras do orçamento e as garantias do motor, sem simulação (20 critérios, menos de 1 s)
 python3 atributos.py # rev. 22: papéis dos atributos e custo crescente (12 critérios, cerca de 20 s)
-python3 tarefa3.py   # rev. 21, refeito na rev. 22: criaturas, papéis, orçamento de ameaça, multidões, chefe, Controle em grupo, herói sem Área, herói com tudo no teto e hordas (19 critérios, cerca de 1 minuto com 4 núcleos)
+python3 tarefa3.py   # rev. 21, refeito na rev. 22: criaturas, papéis, orçamento de ameaça, multidões, chefe, Controle em grupo, herói sem Área, herói com tudo no teto e hordas (19 critérios, cerca de 40 segundos com 4 núcleos)
 python3 tarefa2.py   # rev. 19: Controle, cura, Esgotamento, Assinatura, empilhamento de bônus (21 critérios, cerca de 30 s)
 python3 tarefa1.py   # rev. 18: escudo, avanço de Tier, Potência 1, calibragem (14 critérios, passa ou falha)
 python3 audit.py     # rev. 17: diferença de Tier 3+, solo contra grupo, Controle, escudo, PE
@@ -29,6 +29,8 @@ python3 cosmic2.py   # calibragem do mundo cósmico (Tiers 6 a 10)
 | `cosmic2.py` | Calibra o crescimento do Dano nos Tiers altos (1,2 / 1,3 / 1,4 por Tier). |
 | `audit.py`, `audit2.py` | Auditoria de 21/12/2026 na rev. 17 (ver `../auditoria-2026-12-21.md`). Não refletem a rev. 18. |
 | `combat.py`, `gap.py`, `variants.py`, `grid.py`, `grid2.py` | Primeiras calibragens do núcleo (curva de Tier, Truque, custos). Mantidos como histórico. |
+
+A rodada completa (11 sementes) roda no GitHub, no fluxo `.github/workflows/simulacoes.yml`. Quando rodar o quê: `.claude/rules/nucleo-d20.md`.
 
 Regras:
 - Os números das tabelas do núcleo (`../nucleo-d20.md`) e os dos scripts precisam bater. Mudou uma tabela, rode o script e atualize os dois.
