@@ -25,7 +25,7 @@ Estado em 21/12/2026. O núcleo está em `nucleo-d20.md` (**revisão 22**). **Ta
 ## Achados das tarefas 1 e 2 (já tratados na tarefa 3)
 - **PE sem uso nos Tiers 9 e 10** (auditoria, achado 5): 32 PE por Tier, mas só 22 e 15 têm o que comprar. Atinge o foco atual (Tiers 6 a 10). Resolvido na rev. 20 com a opção C e **substituído na rev. 22 pelo custo crescente** (D29): sempre sobra o que comprar (26 a 186 PE no fim do Tier 10), e toda sessão volta a dar PE. A tarefa 4 não precisa mais de recompensa para sessões sem PE.
 - **O herói montado ao máximo vence o típico do mesmo Tier em 84–85%** (achado 10 da auditoria). **Resolvido na tarefa 3:** o Isaac escolheu o montado ao máximo como referência (D27).
-- O Controle foi medido só em duelo (45% a 53%). **Medido em grupo na tarefa 3:** o herói ganha no máximo +5,5 pontos; inimigos que tentam Atordoar o herói tiram até 14 (até 20 na rev. 22).
+- O Controle foi medido só em duelo (45% a 53%). **Medido em grupo na tarefa 3:** o herói ganha no máximo +4,6 pontos (+5,5 na rev. 21); inimigos que tentam Atordoar o herói tiram até 20 (14 na rev. 21).
 - Efeito extra (até 54,3%) e Controle acima da Potência mínima (até 54,1%) estão a cerca de 1 ponto do limite de 55%.
 - O documento do claude.ai continua na revisão 17; a cópia do repositório é a 22.
 

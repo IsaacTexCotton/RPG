@@ -1,10 +1,10 @@
 # Mudanças
 
 ## Não publicado
-- **Núcleo d20, revisão 22 (atributos; só documentação, o motor e a página não mudaram).** Escolha do Isaac (D29), integrada às tarefas 1 a 3 em `docs/nucleo-d20/nucleo-d20.md`, com `simulacao/atributos.py` (10 critérios) e `tarefa3.py` refeito (14 critérios):
+- **Núcleo d20, revisão 22 (atributos; só documentação, o motor e a página não mudaram).** Escolha do Isaac (D29), integrada às tarefas 1 a 3 em `docs/nucleo-d20/nucleo-d20.md`, com `simulacao/atributos.py` (11 critérios) e `tarefa3.py` refeito (14 critérios):
   - Cada atributo tem um papel na luta: Vigor dá Vida, Mente dá Reserva, Presença dá dados de Esforço (1d6 depois de ver um teste que falhou), Agilidade dá Defesa e iniciativa. Só contam os pontos acima de 2, então o personagem típico não muda e `tarefa1.py` e `tarefa2.py` dão a mesma saída.
   - Custo crescente: Atributo custa 3 × o valor novo, Perícia o valor novo. Sempre sobra o que comprar no Tier 10, e sai o corte de PE da revisão 20 (D26).
-  - Criaturas recalibradas (D27 revista): padrão e elite atacam com −1; capanga 2 Tiers abaixo ao lado de inimigo do mesmo Tier vale ½; o herói abaixo do teto soma o déficit menos 1. As simulações passam a usar a iniciativa d20 + Agilidade.
+  - Criaturas recalibradas (D27 revista): padrão e elite atacam com −1; capanga 2 Tiers abaixo ao lado de inimigo que não é capanga, do mesmo Tier ou 1 abaixo, vale ½ e fica no máximo 2 (correção da revisão independente: antes, ao lado de inimigo 1 Tier abaixo, valia 0 e uma luta Difícil saía Mortal); o herói abaixo do teto soma o déficit menos 1. As simulações passam a usar a iniciativa d20 + Agilidade.
   - Os heróis de referência que atacam por Vigor, Mente e Presença caem na faixa pedida e jogam diferente; sem os papéis eles seriam o mesmo herói.
 - **Núcleo d20, revisão 21 (tarefa 3; só documentação, o motor e a página não mudaram).** Criaturas e grupo para o jogo solo, em `docs/nucleo-d20/nucleo-d20.md`, com `simulacao/tarefa3.py` (14 critérios, passa com 10 sementes). Refeita depois de uma revisão independente, que achou 2 furos graves (multidões de elites 2 Tiers abaixo baratas demais; desvantagem do capanga escondida) e 5 menores:
   - Herói de referência: o montado ao máximo (escolha do Isaac, D27). Criatura padrão = a referência com ataque −2 e Defesa −3, com tabela por Tier.

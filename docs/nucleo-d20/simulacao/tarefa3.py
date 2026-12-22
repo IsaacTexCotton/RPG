@@ -13,7 +13,8 @@ ruído de sorteio: com 1500 lutas, 2 desvios dão 2,6 pontos perto de 50%.
 Uma célula "erra para o lado seguro" quando a luta sai um degrau mais fácil que a tabela (o mestre esperava pior).
 O que nunca pode acontecer é a luta sair mais difícil que a tabela.
 
-Rodar de dentro de simulacao/:  python3 tarefa3.py [semente]     (cerca de 1 minuto com 4 núcleos; usa todos os que houver)
+Rodar de dentro de simulacao/:  python3 tarefa3.py [semente] [V|M|P]     (cerca de 1 minuto com 4 núcleos; usa todos os que houver)
+Com M ou P, tudo roda com a referência que ataca pela Mente ou pela Presença (as criaturas continuam as mesmas).
 """
 import random, statistics, sys, os, zlib
 from multiprocessing import Pool
@@ -21,10 +22,12 @@ from turnos import *
 
 confere_tabelas()
 SEMENTE = int(sys.argv[1]) if len(sys.argv) > 1 else 18
+REG['ataque_ref'] = sys.argv[2] if len(sys.argv) > 2 else 'V'   # rev. 22: 'M' ou 'P' roda tudo com a referência que ataca pela Mente ou pela Presença
 random.seed(SEMENTE)
 T = Teste()
 N = 1500
 TOL = 3            # 2 desvios com 1500 lutas perto de 50% = 2,6 pontos
+N_PRECISO = 6000   # rev. 22: lutas por célula nas contraprovas do limite de capangas e da ação extra do chefe
 TIERS = (1, 2, 3, 4, 6, 8, 10)
 IDX = {n: i for i, n in enumerate(NOMES)}
 
@@ -130,10 +133,11 @@ if __name__ == '__main__':
     }
     TOPO = {   # composições mistas perto do limite de cima de cada faixa (7, 10 e 13 pontos) e logo acima do Difícil
         'Fácil':   [(('capanga', 0, 7),), (('elite', 1, 1),), (('padrao', 1, 1), ('capanga', 0, 1)),
-                    (('padrao', 1, 1), ('capanga', 1, 2)), (('capanga', 1, 14),), (('padrao', 1, 1), ('capanga', 2, 12))],
+                    (('padrao', 1, 1), ('capanga', 1, 2)), (('capanga', 1, 14),), (('padrao', 1, 1), ('capanga', 2, LIMITE_CAPANGA_2))],
         'Normal':  [(('capanga', 0, 10),), (('padrao', 1, 1), ('capanga', 0, 5)), (('elite', 1, 1), ('capanga', 0, 4)),
                     (('chefe', 1, 1),), (('chefe', 1, 1), ('capanga', 0, 2)), (('elite', 1, 1), ('capanga', 0, 3), ('capanga', 1, 1)),
-                    (('capanga', 1, 20),), (('padrao', 1, 1), ('capanga', 1, 8))],
+                    (('capanga', 1, 20),), (('padrao', 1, 1), ('capanga', 1, 8)), (('elite', 1, 1), ('capanga', 2, LIMITE_CAPANGA_2)),
+                    (('chefe', 1, 1), ('capanga', 2, LIMITE_CAPANGA_2))],
         'Difícil': [(('elite', 0, 1),), (('padrao', 0, 1), ('capanga', 0, 4)), (('elite', 1, 1), ('padrao', 1, 1)),
                     (('padrao', 1, 2), ('capanga', 0, 1)), (('capanga', 0, 13),), (('padrao', 0, 1), ('capanga', 2, LIMITE_CAPANGA_2)),
                     (('elite', 1, 1), ('capanga', 0, 8)), (('chefe', 1, 1), ('capanga', 0, 4)),
@@ -141,7 +145,8 @@ if __name__ == '__main__':
         'Mortal':  [(('padrao', 0, 1), ('capanga', 0, 5)), (('chefe', 0, 1), ('capanga', 0, 1)), (('elite', 1, 2),),
                     (('padrao', 0, 1), ('padrao', 1, 1)), (('elite', 1, 1), ('chefe', 1, 1)), (('padrao', 1, 3),),
                     (('chefe', 1, 1), ('padrao', 1, 1)), (('elite', 0, 1), ('capanga', 2, LIMITE_CAPANGA_2)),
-                    (('chefe', 0, 1), ('capanga', 2, LIMITE_CAPANGA_2))],
+                    (('chefe', 0, 1), ('capanga', 2, LIMITE_CAPANGA_2)), (('elite', 1, 1), ('padrao', 1, 1), ('capanga', 2, LIMITE_CAPANGA_2)),
+                    (('elite', 1, 1), ('padrao', 1, 1), ('capanga', 2, 1))],
     }
     todas = [c for v in RECEITAS.values() for c in v] + [c for v in TOPO.values() for c in v]
     tc = (1, 4, 6, 8, 10)
@@ -167,8 +172,11 @@ if __name__ == '__main__':
     lista += [((('padrao', 3, 6),), t) for t in (4, 7, 10)]
     MULT = ((2, (12, 20, 30)), (1, (16, 20, 24)), (0, (12, 14, 16)))
     lista += [((('capanga', a, n),), t) for a, ns in MULT for n in ns for t in (4, 7, 10)]
-    lista += [(((x, 0, 1), ('capanga', 2, n)), t) for x in ('padrao', 'chefe') for n in (4, 8, 12) for t in (4, 7, 10)]
     res = mede_lote(lista, bloco=4)
+    # rev. 22: as lutas que provam o limite de capangas medem com 6000 lutas (erro de cerca de ±1,3 ponto), porque a
+    # diferença que o critério pede (5 pontos) fica perto do ruído de 1500 lutas
+    lista_lim = [(((x, 0, 1), ('capanga', 2, n)), t) for x in ('padrao', 'chefe') for n in (LIMITE_CAPANGA_2, 8, 12) for t in (4, 7, 10)]
+    res.update(mede_lote(lista_lim, n=N_PRECISO, bloco=4))
     g = lambda c, t: res[(c, t, (0, 0))]
     acima = {p: [g(((p, -1, 1),), t)[0] for t in (1, 2, 4, 6, 8, 9)] for p in ('padrao', 'elite', 'chefe', 'capanga')}
     for p, xs in acima.items(): print(f"  1 {p:7s} 1 Tier acima, Tiers 1/2/4/6/8/9: " + " ".join(f"{v:5.1f}" for v in xs))
@@ -188,11 +196,9 @@ if __name__ == '__main__':
     for x in ('padrao', 'chefe'):
         for n in (LIMITE_CAPANGA_2, 8, 12):
             c = ((x, 0, 1), ('capanga', 2, n)); lim[(x, n)] = [g(c, t)[0] for t in (4, 7, 10)]
-            dentro = n <= LIMITE_CAPANGA_2
-            print(f"  1 {x:6s} + {n:2d} capangas 2 abaixo ({f'dentro do limite: {pts(10, c)} pts' if dentro else 'fora do limite'}): " + " ".join(f"T{t}:{v:5.1f}" for t, v in zip((4, 7, 10), lim[(x, n)])))
+            print(f"  1 {x:6s} + {n:2d} capangas 2 abaixo ({'dentro do limite de ' + str(LIMITE_CAPANGA_2) if n <= LIMITE_CAPANGA_2 else 'fora do limite'}): " + " ".join(f"T{t}:{v:5.1f}" for t, v in zip((4, 7, 10), lim[(x, n)])))
     L2 = LIMITE_CAPANGA_2
-    T.ok(min(lim[('padrao', 12)]) < min(lim[('padrao', L2)]) - 5,
-         f"junto de um inimigo do mesmo Tier, capangas 2 abaixo pesam além de {L2} (ao lado de um padrão: {min(lim[('padrao', L2)]):.1f}% com {L2}, {min(lim[('padrao', 12)]):.1f}% com 12): por isso o limite de {L2}")
+    T.ok(min(lim[('chefe', 12)]) < min(lim[('chefe', L2)]) - 5, f"junto de um chefe do mesmo Tier, capangas 2 abaixo pesam além de {L2} ({min(lim[('chefe', L2)]):.1f}% com {L2}, {min(lim[('chefe', 12)]):.1f}% com 12): por isso o limite de {L2}")
     random.seed(SEMENTE * 1000 + 4)
     def sem_desv(t):
         L = [criatura(t, 'capanga') for _ in range(6)]
@@ -216,16 +222,16 @@ if __name__ == '__main__':
         return dict(tipo='nada')
     ch = {t: vit_chefe(t, extra_escudo) for t in TIERS}
     print("  chefe do núcleo (Vida 1,2 x, Reserva 2 x, ação extra = escudo): " + " ".join(f"T{t}: {x[0]:4.1f}% ({x[1]:.1f} rodadas)" for t, x in ch.items()))
-    sem = {t: vit_chefe(t, acao_nada)[0] for t in (4, 7, 10)}
-    dano = {t: vit_chefe(t, atq_max)[0] for t in (4, 7, 10)}
-    ctrl = {t: vit_chefe(t, extra_ctrl)[0] for t in (4, 7, 10)}
+    sem = {t: vit_chefe(t, acao_nada, N_PRECISO)[0] for t in (4, 7, 10)}     # rev. 22: contraprovas com 6000 lutas
+    dano = {t: vit_chefe(t, atq_max, N_PRECISO)[0] for t in (4, 7, 10)}
+    ctrl = {t: vit_chefe(t, extra_ctrl, N_PRECISO)[0] for t in (4, 7, 10)}
     print("  mesma Vida, sem ação extra:                    " + " ".join(f"T{t}: {v:4.1f}%" for t, v in sem.items()))
     print("  ação extra que causa dano (contraprova):       " + " ".join(f"T{t}: {v:4.1f}%" for t, v in dano.items()))
     print("  ação extra de Controle no herói (contraprova): " + " ".join(f"T{t}: {v:4.1f}%" for t, v in ctrl.items()))
     duelo_r = {t: statistics.mean([duelo2(novo(t), novo(t), pol_atq, pol_atq)[1] for _ in range(300)]) for t in TIERS if t >= 4}
     T.ok(all(ch[t][1] > duelo_r[t] for t in duelo_r), "a luta contra o chefe dura mais que um duelo entre iguais (Tiers 4 a 10)")
-    T.ok(max(dano.values()) < 50 and max(ctrl.values()) < 50 + TOL,
-         f"ação extra que causa dano ({max(dano.values()):.1f}%) ou que aplica Controle ({max(ctrl.values()):.1f}%, contra {min(sem.values()):.1f}% a {max(sem.values()):.1f}% sem ação extra) deixa o chefe Mortal, com a folga de sorteio de {TOL} pontos: por isso a ação extra não ataca")
+    T.ok(max(dano.values()) < 50 and max(ctrl.values()) < 50,
+         f"ação extra que causa dano ({max(dano.values()):.1f}%) ou que aplica Controle ({max(ctrl.values()):.1f}%) deixa o chefe Mortal: por isso a ação extra não ataca")
     REG['atordoado_tira_extra'] = True
     at2 = {t: max(vit_grupo(lambda: heroi_ref(t), lambda: [criatura(t, 'chefe')], N, pol_h=heroi_controle('Atordoado', 5, k))[0] for k in (1, 2)) for t in (4, 7, 10)}
     REG['atordoado_tira_extra'] = False

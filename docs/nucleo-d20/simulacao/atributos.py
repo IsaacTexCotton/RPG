@@ -6,7 +6,8 @@ Mede o que a revisão 22 promete:
      e jogam de jeitos diferentes; sem os papéis eles seriam iguais;
   C) a Reserva com Mente no teto paga de 2 a 4 golpes fortes por cena;
   D) duelo entre iguais com os papéis: 3 a 7 rodadas, crítico em até 25% dos ataques;
-  E) custo crescente: sobra o que comprar no fim do Tier 10 em todo ritmo de PE, e a referência é alcançável.
+  E) custo crescente: sobra o que comprar no fim do Tier 10 em todo ritmo de PE, e a referência é alcançável;
+  F) 1 dado de Esforço por luta: quanto sobe o acerto do herói contra a criatura padrão, sem mudar o crítico.
 O orçamento completo (300 células, receitas, multidões, déficit) fica em tarefa3.py, que já usa as regras da rev. 22.
 
 Rodar de dentro de simulacao/:  python3 atributos.py [semente]     (cerca de 1 minuto)
@@ -136,6 +137,30 @@ _t.rolar_ataque = _r
 print("  " + " | ".join(f"T{t} {a}: {rd[(t, a)]:.1f}r, crítico {cr[(t, a)]:.0f}%" for t in (1, 4, 6, 10) for a in 'VMP'))
 T.ok(all(3 <= x <= 7 for x in rd.values()), f"a luta contra a criatura padrão dura de {min(rd.values()):.1f} a {max(rd.values()):.1f} rodadas (alvo: 3 a 7)")
 T.ok(max(cr.values()) <= 25, f"o crítico do herói fica em {min(cr.values()):.0f}% a {max(cr.values()):.0f}% dos ataques (até 25%)")
+
+# ----------------------------------------------------------------- F) dado de Esforço
+random.seed(SEMENTE * 1000 + 4)
+print("\n=== F) Dado de Esforço: acerto e crítico do herói de referência (ataque pelo Vigor) contra 1 criatura padrão (3000 lutas) ===")
+cont2 = dict(n=0, a=0, c=0)
+def conta2(me, ot, **kw):
+    nat, g = _r(me, ot, **kw)
+    if me.get('conta'): cont2['n'] += 1; cont2['a'] += g >= 2; cont2['c'] += g == 3
+    return nat, g
+_t.rolar_ataque = conta2
+esf = {}
+for t in (4, 6, 10):
+    for d in (0, 1):
+        cont2.update(n=0, a=0, c=0)
+        vit_grupo(lambda: dict(heroi_ref(t), esforco=d, conta=True), lambda: [criatura(t)], 3000)
+        esf[(t, d)] = (100 * cont2['a'] / cont2['n'], 100 * cont2['c'] / cont2['n'])
+_t.rolar_ataque = _r
+print("  " + " | ".join(f"T{t}: sem dado {esf[(t, 0)][0]:.0f}% (crítico {esf[(t, 0)][1]:.0f}%), com 1 dado {esf[(t, 1)][0]:.0f}% (crítico {esf[(t, 1)][1]:.0f}%)" for t in (4, 6, 10)))
+def faixa(xs):
+    xs = [round(x) for x in xs]; return f"{min(xs)}%" if min(xs) == max(xs) else f"{min(xs)}% a {max(xs)}%"
+ganho = [esf[(t, 1)][0] - esf[(t, 0)][0] for t in (4, 6, 10)]
+dcrit = [abs(esf[(t, 1)][1] - esf[(t, 0)][1]) for t in (4, 6, 10)]
+T.ok(min(ganho) >= 5 and max(dcrit) < 1.5,
+     f"1 dado de Esforço por luta sobe o acerto de {faixa(esf[(t, 0)][0] for t in (4, 6, 10))} para {faixa(esf[(t, 1)][0] for t in (4, 6, 10))} e não muda o crítico (diferença de até {max(dcrit):.1f} ponto)")
 
 # ----------------------------------------------------------------- E) custo crescente
 print("\n=== E) Custo crescente: Atributo custa 3 x o valor novo; Perícia, 1 x o valor novo ===")

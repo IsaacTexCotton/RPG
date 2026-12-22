@@ -304,7 +304,7 @@ def teto_ap(t): return min(5, 2 + t)
 #   Vigor:    Vida    + (Vigor - 2) x Bônus de Vigor do Tier (ceil(kv x Dano base))
 #   Mente:    Reserva + (Mente - 2) x km x Potência máxima
 #   Presença: dados de Esforço por luta = ceil((Presença - 2) / 2)
-REG.update(atributos=True, iniciativa_agi=True, kv=0.25, km=1.0)
+REG.update(atributos=True, iniciativa_agi=True, kv=0.25, km=1.0, ataque_ref='V')   # ataque_ref: atributo de ataque do herói de referência
 
 def bonus_vigor(t): return math.ceil(REG['kv'] * DANO[t] - 1e-9)
 
@@ -317,10 +317,11 @@ def aplica_atributos(c, t, V=2, M=2, P=2, esforco=True):
     c['esforco'] = math.ceil(P / 2) if esforco else 0
     return c
 
-def heroi_ref(t, deficit_atk=0, deficit_dfn=0, ataque='V'):
+def heroi_ref(t, deficit_atk=0, deficit_dfn=0, ataque=None):
     """Herói de referência do Tier t: Atributo e Perícia de ataque e de defesa (Agilidade) no teto do Tier; os outros
     atributos em 2 ou menos (não contam). ataque = 'V', 'M' ou 'P': o atributo da habilidade de ataque, que também dá
-    o papel dele. deficit_*: pontos a menos que a referência (para medir heróis abaixo do teto)."""
+    o papel dele (sem ataque: REG['ataque_ref'], 'V' por padrão). deficit_*: pontos a menos que a referência."""
+    ataque = ataque or REG['ataque_ref']
     c = novo(t); ev = min(4, t - 1); cap = teto_ap(t)
     c['atk'] += 2 * cap - (4 + ev) - deficit_atk      # o típico tem Atributo + Perícia de ataque = 4 + evolução
     c['dfn'] += 2 * cap - (3 + ev) - deficit_dfn      # e Atributo + Perícia de defesa = 3 + evolução
@@ -367,8 +368,8 @@ PONTOS = {          # (papel, Tiers abaixo do herói): pontos
 CAPANGA = {         # Tiers abaixo: (pontos se a luta só tem capangas, pontos se há também um inimigo que não é capanga)
     0: (1, 0.75), 1: (0.5, 0.5), 2: (0, 0),
 }
-LIMITE_CAPANGA_2 = 4    # capangas 2 Tiers abaixo junto de inimigo do mesmo Tier que não é capanga: no máximo 4
-CAPANGA_2_COM_FORTE = 0.5   # rev. 22: capanga 2 abaixo junto de inimigo do mesmo Tier do herói que não é capanga vale ½
+LIMITE_CAPANGA_2 = 2    # rev. 22: capangas 2 Tiers abaixo junto de inimigo forte (não capanga, do mesmo Tier ou 1 abaixo): no máximo 2
+CAPANGA_2_COM_FORTE = 0.5   # rev. 22: capanga 2 abaixo junto de inimigo forte vale ½
 LIMITES = (7, 10, 13)   # Fácil até 7; Normal acima de 7 até 10; Difícil acima de 10 até 13; Mortal acima de 13
 FAIXAS = {'Fácil': (92, 100), 'Normal': (75, 92), 'Difícil': (50, 75), 'Mortal': (0, 50)}   # % de vitória do herói de referência
 NOMES = ('Fácil', 'Normal', 'Difícil', 'Mortal')
@@ -385,11 +386,10 @@ def pontos(t_heroi, inimigos, deficit=0):
         if d >= 3: continue
         if papel == 'capanga' or d == 2: s += CAPANGA[d][1 if forte else 0]
         else: s += PONTOS[(papel, d)]
-    mesmo = any(p != 'capanga' and t_heroi == t for p, t in inimigos)
     n2 = sum(1 for p, t in inimigos if t_heroi - t == 2)
-    if mesmo and n2 > LIMITE_CAPANGA_2:
+    if forte and n2 > LIMITE_CAPANGA_2:            # rev. 22: o limite vale também com o inimigo forte 1 Tier abaixo
         return None
-    if mesmo: s += CAPANGA_2_COM_FORTE * n2       # rev. 22: dentro do limite, cada um vale ½
+    if forte: s += CAPANGA_2_COM_FORTE * n2       # rev. 22: dentro do limite, cada um vale ½
     return s + max(0, deficit - 1)      # rev. 22: soma o déficit menos 1 (antes: o déficit inteiro, a partir de 2)
 
 def dificuldade(s):
