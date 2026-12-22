@@ -1,6 +1,6 @@
 name: Simulações do núcleo d20
 
-# A rodada completa: tarefa3.py e atributos.py em 11 sementes, em paralelo, e os outros scripts na semente padrão.
+# A rodada completa: tarefa3.py, atributos.py e tarefa4.py em 11 sementes, em paralelo, e os outros scripts na semente padrão.
 # Roda em todo push que muda os scripts, em qualquer ramo. Quando rodar o quê: .claude/rules/nucleo-d20.md.
 on:
   push:
@@ -49,4 +49,6 @@ jobs:
       - uses: actions/checkout@v7
       - run: python3 tarefa3.py ${{ matrix.semente }}
       - run: python3 atributos.py ${{ matrix.semente }}
+        if: success() || failure()
+      - run: python3 tarefa4.py ${{ matrix.semente }}
         if: success() || failure()

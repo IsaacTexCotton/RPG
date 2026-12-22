@@ -1,6 +1,6 @@
 # Núcleo d20: descanso, itens e queda (tarefa 4 / 8d), desenho
 
-Situação: **aprovado pelo Isaac em 22/12/2026**, ainda não implementado. As decisões da revisão independente foram tomadas. Nada mudou no `nucleo-d20.md` nem nas simulações.
+Situação: **aprovado pelo Isaac em 22/12/2026 e implementado** (rev. 24 do núcleo). Depois da simulação ele decidiu mais duas coisas: o herói atrás soma 2 pontos também nos Tiers 1 a 3, e a meta de 2 a 4 habilidades por luta vale para quem ataca. Os números que valem são os do `nucleo-d20.md`; os deste desenho são do rascunho.
 
 ## Para que serve
 
@@ -101,7 +101,7 @@ Todo inimigo capaz de usar item usa arma, armadura e poção (bicho sem mãos n�
 
 - Arma e armadura do inimigo **não** entram nos pontos do encontro.
 - **Cada inimigo com poção soma 3 pontos.** Capanga não leva poção **(proposta)**.
-- **Herói atrás:** nos Tiers 4 a 10, se o equipamento dos inimigos é 1 ou 2 graus melhor que o dele, some 2 pontos; 3 graus, 4 pontos. Nos Tiers 1 a 3, some 1. Vale o grau mais alto entre os inimigos e o mais baixo entre a arma e a armadura do herói **(proposta, não medida)**.
+- **Herói atrás:** se o equipamento dos inimigos é 1 ou 2 graus melhor que o dele, some 2 pontos; 3 graus, 4 pontos, em todos os Tiers (o desenho aprovado somava 1 nos Tiers 1 a 3). Vale o grau mais alto entre os inimigos e o mais baixo entre a arma e a armadura do herói **(proposta, não medida)**.
 - **Saque (proposta, não contestada):** o que o inimigo carregava pode ser do herói, inclusive a poção que ele não bebeu. O código rola o que aparece.
 
 ## O que você aprova sabendo

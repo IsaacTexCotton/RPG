@@ -461,7 +461,7 @@ def pontos(t_heroi, inimigos, deficit=0, area=True, tudo_no_teto=False, falta_de
         s += 1                                     # rev. 22 (revisão de 22/12): no Tier 5, 2 inimigos 1 abaixo pesam mais
     if tudo_no_teto and forte: s -= REG['desconto_tudo_no_teto']   # numa luta só de capangas o ½ do 9º em diante já desconta
     s += PONTOS_POCAO * pocoes
-    if atras > 0: s += 1 if t_heroi <= 3 else 4 if atras >= 3 else 2
+    if atras > 0: s += 4 if atras >= 3 else 2
     if REG['deficit_inteiro']: return s + (deficit if deficit >= 2 else 0)   # rev. 21 e rev. 22 (revisão de 22/12)
     return s + max(0, deficit - 1)      # contraprova: o déficit menos 1
 

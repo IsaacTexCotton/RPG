@@ -169,9 +169,8 @@ T.ok([[grau_inimigo(t, p) for p in ('capanga', 'padrao', 'elite', 'chefe')] for 
      and grau_inimigo(7, 'chefe', nome=True) == 3 and grau_inimigo(6, 'chefe', nome=True) == 2,
      "tabela do equipamento dos inimigos por Tier e papel")
 T.ok([pontos(7, [('padrao', 7)], pocoes=n) for n in (0, 1, 2)] == [10, 13, 16], "cada inimigo com poção soma 3 pontos")
-T.ok([pontos(7, [('padrao', 7)], atras=n) for n in (0, 1, 2, 3)] == [10, 12, 12, 14]
-     and [pontos(3, [('padrao', 3)], atras=n) for n in (0, 1, 2, 3)] == [10, 11, 11, 11],
-     "herói atrás: +2 (1 ou 2 graus) ou +4 (3 graus) do Tier 4 ao 10; +1 nos Tiers 1 a 3")
+T.ok(all([pontos(t, [('padrao', t)], atras=n) for n in (0, 1, 2, 3)] == [10, 12, 12, 14] for t in (1, 3, 4, 10)),
+     "herói atrás: +2 (1 ou 2 graus) ou +4 (3 graus), em todos os Tiers")
 T.ok([graus_atras((1, 2), 3, 1), graus_atras((3,), 0, 3), graus_atras((1,), 2, 2)] == [1, 3, 0],
      "herói atrás: o grau mais alto dos inimigos contra o mais baixo entre a arma e a armadura do herói")
 
