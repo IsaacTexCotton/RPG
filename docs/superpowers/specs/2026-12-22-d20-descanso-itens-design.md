@@ -87,10 +87,10 @@ Herói de referência, política única, 1500 a 4000 casos por célula. Poção 
 
 - **De pé após 1 / 3 / 4 / 6 lutas Normais** (Tiers 1 a 10): 83% a 86% / 57% a 60% / 47% a 50% / 0% a 1%. Com 2 testes arriscados antes de cada luta: 82% a 84% / 53% a 56% / 40% a 44% / 0%.
 - **Determinação** no começo do ciclo 2, 1 ou 0 (4 lutas, 2 testes em cada): 39% a 43%, 36% a 39%, 30% a 36%.
-- **Reserva:** o herói que ataca usa 2,0 a 3,8 habilidades por luta (critério: 2 a 4).
+- **Reserva:** o herói que ataca usa 2,0 a 3,8 habilidades por luta (critério: 2 a 4). O que só usa Controle chega a 5,1 contra o chefe, porque o Lento é barato.
 - **Par de arma e armadura, 4 lutas:** comum 63% a 67%, raro 71% a 79%, lendário 86% a 88%.
 - **Mesmo grau dos dois lados** (Tiers 4, 7, 10): os grupos medidos ficam na faixa da tabela ou a 1 ponto dela.
-- **Herói atrás com a regra acima** (12 encontros, Tiers 4, 5, 7, 10): 65% a 94% na faixa; no máximo 6% mais duros que a tabela.
+- **Herói atrás com a regra acima** (12 encontros, Tiers 4, 5, 7, 10): 65% a 96% na faixa; no máximo 6% mais duros que a tabela.
 - **Poções de cura, 4 lutas:** 1, 2 e 3 poções dão 65% a 67%, 78% a 79% e 88% a 89%.
 
 ## Problema achado, não resolvido aqui
