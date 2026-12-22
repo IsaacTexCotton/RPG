@@ -1,6 +1,6 @@
 # Núcleo d20: descanso, itens e queda (tarefa 4 / 8d), desenho
 
-Situação: **esperando a aprovação do Isaac**. As decisões da revisão independente foram tomadas. Nada mudou no `nucleo-d20.md` nem nas simulações.
+Situação: **aprovado pelo Isaac em 22/12/2026**, ainda não implementado. As decisões da revisão independente foram tomadas. Nada mudou no `nucleo-d20.md` nem nas simulações.
 
 ## Para que serve
 
