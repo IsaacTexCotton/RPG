@@ -46,6 +46,7 @@ def teto(x):
 def rolar_ataque(me, ot, extra=0, truque=0, desv_extra=False, vant=False):
     """Um ataque: d20 + ataque + bônus circunstanciais (com teto) + Truque (fora do teto) contra a Defesa passiva base."""
     arm = ot.get('armadura', 0)                          # rev. 24: Defesa da armadura, dentro do teto de bônus
+    if 'protege' in ot and me.get('tipo_dano') in ot['protege']: arm += PROTECAO   # rev. 24: efeito contra um tipo
     if me['cond'] or ot['cond']:
         em, eo = efeito_cond(me), efeito_cond(ot)
         circ = teto(extra + em['atk'] - eo['dfn'] - arm) + truque  # eo['dfn'] é negativo: ajuda quem ataca
@@ -499,13 +500,16 @@ def efeitos(grau, pericia, feitos=0):
     if pericia < PERICIA_PEDIDA[grau] or grau < 2: return 0
     return 1 if grau == 2 else 1 + min(2, feitos)
 
-def equipar(c, arma=0, armadura=0, pocoes=0):
-    """Cópia da ficha com arma e armadura dos graus dados e poções na mochila."""
+PROTECAO = 2   # Defesa a mais contra o tipo de dano do efeito; dois do mesmo tipo não somam
+
+def equipar(c, arma=0, armadura=0, pocoes=0, protege=()):
+    """Cópia da ficha com arma e armadura dos graus dados, poções na mochila e os tipos de dano protegidos."""
     c = dict(c)
     e = dano_arma(c['t'], arma)
     if c.get('papel') == 'capanga':          # a base do capanga já é o golpe forte: a arma entra antes do multiplicador
         P = pmax(c['t']); e = golpe(DANO[c['t']] + e, P) - golpe(DANO[c['t']], P)
     c.update(arma=e, armadura=ARMADURA_DEF[armadura], pocoes=min(MOCHILA, pocoes))
+    if protege: c['protege'] = tuple(protege)
     return c
 
 def com_pocao(pol):

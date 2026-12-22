@@ -155,6 +155,19 @@ T.ok([efeitos(2, 2), efeitos(1, 5), efeitos(2, 1), efeitos(3, 1)] == [1, 0, 0, 0
 T.ok([(numeros_lendario(f), efeitos(3, 2, f)) for f in (0, 1, 2)] == [(2, 1), (3, 2), (3, 3)],
      "lendário: adormecido (números de raro, 1 efeito), desperto (2) e exaltado (3)")
 
+print("\n=== Proteção contra um tipo de dano (rev. 24) ===")
+at = novo(7); at['tipo_dano'] = 'fogo'; alvo = novo(7); prot = equipar(alvo, protege=('fogo',))
+alvo['dfn'] = prot['dfn'] = at['atk'] + 9
+T.ok(acerta(at, alvo) and not acerta(at, prot) and acerta(dict(at, tipo_dano='cortante'), prot),
+     "o efeito dá Defesa só contra o tipo dele")
+prot['dfn'] = at['atk'] + 8
+T.ok(acerta(at, prot) and acerta(at, dict(prot, protege=('fogo', 'fogo'))), "são +2, e dois efeitos do mesmo tipo não somam")
+forte = equipar(alvo, armadura=3, protege=('fogo',)); forte['dfn'] = at['atk'] + 6
+T.ok(acerta(at, forte), "proteção e armadura juntas param no teto de ±4")
+at = novo(1); at['tipo_dano'] = 'fogo'; alvo = equipar(novo(1), protege=('fogo',)); alvo['dfn'] = 10
+com_d20(13, lambda: executar(at, alvo, dict(tipo='controle', P=1, cond='Lento')))
+T.ok('Lento' in alvo['cond'], "a proteção não soma na Resistência a Controle")
+
 print("\n=== Consumíveis e inimigos equipados (rev. 24) ===")
 h = equipar(heroi_ref(7), pocoes=2); h['hp'] = 10; alvo = criatura(7); antes = alvo['hp']
 executar(h, alvo, dict(tipo='pocao'))

@@ -9,6 +9,8 @@ Passa ou falha (escritos antes de rodar):
   F. Os dois lados com o mesmo grau: cada luta fica na faixa dos pontos.
   G. Herói atrás: no máximo 6% das lutas saem mais duras que a tabela.
   H. Um inimigo com poção: a luta fica na faixa dos pontos com +3.
+  J. Com a proteção contra o tipo do golpe inimigo, a luta contra 1 padrão continua na faixa Normal (o efeito ajuda
+     sem decidir). Escrito depois de um rascunho que mediu a mesma coisa.
 Folga de 3 pontos, como no tarefa3.py; nos Tiers 2 e 3, F e H aceitam um degrau mais fácil (regra do núcleo).
 
 Suposições:
@@ -50,9 +52,11 @@ CINCO_1AB = (('padrao', 0, 1), ('capanga', 1, 5))
 SEM_ITEM = (0, 0, 0, 0, 0)                 # herói: (arma, armadura, poções, déficit de ataque, déficit de Defesa)
 def par(g, pocoes=0, deficit=(0, 0)): return (g, g, pocoes) + deficit
 
+TIPO = 'fogo'                              # o tipo de todo golpe inimigo na parte J (nome de exemplo)
+
 def ficha_heroi(t, h):
-    arma, armadura, pocoes, da, dd = h
-    return equipar(heroi_ref(t, da, dd), arma, armadura, pocoes)
+    arma, armadura, pocoes, da, dd, *protege = h    # 6º item opcional: tipo de dano protegido
+    return equipar(heroi_ref(t, da, dd), arma, armadura, pocoes, protege)
 
 def inimigos(t, comp, grau=0, pocoes=0):
     """grau: 0 a 3 para todos, ou 'tabela' (grau_inimigo). pocoes: quantos inimigos que não são capanga levam 1."""
@@ -62,6 +66,7 @@ def inimigos(t, comp, grau=0, pocoes=0):
         leva = 1 if pocoes > 0 and c['papel'] != 'capanga' else 0
         pocoes -= leva
         c = equipar(c, g, g, leva)
+        c['tipo_dano'] = TIPO
         if leva: c['pol'] = com_pocao(c.get('pol', atq_max))
         lista[i] = c
     return lista
@@ -262,6 +267,18 @@ def main():
     xs = {t: res[uma(t, DOIS_1AB, pocoes=2)][0] for t in TIERS if t >= 2}
     print("  relatado, 2 padrões 1 abaixo, os dois com poção (+6): "
           + " ".join(f"T{t}:{v:.0f}% ({faixa_dos_pontos(t, DOIS_1AB, pocoes=2)})" for t, v in xs.items()))
+
+    # ---------------------------------------------------------------- J) proteção contra um tipo
+    print(f"\n=== J) Efeito de proteção (+{PROTECAO} de Defesa), todos os golpes do inimigo do tipo (o melhor caso) ===")
+    CENAS_J = (PADRAO, CHEFE, COM_CAPANGAS)
+    res = medir([uma(t, c, h, g) for c in CENAS_J for t in TIERS for g in (2, 3) for h in (par(g), par(g) + (TIPO,))])
+    print(CABECALHO)
+    for c in CENAS_J:
+        for g in (2, 3):
+            linha(f"{descreve(c)}, {GRAUS[g]}", [res[uma(t, c, par(g), g)][0] for t in TIERS])
+            linha("  idem, com a proteção", [res[uma(t, c, par(g) + (TIPO,), g)][0] for t in TIERS])
+    xs = [res[uma(t, PADRAO, par(g) + (TIPO,), g)][0] for t in TIERS for g in (2, 3)]
+    T.ok(all(na_faixa(v, 'Normal') for v in xs), f"com a proteção, 1 padrão continua na faixa Normal ({intervalo(xs)})")
 
     # ---------------------------------------------------------------- I) última chance
     print("\n=== I) Última chance, conta exata: % morte / permanente / passageira / sem sequela ===")

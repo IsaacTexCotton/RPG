@@ -1,6 +1,6 @@
 # Núcleo d20: descanso, itens e queda (tarefa 4 / 8d), desenho
 
-Situação: **aprovado pelo Isaac em 22/12/2026 e implementado** (rev. 24 do núcleo). Depois da simulação ele decidiu mais duas coisas: o herói atrás soma 2 pontos também nos Tiers 1 a 3, e a meta de 2 a 4 habilidades por luta vale para quem ataca. Os números que valem são os do `nucleo-d20.md`; os deste desenho são do rascunho.
+Situação: **aprovado pelo Isaac em 22/12/2026 e implementado** (rev. 24 do núcleo). Depois da simulação ele decidiu mais duas coisas: o herói atrás soma 2 pontos também nos Tiers 1 a 3, e a meta de 2 a 4 habilidades por luta vale para quem ataca. Na revisão do texto, ele pediu o efeito de proteção contra um tipo de dano (+2 de Defesa; ver `nucleo-d20.md`, Tipos de dano e proteção). Os números que valem são os do `nucleo-d20.md`; os deste desenho são do rascunho.
 
 ## Para que serve
 

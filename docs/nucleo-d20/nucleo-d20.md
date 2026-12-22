@@ -351,7 +351,7 @@ Revisão 24. Arma dá dano, armadura dá Defesa, poções têm efeitos, e qualqu
 | Lendário | 30% | +3 | até 3 | 2 |
 
 - A porcentagem é do Dano base de quem usa, arredondada para cima e somada **antes dos multiplicadores**. No Tier 1, comum e raro dão o mesmo +1.
-- Só a arma dá dano e só a armadura dá Defesa. A arma não aumenta cura nem escudo. A Defesa da armadura entra no teto de ±4, não reduz o déficit do orçamento e não soma na Resistência a Controle.
+- Só a arma dá dano e só a armadura dá Defesa (a exceção é o efeito de proteção contra um tipo de dano, abaixo). A arma não aumenta cura nem escudo. A Defesa da armadura entra no teto de ±4, não reduz o déficit do orçamento e não soma na Resistência a Controle.
 - A arma é de Vigor, Mente ou Presença, e o dano extra só vale em ataques com esse atributo.
 - **O custo da arma e da armadura é a limitação:** uma de cada, presa a um atributo, com Perícia pedida.
 - A Perícia pedida é a de ataque (arma), a de defesa (armadura) ou a do tema do item. Sem ela, o item vale os números de comum e não tem efeitos.
@@ -363,6 +363,23 @@ Revisão 24. Arma dá dano, armadura dá Defesa, poções têm efeitos, e qualqu
 - Efeito só de história não tem custo nem número, e **não vale como Truque**.
 - Efeito fora dos blocos (um turno extra, por exemplo) só entra num módulo depois de medido.
 - Famílias de exemplo: mover, perceber, controlar, proteger e curar, dobrar uma regra, social.
+
+**Tipos de dano e proteção.** Todo ataque tem um tipo (cortante, contundente, fogo, por exemplo), e a lista vem do módulo. O ataque básico usa o tipo da arma; o tipo de uma habilidade de ataque é escolhido quando ela é montada.
+
+- Uma armadura ou outro item de efeito pode ter **proteção contra um tipo: +2 de Defesa** contra ataques daquele tipo.
+- Conta como um dos efeitos do item (raro 1, lendário até 3), pede a mesma Perícia e não gasta Reserva.
+- Entra no teto de ±4 junto com a armadura, não soma na Resistência a Controle, e dois efeitos contra o mesmo tipo não somam.
+- Inimigos não usam este efeito (ainda não foi medido nos pontos do encontro).
+
+Medição (`tarefa4.py`, o melhor caso: todo golpe do inimigo é do tipo; herói e inimigo com o mesmo par; Tiers 1 a 10):
+
+| Luta | Par raro: sem / com proteção | Par lendário: sem / com proteção |
+|---|---|---|
+| 1 padrão | 77% a 80% / 86% a 88% | 74% a 75% / 79% a 83% |
+| 1 chefe | 56% a 67% / 74% a 81% | 57% a 66% / 63% a 74% |
+| 1 padrão + 2 capangas | 56% a 63% / 74% a 79% | 53% a 60% / 62% a 68% |
+
+Contra 1 padrão a luta continua Normal. Contra chefe e grupo, o par raro com proteção transforma uma luta Difícil em quase Normal; como o equipamento do herói é prêmio, o encontro não sobe. No lendário o ganho é menor, porque o teto de ±4 corta um ponto. Metade do dano, em vez da Defesa, foi medida num rascunho e descartada: o herói vencia 95% a 99%.
 
 **Lendário.** Tem nome e é único. **Um teste falho nunca o tira do herói.** A Perícia pedida é 2 nos três estados, e os feitos ficam no Livro de consequências.
 
@@ -553,6 +570,7 @@ Um módulo é esta ficha preenchida; ela cobre um cenário e não pode alterar a
 | Faixa de Tiers (mínimo, inicial e teto) |  |
 | Lista de Perícias |  |
 | Efeitos e habilidades permitidos |  |
+| Tipos de dano (de ataques, armas e proteções) |  |
 | Efeitos proibidos |  |
 | Limitações extras do mundo |  |
 | Marco de avanço de cada Tier |  |
@@ -580,7 +598,8 @@ Antes de usar um módulo, o mestre confere cada item; qualquer “não” obriga
 - O herói tem uma habilidade em Área que alcança todos os inimigos; senão, a luta respeita o limite de capangas do herói sem Área.
 - Entre dois descansos longos há no máximo 3 respiros e 4 lutas Normais.
 - Cada herói usa 1 arma, 1 armadura e até 3 itens de efeito; arma e armadura presas a um atributo e a uma Perícia.
-- Efeito de item que mexe na luta usa os blocos e paga Reserva; efeito fora dos blocos só depois de medido.
+- Efeito de item que mexe na luta usa os blocos e paga Reserva (a exceção medida é a proteção contra um tipo); efeito fora dos blocos só depois de medido.
+- O módulo lista os tipos de dano, e todo ataque tem um.
 - Inimigo com poção soma 3 pontos, e equipamento melhor que o do herói soma 2 ou 4.
 - Cada Tier tem um Marco de avanço claro, que o jogador conhece.
 - Existem de 3 a 5 regras especiais do mundo, e nenhuma muda as fórmulas do núcleo.
@@ -728,12 +747,13 @@ Limites conhecidos: (1) Controle e cura (tarefa 2) foram medidos com o personage
 
 **Revisão 23 (22/12/2026, risco antes do dado e Determinação; tarefa 3c).** Decisões do Isaac (D30, D31): Determinação e Esforço separados por tipo de teste; Determinação e sucesso com custo só nos riscos arriscado e desesperado. Regra na seção "Risco antes do dado e Determinação"; o Esforço passa a valer nos ataques e nos testes de risco controlado. O motor de lutas não muda, porque os ataques não mudam. Verificações: 8 critérios novos em `regras.py` e 5 em `risco.py`.
 
-**Revisão 24 (22/12/2026, descanso, itens e queda; tarefa 4).** Desenho aprovado pelo Isaac (`../superpowers/specs/2026-12-22-d20-descanso-itens-design.md`), com duas decisões depois da simulação: a meta de 2 a 4 habilidades vale para quem ataca, e o herói atrás soma 2 pontos em todos os Tiers. Prova: `python3 tarefa4.py` em `simulacao/` (6 critérios) e 22 verificações novas em `regras.py`. Sem item, o motor dá as mesmas saídas de antes (`tarefa1.py`, `tarefa2.py`, `tarefa3.py`, `atributos.py`, `pe_altos.py`).
+**Revisão 24 (22/12/2026, descanso, itens e queda; tarefa 4).** Desenho aprovado pelo Isaac (`../superpowers/specs/2026-12-22-d20-descanso-itens-design.md`), com duas decisões depois da simulação: a meta de 2 a 4 habilidades vale para quem ataca, e o herói atrás soma 2 pontos em todos os Tiers. Uma terceira decisão veio na revisão do texto: efeito de proteção contra um tipo de dano. Prova: `python3 tarefa4.py` em `simulacao/` (7 critérios) e 26 verificações novas em `regras.py`. Sem item, o motor dá as mesmas saídas de antes (`tarefa1.py`, `tarefa2.py`, `tarefa3.py`, `atributos.py`, `pe_altos.py`).
 
 | Regra nova | Decisão |
 |---|---|
 | Descanso | 3 respiros de 75% da Vida e a Reserva inteira (antes: 25% da Reserva, um por cena); o descanso longo cobra relógios e uma facção; 4 lutas Normais |
 | Itens | Comum, raro e lendário; arma dá dano, armadura dá Defesa; efeitos pelos blocos; lendário que desperta |
+| Tipos de dano | Todo ataque tem um tipo, listado no módulo; um efeito de item dá +2 de Defesa contra um tipo |
 | Consumíveis | Mochila de 3 lugares; poção de cura de 50% da Vida |
 | Inimigos | Usam arma, armadura e poção; poção soma 3 pontos; herói atrás soma 2 ou 4 |
 | Queda | Último ato ou resistir com Vigor ou Presença; sequela em corpo, sentidos, mente ou laços |
