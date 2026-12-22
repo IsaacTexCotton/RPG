@@ -406,13 +406,14 @@ LIMITE_HORDA_2 = 4        # rev. 22 (revisão de 22/12): luta só de capangas: n
                           # (com 10, o herói que ataca pela Mente vencia 87% a 90% de 7 capangas + 10, abaixo do Fácil)
 REG.update(deficit_inteiro=True, tier5_mais1=True, desconto_tudo_no_teto=2)
 
-def pontos(t_heroi, inimigos, deficit=0, area=True, tudo_no_teto=False):
+def pontos(t_heroi, inimigos, deficit=0, area=True, tudo_no_teto=False, falta_defesa=False):
     """Soma do orçamento. inimigos = [(papel, Tier), ...].
     Devolve None se alguma criatura está acima do herói (fora do orçamento) ou se a luta passa de um limite de capangas.
     deficit: pontos de ataque + Defesa que o herói tem a menos que a referência.
     area: o herói tem habilidade em Área que alcança todos os inimigos (a referência tem). Sem ela, valem LIMITE_SEM_AREA.
     tudo_no_teto: Vigor, Mente e Presença também no teto (além da Agilidade): tira REG['desconto_tudo_no_teto'] pontos,
-    menos numa luta só de capangas."""
+    menos numa luta só de capangas.
+    falta_defesa: o herói tem Defesa abaixo da referência; então todo capanga do mesmo Tier vale 1 (sem o ½ do 9º)."""
     forte = any(p != 'capanga' and t_heroi - t < 2 for p, t in inimigos)
     s = 0
     for papel, t in inimigos:
@@ -430,7 +431,7 @@ def pontos(t_heroi, inimigos, deficit=0, area=True, tudo_no_teto=False):
     if not area and ncap > LIMITE_SEM_AREA[1 if forte else 0]:
         return None
     if forte: s += CAPANGA_2_COM_FORTE * n2       # rev. 22: dentro do limite, cada um vale ½
-    if not forte:                                  # rev. 22 (revisão de 22/12): numa luta só de capangas, do 9º capanga do
+    if not forte and not falta_defesa:             # rev. 22 (revisão de 22/12): numa luta só de capangas, do 9º capanga do
         n0 = sum(1 for p, t in inimigos if t_heroi - t == 0)   # mesmo Tier em diante cada um vale ½ (12 capangas: 79% a 82%)
         s -= 0.5 * max(0, n0 - CAPANGA_CHEIOS)
     if REG['tier5_mais1'] and t_heroi == 5 and sum(1 for p, t in inimigos if p != 'capanga' and t_heroi - t == 1) >= 2:

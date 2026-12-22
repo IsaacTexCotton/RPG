@@ -35,7 +35,7 @@ def monta(t, comp):
     """comp = [(papel, Tiers abaixo do herói, quantidade)]; Tiers abaixo negativo = acima do herói."""
     return [criatura(t - a, p) for p, a, n in comp for _ in range(n)]
 
-def pts(t, comp, deficit=0): return pontos(t, [(p, t - a) for p, a, n in comp for _ in range(n)], deficit)
+def pts(t, comp, deficit=0, falta_defesa=False): return pontos(t, [(p, t - a) for p, a, n in comp for _ in range(n)], deficit, falta_defesa=falta_defesa)
 
 def valida(t, comp): return all(1 <= t - a <= 10 for _, a, _ in comp)
 
@@ -295,11 +295,11 @@ if __name__ == '__main__':
                (('elite', 1, 1), ('capanga', 0, 2)), (('padrao', 1, 2),), (('padrao', 0, 1), ('capanga', 0, 2)), (('chefe', 0, 1),),
                (('elite', 0, 1),), (('padrao', 1, 1), ('capanga', 0, 3)), (('capanga', 0, 12),), (('padrao', 1, 1), ('capanga', 0, 1)),
                (('elite', 1, 1), ('padrao', 1, 1))]
-    DEF = ((1, 0), (0, 1), (1, 1), (2, 1), (1, 2), (2, 2), (2, 3), (3, 3))
+    DEF = ((1, 0), (0, 1), (0, 2), (0, 3), (1, 1), (2, 1), (1, 2), (2, 2), (2, 3), (3, 3))   # (0, 2) e (0, 3): segunda rodada da revisão
     res = mede_lote([(c, t, d) for c in AMOSTRA for t in (4, 5, 7, 9, 10) for d in DEF], n=1000, bloco=7)
     por = {}
     for (c, t, d), r in res.items():
-        dd = sum(d); j = julga(r[0], dificuldade(pts(t, c, dd)))
+        dd = sum(d); j = julga(r[0], dificuldade(pts(t, c, dd, d[1] > 0)))
         por.setdefault(dd, {'ok': 0, 'seguro': 0, 'ERRO': 0})[j] += 1
     for dd, x in sorted(por.items()):
         print(f"  déficit {dd}: na faixa {x['ok']}, um degrau mais fácil {x['seguro']}, erro {x['ERRO']} (de {sum(x.values())})")

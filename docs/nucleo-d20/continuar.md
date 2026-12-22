@@ -9,7 +9,7 @@ Estado em 21/12/2026. O núcleo está em `nucleo-d20.md` (**revisão 22**). **Ta
 | 2 ✔ | Escrever turno e ação, Controle e condições (teste do alvo, lista de condições, teto de duração), cura, Esgotamento, Habilidade de Assinatura e empilhamento de bônus | Simular Controle e cura: nenhum efeito vence mais de 55% sozinho contra um personagem sem ele |
 | 3 ✔ | Criaturas e grupo (jogo solo), refeita na rev. 22 com os atributos: orçamento de ameaça em Tiers, papéis (capanga, padrão, elite, chefe), como tratar multidões de Tier baixo, chefe com ações extras | Simular 1 herói contra 1, 2, 3 e 6 inimigos por papel; a dificuldade pedida (fácil, normal, difícil) cai na faixa de vitória da tabela do núcleo |
 | 3b ✔ | Atributos com papel na luta e custo crescente, integrados às tarefas 1 a 3 (rev. 22, D29) | `simulacao/atributos.py`: cada ponto acima de 2 vale algo e não mais que +1 no ataque; os heróis de referência por Vigor, Mente e Presença caem na faixa e jogam diferente; sempre sobra o que comprar no Tier 10; `tarefa3.py` passa com as regras novas |
-| 4 | Encontros por descanso (declarar o pressuposto) e itens | Simular 1, 3 e 6 lutas por descanso; a Reserva continua cobrindo 2 a 4 habilidades por cena |
+| 4 | Encontros por descanso (declarar o pressuposto) e itens. Medir também heróis que não vencem atacando: todo o orçamento foi medido com heróis de ataque; faltam heróis de defesa, cura e Controle (ponto a medir, não regra nova) | Simular 1, 3 e 6 lutas por descanso; a Reserva continua cobrindo 2 a 4 habilidades por cena |
 | 5 | Módulo cósmico completo preenchendo a ficha em branco (sem obra existente) e uma cena narrada de exemplo | O checklist anti-quebra do núcleo passa item por item |
 | 6 | Só depois: decidir com o Isaac como o d20 entra no jogo (substitui ou convive com o 2d6) e abrir a tarefa de motor | Decisão registrada em `decisoes.md` |
 
@@ -18,7 +18,7 @@ Estado em 21/12/2026. O núcleo está em `nucleo-d20.md` (**revisão 22**). **Ta
 - Todas as medições da tarefa 3 são de uma luta com Vida e Reserva cheias. A tarefa 4 (lutas por descanso) precisa usar o orçamento: 3 lutas Normais seguidas sem descanso não foram medidas.
 - Nos Tiers 2 e 3 o orçamento sai até um degrau mais fácil (9 de 300 células na semente 18); aceito e escrito como regra.
 - A Área que não alcança todos foi medida na segunda revisão de 22/12: o orçamento agora supõe a Área alcançando todos e dá o limite de capangas do herói sem Área (regra 6). O herói usa uma política só; um jogador pior acha as lutas mais duras. Vale conferir no playtest.
-- A regra do herói abaixo do teto (déficit inteiro a partir de 2, com o papel do atributo perdido junto) erra para o lado perigoso em 2% a 3% dos casos, quase todos com déficit 1.
+- A regra do herói abaixo do teto (déficit inteiro a partir de 2, com o papel do atributo perdido junto) erra para o lado perigoso em 1% a 3% dos casos, quase todos com déficit 1.
 - A política do herói nas simulações (Área com 2 capangas ou 3 inimigos; alvo pela ameaça por ponto de Vida) é uma só; um jogador que joga pior acha as lutas mais duras.
 - O Controle do herói em grupo vale pouco (no máximo +4,6 pontos na rev. 22); se o Isaac quiser o Controle mais forte no jogo solo, isso é uma mudança de regra a medir.
 
