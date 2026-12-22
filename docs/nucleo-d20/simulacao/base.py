@@ -11,7 +11,11 @@ Suposições do personagem típico (as mesmas da auditoria de 21/12/2026):
 """
 import random, math, statistics
 
-def d20(): return random.randint(1, 20)
+_bits = random.getrandbits
+def d20():
+    r = _bits(5)
+    while r >= 20: r = _bits(5)
+    return r + 1
 
 def grau(total, dif, nat):
     g = 3 if total >= dif + 10 else 2 if total >= dif else 0 if total <= dif - 10 else 1
@@ -41,9 +45,14 @@ class regras:
 
 def mult(P): return REG['mult'](P)
 
+_golpes = {}
 def golpe(base, P):
     """Dano de um golpe: P=0 é o ataque básico (x1); P>=1 é habilidade. Arredonda para cima."""
-    return base if P == 0 else math.ceil(base * mult(P) - 1e-9)
+    if P == 0: return base
+    k = (REG['mult'], base, P)
+    v = _golpes.get(k)
+    if v is None: v = _golpes[k] = math.ceil(base * mult(P) - 1e-9)
+    return v
 
 def reserva(t): return 6 * pmax(t) + 4
 
