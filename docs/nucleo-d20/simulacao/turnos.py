@@ -45,12 +45,13 @@ def teto(x):
 
 def rolar_ataque(me, ot, extra=0, truque=0, desv_extra=False, vant=False):
     """Um ataque: d20 + ataque + bônus circunstanciais (com teto) + Truque (fora do teto) contra a Defesa passiva base."""
+    arm = ot.get('armadura', 0)                          # rev. 24: Defesa da armadura, dentro do teto de bônus
     if me['cond'] or ot['cond']:
         em, eo = efeito_cond(me), efeito_cond(ot)
-        circ = teto(extra + em['atk'] - eo['dfn']) + truque  # eo['dfn'] é negativo: ajuda quem ataca
+        circ = teto(extra + em['atk'] - eo['dfn'] - arm) + truque  # eo['dfn'] é negativo: ajuda quem ataca
         desv = desv_extra or em['desv'] or (REG['esgotamento'] and me['en'] <= 0)
     else:
-        circ = (teto(extra) if extra else 0) + truque
+        circ = (teto(extra - arm) if extra or arm else 0) + truque
         desv = desv_extra or (REG['esgotamento'] and me['en'] <= 0)
     if ot['t'] - me['t'] >= 2: desv = True               # regra de diferença de Tier (só em grupo: no duelo os Tiers são iguais)
     if me.get('desv_sempre'): desv = True                # capanga: ataca sempre com desvantagem (tarefa 3)
@@ -88,6 +89,10 @@ def pagar(me, custo_en):
 def executar(me, ot, a):
     tipo, P = a['tipo'], a.get('P', 0)
     if tipo == 'nada': return                             # ação extra de chefe sem uso (tarefa 3)
+    if tipo == 'pocao':                                   # rev. 24: gasta a Ação e a poção; não é habilidade
+        me['pocoes'] -= 1
+        me['hp'] = min(me['hpmax'], me['hp'] + math.ceil(POCAO_CURA * me['hpmax'] - 1e-9))
+        return
     if tipo in ('escudo', 'controle', 'cura') or P > 0:
         c = max(1, custo(P) + a.get('precisao', 0) * REG['precisao_custo'] + a.get('ajuste_custo', 0))
         uso = a.get('uso')
@@ -116,7 +121,7 @@ def executar(me, ot, a):
     else:
         nat, gr = rolar_ataque(me, ot, extra=a.get('precisao', 0) * REG['precisao_bonus'], truque=a.get('truque', 0))
         if gr >= 2 and ot['t'] - me['t'] < 3:              # diferença de 3 Tiers ou mais: o ataque não causa dano
-            d = dano_dif(me, ot, golpe(me['base'], P) * (2 if gr == 3 else 1))
+            d = dano_dif(me, ot, golpe(me['base'] + me.get('arma', 0), P) * (2 if gr == 3 else 1))
             ab = min(ot['sh'], d); ot['sh'] -= ab; ot['hp'] -= d - ab
             if a.get('leve') and 'Lento' not in ot['imune']:      # efeito extra: condição leve, sem teste
                 ot['cond'].setdefault('Lento', 1)
@@ -201,7 +206,7 @@ def area(me, alvos, P, extra_custo=0):
         if ot['hp'] <= 0: continue
         nat, gr = rolar_ataque(me, ot)
         if gr >= 2 and ot['t'] - me['t'] < 3:
-            d = dano_dif(me, ot, math.ceil(golpe(me['base'], P) / 2 - 1e-9) * (2 if gr == 3 else 1))
+            d = dano_dif(me, ot, math.ceil(golpe(me['base'] + me.get('arma', 0), P) / 2 - 1e-9) * (2 if gr == 3 else 1))
             ab = min(ot['sh'], d); ot['sh'] -= ab; ot['hp'] -= d - ab
             caidos += ot['hp'] <= 0
     return caidos
@@ -228,10 +233,11 @@ def turno_grupo(me, alvo, pol, inimigos=None, principal=True):
             me['cond'][nome] -= 1
             if me['cond'][nome] <= 0: del me['cond'][nome]; me['imune'].add(nome)
 
-def luta(heroi, inimigos, pol_h, pol_i=None, max_rod=200):
+def luta(heroi, inimigos, pol_h, pol_i=None, max_rod=200, copia=True):
     """1 herói contra a lista de inimigos. Devolve (herói venceu?, rodadas, fração da Vida do herói que sobrou).
-    pol_i: política de todos os inimigos, ou None para usar a de cada um (chave 'pol', padrão atq_max)."""
-    h = dict(heroi); h['cond'] = dict(h['cond']); h['imune'] = set(h['imune']); h['usos'] = set(h['usos'])
+    pol_i: política de todos os inimigos, ou None para usar a de cada um (chave 'pol', padrão atq_max).
+    copia=False: a própria ficha do herói é alterada, para a Vida e a Reserva passarem à luta seguinte (tarefa 4)."""
+    h = dict(heroi) if copia else heroi; h['cond'] = dict(h['cond']); h['imune'] = set(h['imune']); h['usos'] = set(h['usos'])
     ins = []
     for c in inimigos:
         c = dict(c); c['cond'] = dict(c['cond']); c['imune'] = set(c['imune']); c['usos'] = set(c['usos'])
@@ -276,9 +282,10 @@ def heroi_grupo(me, vivos):
     def ameaca(c):
         dif = me['t'] - c['t']
         f = 0 if dif >= 3 else 0.25 if dif == 2 else 1
-        meu = golpe(me['base'], me['P'] if me['en'] - custo(me['P']) >= 1 else 0)
+        meu = golpe(me['base'] + me.get('arma', 0), me['P'] if me['en'] - custo(me['P']) >= 1 else 0)
         meu = max(1, math.ceil(meu / 2)) if c['t'] - me['t'] == 2 else meu
-        forte = c['base'] if c.get('papel') == 'capanga' else golpe(c['base'], c['P'])
+        arma = c.get('arma', 0)
+        forte = c['base'] + arma if c.get('papel') == 'capanga' else golpe(c['base'] + arma, c['P'])
         return f * forte * c.get('acoes', 1) * min(1.0, meu / max(1, c['hp']))
     alvo = max(range(len(vivos)), key=lambda i: ameaca(vivos[i]))
     a = atq_max(me, vivos[alvo]); a['alvo'] = alvo
@@ -292,9 +299,10 @@ def heroi_sem_area(me, vivos):
     def ameaca(c):
         dif = me['t'] - c['t']
         f = 0 if dif >= 3 else 0.25 if dif == 2 else 1
-        meu = golpe(me['base'], me['P'] if me['en'] - custo(me['P']) >= 1 else 0)
+        meu = golpe(me['base'] + me.get('arma', 0), me['P'] if me['en'] - custo(me['P']) >= 1 else 0)
         meu = max(1, math.ceil(meu / 2)) if c['t'] - me['t'] == 2 else meu
-        forte = c['base'] if c.get('papel') == 'capanga' else golpe(c['base'], c['P'])
+        arma = c.get('arma', 0)
+        forte = c['base'] + arma if c.get('papel') == 'capanga' else golpe(c['base'] + arma, c['P'])
         return f * forte * c.get('acoes', 1) * min(1.0, meu / max(1, c['hp']))
     alvo = max(range(len(vivos)), key=lambda i: ameaca(vivos[i]))
     a = dict(tipo='atq', P=0) if vivos[alvo].get('papel') == 'capanga' else atq_max(me, vivos[alvo]); a['alvo'] = alvo
@@ -419,14 +427,16 @@ LIMITE_HORDA_2 = 4        # rev. 22 (revisão de 22/12): luta só de capangas: n
                           # (com 10, o herói que ataca pela Mente vencia 87% a 90% de 7 capangas + 10, abaixo do Fácil)
 REG.update(deficit_inteiro=True, tier5_mais1=True, desconto_tudo_no_teto=2)
 
-def pontos(t_heroi, inimigos, deficit=0, area=True, tudo_no_teto=False, falta_defesa=False):
+def pontos(t_heroi, inimigos, deficit=0, area=True, tudo_no_teto=False, falta_defesa=False, pocoes=0, atras=0):
     """Soma do orçamento. inimigos = [(papel, Tier), ...].
     Devolve None se alguma criatura está acima do herói (fora do orçamento) ou se a luta passa de um limite de capangas.
     deficit: pontos de ataque + Defesa que o herói tem a menos que a referência.
     area: o herói tem habilidade em Área que alcança todos os inimigos (a referência tem). Sem ela, valem LIMITE_SEM_AREA.
     tudo_no_teto: Vigor, Mente e Presença também no teto (além da Agilidade): tira REG['desconto_tudo_no_teto'] pontos,
     menos numa luta só de capangas.
-    falta_defesa: o herói tem Defesa abaixo da referência; então todo capanga do mesmo Tier vale 1 (sem o ½ do 9º)."""
+    falta_defesa: o herói tem Defesa abaixo da referência; então todo capanga do mesmo Tier vale 1 (sem o ½ do 9º).
+    pocoes: inimigos que levam poção de cura (rev. 24). atras: graus que o equipamento dos inimigos está à frente
+    do equipamento do herói (ver graus_atras)."""
     forte = any(p != 'capanga' and t_heroi - t < 2 for p, t in inimigos)
     s = 0
     for papel, t in inimigos:
@@ -450,9 +460,76 @@ def pontos(t_heroi, inimigos, deficit=0, area=True, tudo_no_teto=False, falta_de
     if REG['tier5_mais1'] and t_heroi == 5 and sum(1 for p, t in inimigos if p != 'capanga' and t_heroi - t == 1) >= 2:
         s += 1                                     # rev. 22 (revisão de 22/12): no Tier 5, 2 inimigos 1 abaixo pesam mais
     if tudo_no_teto and forte: s -= REG['desconto_tudo_no_teto']   # numa luta só de capangas o ½ do 9º em diante já desconta
+    s += PONTOS_POCAO * pocoes
+    if atras > 0: s += 1 if t_heroi <= 3 else 4 if atras >= 3 else 2
     if REG['deficit_inteiro']: return s + (deficit if deficit >= 2 else 0)   # rev. 21 e rev. 22 (revisão de 22/12)
     return s + max(0, deficit - 1)      # contraprova: o déficit menos 1
 
 def dificuldade(s):
     if s is None: return 'Mortal'
     return NOMES[0 if s <= LIMITES[0] else 1 if s <= LIMITES[1] else 2 if s <= LIMITES[2] else 3]
+
+# ======================================================================================================
+# Descanso, itens e queda (tarefa 4, rev. 24). Tudo zerado por padrão: ficha sem item luta como antes.
+# ======================================================================================================
+LUTAS_POR_DESCANSO, RESPIROS = 4, 3
+RESPIRO_VIDA = 0.75          # da Vida máxima; a Reserva volta inteira
+
+def respiro(h, ficha):
+    """ficha: a do herói descansado (dá a Reserva cheia)."""
+    h['hp'] = min(h['hpmax'], h['hp'] + math.ceil(RESPIRO_VIDA * h['hpmax'] - 1e-9))
+    h['en'] = ficha['en']
+
+GRAUS = ('nenhum', 'comum', 'raro', 'lendário')     # o grau de um item é o índice: 0 a 3
+ARMA_PCT = (0, 10, 20, 30)                          # % do Dano base de quem usa
+ARMADURA_DEF = (0, 1, 2, 3)
+PERICIA_PEDIDA = (0, 0, 2, 2)
+MOCHILA, POCAO_CURA, POCAO_ABAIXO, PONTOS_POCAO = 3, 0.5, 0.4, 3   # POCAO_ABAIXO é política das simulações
+
+def dano_arma(t, grau, de='V', ataque='V'):
+    """Quanto a arma soma ao Dano base. de: atributo da arma; ataque: atributo do ataque."""
+    return math.ceil(DANO[t] * ARMA_PCT[grau] / 100 - 1e-9) if de == ataque else 0
+
+def grau_valendo(grau, pericia): return grau if pericia >= PERICIA_PEDIDA[grau] else min(grau, 1)
+
+def numeros_lendario(feitos): return 2 if feitos == 0 else 3       # adormecido: números de raro
+
+def efeitos(grau, pericia, feitos=0):
+    """Quantos efeitos o item tem. feitos: só para o lendário (0 adormecido, 1 desperto, 2 exaltado)."""
+    if pericia < PERICIA_PEDIDA[grau] or grau < 2: return 0
+    return 1 if grau == 2 else 1 + min(2, feitos)
+
+def equipar(c, arma=0, armadura=0, pocoes=0):
+    """Cópia da ficha com arma e armadura dos graus dados e poções na mochila."""
+    c = dict(c)
+    e = dano_arma(c['t'], arma)
+    if c.get('papel') == 'capanga':          # a base do capanga já é o golpe forte: a arma entra antes do multiplicador
+        P = pmax(c['t']); e = golpe(DANO[c['t']] + e, P) - golpe(DANO[c['t']], P)
+    c.update(arma=e, armadura=ARMADURA_DEF[armadura], pocoes=min(MOCHILA, pocoes))
+    return c
+
+def com_pocao(pol):
+    """Política que bebe a poção com menos de 40% da Vida; senão faz o que pol faria. Vale para herói e inimigo."""
+    def p(me, x):
+        if me.get('pocoes') and me['hp'] < POCAO_ABAIXO * me['hpmax']: return dict(tipo='pocao')
+        return pol(me, x)
+    return p
+
+def grau_padrao(t): return 1 if t <= 6 else 2            # grau do padrão do Tier: o do herói que começa
+
+def grau_inimigo(t, papel, nome=False):
+    """Grau da arma e da armadura de um inimigo que usa item."""
+    if t <= 3: return 1
+    if t <= 6: return 2 if papel in ('elite', 'chefe') else 1
+    return 3 if papel == 'chefe' and nome else 2
+
+def graus_atras(graus_inimigos, arma, armadura): return max(0, max(graus_inimigos) - min(arma, armadura))
+
+AREAS_SEQUELA = ('corpo', 'sentidos', 'mente', 'laços')
+
+def ultima_chance(bonus, t):
+    """Conta exata do teste de resistir: d20 + bonus contra a dificuldade Difícil do Tier.
+    Devolve % de [morte, sequela permanente, sequela passageira, sem sequela]."""
+    r = [0] * 4
+    for nat in range(1, 21): r[grau(nat + bonus, DIF_NORMAL[t] + 5, nat)] += 5
+    return r
