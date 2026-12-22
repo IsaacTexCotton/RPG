@@ -7,7 +7,7 @@ Mede o que a revisão 22 promete:
   C) a Reserva com Mente no teto paga de 2 a 4 golpes fortes por cena;
   D) duelo entre iguais com os papéis: 3 a 7 rodadas, crítico em até 25% dos ataques;
   E) custo crescente: sobra o que comprar no fim do Tier 10 em todo ritmo de PE, e a referência é alcançável;
-  F) 1 dado de Esforço por luta: quanto sobe o acerto do herói contra a criatura padrão, sem mudar o crítico.
+  F) Esforço (+1, +2 ou +3, 1 vez por luta): quanto sobe o acerto do herói contra a criatura padrão, sem mudar o crítico.
 O orçamento completo (300 células, receitas, multidões, déficit) fica em tarefa3.py, que já usa as regras da rev. 22.
 
 Rodar de dentro de simulacao/:  python3 atributos.py [semente]     (cerca de 1 minuto)
@@ -58,22 +58,26 @@ for t in (4, 6, 10):
     linha['Vigor 2→3 (Vida)'] = espelho(t, 'M', dict(V=3))
     linha['Mente 2→3 (Reserva)'] = espelho(t, 'V', dict(M=3))
     linha['Mente 2→3, gastando a sobra'] = espelho(t, 'V', dict(M=3), sobra=True)
-    linha['Presença 2→3 (1 dado de Esforço)'] = espelho(t, 'V', dict(P=3))
+    linha['Presença 2→3 (Esforço +1)'] = espelho(t, 'V', dict(P=3))
+    linha['Presença 2→4 (Esforço +2)'] = espelho(t, 'V', dict(P=4))
     linha['Vigor 2→5'] = espelho(t, 'M', dict(V=5))
     linha['Mente 2→5'] = espelho(t, 'V', dict(M=5))
-    linha['Presença 2→5 (2 dados)'] = espelho(t, 'V', dict(P=5))
+    linha['Presença 2→5 (Esforço +3)'] = espelho(t, 'V', dict(P=5))
     valor[t] = linha
 nomes = list(valor[4])
 print("  " + " " * 34 + "".join(f"{'Tier ' + str(t):>10s}" for t in (4, 6, 10)))
 for k in nomes: print(f"  {k:34s}" + "".join(f"{valor[t][k] - (50 if k != 'igual' else 0):+9.1f} " if k != 'igual' else f"{valor[t][k]:9.1f}%" for t in (4, 6, 10)))
-um = [valor[t][k] - 50 for t in (4, 6, 10) for k in ('Vigor 2→3 (Vida)', 'Mente 2→3, gastando a sobra', 'Presença 2→3 (1 dado de Esforço)')]
+um = [valor[t][k] - 50 for t in (4, 6, 10) for k in ('Vigor 2→3 (Vida)', 'Mente 2→3, gastando a sobra', 'Presença 2→3 (Esforço +1)')]
 print("  (Mente 2→3 sozinha dá meio golpe forte de Reserva: a política das simulações só usa a Potência máxima, então o ponto")
 print("   só aparece quando a sobra vai numa habilidade menor, como um jogador faria.)")
 atq = [valor[t]['ataque +1'] - 50 for t in (4, 6, 10)]
-tres = [valor[t][k] - 50 for t in (4, 6, 10) for k in ('Vigor 2→5', 'Mente 2→5', 'Presença 2→5 (2 dados)')]
+tres = [valor[t][k] - 50 for t in (4, 6, 10) for k in ('Vigor 2→5', 'Mente 2→5', 'Presença 2→5 (Esforço +3)')]
 T.ok(min(um) >= 1 and max(um) <= max(atq) + TOL,
      f"cada ponto acima de 2 em Vigor, Mente (gastando a sobra) ou Presença vale de {min(um):+.1f} a {max(um):+.1f} pontos: mais que nada e não mais que +1 no ataque ({min(atq):+.1f} a {max(atq):+.1f})")
 T.ok(min(tres) >= 5, f"3 pontos acima de 2 em qualquer um deles valem de {min(tres):+.1f} a {max(tres):+.1f} pontos: a escolha se sente na luta")
+pres = {t: [valor[t][k] - 50 for k in ('Presença 2→3 (Esforço +1)', 'Presença 2→4 (Esforço +2)', 'Presença 2→5 (Esforço +3)')] for t in (4, 6, 10)}
+passo = [pres[t][i + 1] - pres[t][i] for t in (4, 6, 10) for i in (0, 1)]
+T.ok(min(passo) >= 1.5, f"todo ponto de Presença conta na luta: o 4º e o 5º somam de {min(passo):+.1f} a {max(passo):+.1f} pontos cada (rev. 22, Esforço fixo)")
 
 # ----------------------------------------------------------------- B) três heróis de referência
 random.seed(SEMENTE * 1000 + 2)
@@ -138,9 +142,9 @@ print("  " + " | ".join(f"T{t} {a}: {rd[(t, a)]:.1f}r, crítico {cr[(t, a)]:.0f}
 T.ok(all(3 <= x <= 7 for x in rd.values()), f"a luta contra a criatura padrão dura de {min(rd.values()):.1f} a {max(rd.values()):.1f} rodadas (alvo: 3 a 7)")
 T.ok(max(cr.values()) <= 25, f"o crítico do herói fica em {min(cr.values()):.0f}% a {max(cr.values()):.0f}% dos ataques (até 25%)")
 
-# ----------------------------------------------------------------- F) dado de Esforço
+# ----------------------------------------------------------------- F) Esforço
 random.seed(SEMENTE * 1000 + 4)
-print("\n=== F) Dado de Esforço: acerto e crítico do herói de referência (ataque pelo Vigor) contra 1 criatura padrão (3000 lutas) ===")
+print("\n=== F) Esforço (+1, +2 ou +3, 1 vez por luta): acerto e crítico do herói de referência (ataque pelo Vigor) contra 1 criatura padrão (3000 lutas) ===")
 cont2 = dict(n=0, a=0, c=0)
 def conta2(me, ot, **kw):
     nat, g = _r(me, ot, **kw)
@@ -149,18 +153,19 @@ def conta2(me, ot, **kw):
 _t.rolar_ataque = conta2
 esf = {}
 for t in (4, 6, 10):
-    for d in (0, 1):
+    for d in (0, 1, 2, 3):
         cont2.update(n=0, a=0, c=0)
         vit_grupo(lambda: dict(heroi_ref(t), esforco=d, conta=True), lambda: [criatura(t)], 3000)
         esf[(t, d)] = (100 * cont2['a'] / cont2['n'], 100 * cont2['c'] / cont2['n'])
 _t.rolar_ataque = _r
-print("  " + " | ".join(f"T{t}: sem dado {esf[(t, 0)][0]:.0f}% (crítico {esf[(t, 0)][1]:.0f}%), com 1 dado {esf[(t, 1)][0]:.0f}% (crítico {esf[(t, 1)][1]:.0f}%)" for t in (4, 6, 10)))
+for t in (4, 6, 10):
+    print(f"  T{t}: " + " | ".join(f"Esforço +{d}: acerto {esf[(t, d)][0]:.1f}%, crítico {esf[(t, d)][1]:.1f}%" for d in (0, 1, 2, 3)))
 def faixa(xs):
     xs = [round(x) for x in xs]; return f"{min(xs)}%" if min(xs) == max(xs) else f"{min(xs)}% a {max(xs)}%"
-ganho = [esf[(t, 1)][0] - esf[(t, 0)][0] for t in (4, 6, 10)]
-dcrit = [abs(esf[(t, 1)][1] - esf[(t, 0)][1]) for t in (4, 6, 10)]
-T.ok(min(ganho) >= 5 and max(dcrit) < 1.5,
-     f"1 dado de Esforço por luta sobe o acerto de {faixa(esf[(t, 0)][0] for t in (4, 6, 10))} para {faixa(esf[(t, 1)][0] for t in (4, 6, 10))} e não muda o crítico (diferença de até {max(dcrit):.1f} ponto)")
+sobe = all(esf[(t, d + 1)][0] > esf[(t, d)][0] for t in (4, 6, 10) for d in (0, 1, 2))
+dcrit = [abs(esf[(t, d)][1] - esf[(t, 0)][1]) for t in (4, 6, 10) for d in (1, 2, 3)]
+T.ok(sobe and max(dcrit) < 1.5,
+     f"cada ponto de Presença acima de 2 sobe o acerto (sem Esforço {faixa(esf[(t, 0)][0] for t in (4, 6, 10))}; +1: {faixa(esf[(t, 1)][0] for t in (4, 6, 10))}; +2: {faixa(esf[(t, 2)][0] for t in (4, 6, 10))}; +3: {faixa(esf[(t, 3)][0] for t in (4, 6, 10))}) e não muda o crítico (diferença de até {max(dcrit):.1f} ponto)")
 
 # ----------------------------------------------------------------- E) custo crescente
 print("\n=== E) Custo crescente: Atributo custa 3 x o valor novo; Perícia, 1 x o valor novo ===")

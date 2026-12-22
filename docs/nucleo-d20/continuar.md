@@ -32,7 +32,7 @@ Estado em 21/12/2026. O núcleo está em `nucleo-d20.md` (**revisão 22**). **Ta
 ## Achados abertos da revisão 22 (atributos)
 - Controle e cura (tarefa 2) foram medidos com o personagem típico, que tem tudo em 2. Com os papéis, um herói de Vigor alto aguenta mais Controle e cura menos em proporção: medir na tarefa 4.
 - O primeiro ponto de Mente só aparece quando a sobra de Reserva vai numa habilidade menor; a política das simulações usa só a Potência máxima.
-- O dado de Esforço em testes de Perícia fora da luta não foi simulado.
+- O Esforço em testes de Perícia fora da luta não foi simulado.
 - Com o custo crescente, a referência custa 87 PE (antes 28): nos Tiers 1 a 3 o herói real fica abaixo dela por mais tempo, e a regra do déficit cobre isso.
 
 ## Pendências fora do núcleo

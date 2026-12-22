@@ -54,10 +54,11 @@ def rolar_ataque(me, ot, extra=0, truque=0, desv_extra=False, vant=False):
     else: nat = n1
     total = nat + me['atk'] + circ
     g = grau(total, ot['dfn'], nat)
-    # Dado de Esforço (rev. 22): depois de ver um ataque que falhou, soma 1d6 (fora do teto de bônus). Política das
-    # simulações: usa quando a falha é de até 6 pontos (o d6 ainda pode virar acerto) e o natural não é 1.
-    if g < 2 and nat != 1 and me.get('esforco', 0) > 0 and ot['dfn'] - total <= 6:
-        me['esforco'] -= 1; total += random.randint(1, 6); g = grau(total, ot['dfn'], nat)
+    # Esforço (rev. 22, bônus fixo escolhido pelo Isaac em 22/12/2026): 1 vez por luta, depois de ver um ataque que falhou,
+    # soma o Esforço (Presença - 2: +1, +2 ou +3), fora do teto de bônus. Política das simulações: usa na primeira falha
+    # que o bônus vira acerto, e nunca num 1 natural.
+    if g < 2 and nat != 1 and me.get('esforco', 0) > 0 and not me.get('esforco_usado') and ot['dfn'] - total <= me['esforco']:
+        me['esforco_usado'] = True; total += me['esforco']; g = grau(total, ot['dfn'], nat)
     return nat, g
 
 def dano_dif(me, ot, d):
@@ -303,7 +304,7 @@ def teto_ap(t): return min(5, 2 + t)
 # e a iniciativa usam a Agilidade. Só os pontos acima de 2 dão papel (2 ou menos = como antes da rev. 22):
 #   Vigor:    Vida    + (Vigor - 2) x Bônus de Vigor do Tier (ceil(kv x Dano base))
 #   Mente:    Reserva + (Mente - 2) x km x Potência máxima
-#   Presença: dados de Esforço por luta = ceil((Presença - 2) / 2)
+#   Presença: Esforço = Presença - 2 (+1, +2 ou +3), somado 1 vez por luta a um ataque que falhou
 REG.update(atributos=True, iniciativa_agi=True, kv=0.25, km=1.0, ataque_ref='V')   # ataque_ref: atributo de ataque do herói de referência
 
 def bonus_vigor(t): return math.ceil(REG['kv'] * DANO[t] - 1e-9)
@@ -314,7 +315,7 @@ def aplica_atributos(c, t, V=2, M=2, P=2, esforco=True):
     cap = teto_ap(t); V, M, P = (max(0, min(x, cap) - 2) for x in (V, M, P))
     c['hp'] = c['hpmax'] = c['hpmax'] + V * bonus_vigor(t)
     c['en'] += round(M * REG['km'] * pmax(t))
-    c['esforco'] = math.ceil(P / 2) if esforco else 0
+    c['esforco'] = P if esforco else 0
     return c
 
 def heroi_ref(t, deficit_atk=0, deficit_dfn=0, ataque=None):
@@ -346,7 +347,7 @@ PAPEIS = {          # valores calibrados em tarefa3.py; mudar aqui muda o núcle
 
 def criatura(t, papel='padrao'):
     """Criatura do Tier t no papel pedido, montada sobre o herói de referência do mesmo Tier que ataca pelo Vigor
-    (Vida dele, sem dados de Esforço). Defesa -3 = Agilidade -2 e Perícia -1, então a Agilidade é a do teto - 2."""
+    (Vida dele, sem Esforço). Defesa -3 = Agilidade -2 e Perícia -1, então a Agilidade é a do teto - 2."""
     f = PAPEIS[papel]
     c = heroi_ref(t, ataque='V'); c['atk'] += f['atk']; c['dfn'] += f['dfn']; c['papel'] = papel
     c['esforco'] = 0; c['agi'] = teto_ap(t) - 2
