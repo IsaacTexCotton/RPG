@@ -4,15 +4,14 @@ Atualizada em 2026-12-22. Branch `claude/tender-thompson-b07qq2`, a partir do co
 
 ## Estado conferido
 - Núcleo na **revisão 24** (`nucleo-d20.md`): tarefa 4 (8d) com código e texto feitos. Nada entrou no motor do app.
-- Rodado agora: `npm run test:unit` passa; `regras.py` 53/53; `tarefa3.py` semente 18 com a saída idêntica à de antes da tarefa.
-- `tarefa4.py`: 6 de 6 critérios nas sementes 18 e 1. **As outras sementes (2 a 10) ainda estavam rodando** no commit: não conferidas.
-- `tarefa1`, `tarefa2`, `atributos` e `pe_altos`: idênticos com o motor novo (rodados antes de mudar só a regra do herói atrás, que não os afeta).
-- Não conferido: a rodada completa do GitHub (agora inclui o `tarefa4.py`).
+- `tarefa4.py`: 6 de 6 critérios nas 11 sementes (18 e 1 a 10), aqui. Fluxo "Simulações do núcleo d20" do GitHub verde no commit `a7472fb`, o último que mudou `.py`.
+- `npm run test:unit` passa; `regras.py` 53/53; sem item, `tarefa1`, `tarefa2`, `tarefa3`, `atributos` e `pe_altos` dão a mesma saída de antes.
+- Herói atrás, Tiers 4 a 10: 4,4% a 5,2% de lutas mais duras (limite 6%). É o critério com menos folga, junto das habilidades por luta (máximo 4,0).
 - Decisões novas do Isaac (D33): herói atrás soma 2 pontos em todos os Tiers; a meta de 2 a 4 habilidades vale para quem ataca.
 
 ## Próxima tarefa
-Conferir as sementes 2 a 10 do `tarefa4.py` (no fluxo "Simulações do núcleo d20" do GitHub ou rodando aqui). Se algum critério reprovar, ler a célula e levar ao Isaac, sem trocar semente nem afrouxar o critério.
-Prova: as 11 sementes passando no commit que for para a `main`.
+Esperar a revisão do Isaac e aplicar o que ele pedir. Antes de juntar na `main`, o fluxo do GitHub precisa estar verde no commit que vai ser juntado (se o último só mudar texto, disparar à mão em Actions).
+Prova: revisão aprovada e fluxo verde nesse commit.
 
 ## Depois
 - 8d2: classes completas com poderes próprios, equipe com curandeiro e os heróis que não vencem atacando (achado aberto).
