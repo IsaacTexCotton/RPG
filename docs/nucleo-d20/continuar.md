@@ -10,7 +10,8 @@ Estado em 21/12/2026. O núcleo está em `nucleo-d20.md` (**revisão 20**). **Ta
 | 3 | Criaturas e grupo (jogo solo): orçamento de ameaça em Tiers, papéis (capanga, padrão, elite, chefe), como tratar multidões de Tier baixo, chefe com ações extras | Simular 1 herói contra 1, 2, 3 e 6 inimigos por papel; a dificuldade pedida (fácil, normal, difícil) cai na faixa de vitória da tabela do núcleo |
 | 4 | Encontros por descanso (declarar o pressuposto) e itens | Simular 1, 3 e 6 lutas por descanso; a Reserva continua cobrindo 2 a 4 habilidades por cena |
 | 5 | Módulo cósmico completo preenchendo a ficha em branco (sem obra existente) e uma cena narrada de exemplo | O checklist anti-quebra do núcleo passa item por item |
-| 6 | Só depois: decidir com o Isaac como o d20 entra no jogo (substitui ou convive com o 2d6) e abrir a tarefa de motor | Decisão registrada em `decisoes.md` |
+| 6 | Fazer antes das tarefas 4 e 5: desenhar no d20 o risco declarado antes do dado e a Determinação, que vêm do 2d6 (D30; tarefa 8f do plano), decidindo como a Determinação convive com o Esforço (D29) | Regra escrita no `nucleo-d20.md` e medida em simulação (D21); `tarefa1.py`, `tarefa2.py`, `tarefa3.py` e `atributos.py` rodados de novo |
+| 7 | Levar o d20 ao app: tarefas 8g, 8h e 8i do `docs/plano.md`. Só começa quando o Isaac mandar. Já decidido (D28, D30): o d20 será o único sistema, e o 2d6 só sai depois de 3 sessões de teste aprovadas em d20 | O das tarefas 8g, 8h e 8i no plano |
 
 ## Achados abertos das tarefas 1 e 2 (decidir antes ou junto da tarefa 3)
 - **PE sem uso nos Tiers 9 e 10** (auditoria, achado 5): 32 PE por Tier, mas só 22 e 15 têm o que comprar. Atinge o foco atual (Tiers 6 a 10). **Resolvido na rev. 20 com a opção C** (o PE da sessão nunca passa do que ainda dá para comprar; o teto de Atributo e Perícia não sobe). O que sobra para a tarefa 4: dar recompensa nas sessões sem PE (com 4 PE por sessão, 2 sessões do Tier 9 e 4 do Tier 10).
