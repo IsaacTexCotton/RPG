@@ -26,8 +26,10 @@ A afinidade muda **a história e a atitude na luta**, sem bônus de número (dec
 
 Resumo do companheiro apresentado, à espera de correção. São propostas minhas, ainda sem aprovação:
 - O código escolhe a ação (classe, personalidade, vontade e afinidade) e rola; o mestre narra e dá a voz. Dá para simular.
-- Afinidade em três níveis (baixa, neutra, alta); o mestre sugere subir ou descer, o código aplica.
-- Alta: arrisca-se pelo herói. Baixa: cuida de si primeiro e pode ir embora (entre lutas, não no meio).
+- **Cinco níveis de afinidade (decidido pelo Isaac).** O mestre sugere subir ou descer, o código aplica.
+- Nomes e atitudes (proposta): Hostil (vai embora; pode voltar como inimigo); Desconfiado (cuida de si primeiro);
+  Neutro (faz o papel da classe); Amigo (protege o herói e se arrisca); Devotado (põe-se na frente do golpe que derrubaria
+  o herói, e pode morrer: medir, porque salva o herói). Ninguém vai embora nem trai no meio de uma luta.
 - Um companheiro por vez. Cai e pode morrer pela mesma regra de queda do herói.
 
 Proposta apresentada (classes, ainda sem aprovação):
