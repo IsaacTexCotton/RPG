@@ -352,15 +352,20 @@ const Engine = (() => {
     const c = ((HARM_TABLE[out] || {})[RISKS[risk] ? risk : 'risky'] || {})[harm];
     return c ? { kind: c[0], n: c[1] } : { kind: 'complication' };
   }
-  const canPush = (S, e) => !!S.rules && !e.last && !e.pushed && e.out !== 'full' && S.hero.det > 0 && !S.hero.dead;
+  const canPush = (S, e) => !!S.rules && !e.last && !e.pushed && e.out !== 'full' && !(isD20(S) && e.risk === 'controlled') && S.hero.det > 0 && !S.hero.dead;
+  // Um grau acima: falha crítica vira falha comum (o fato dela continua valendo); falha vira custo; custo vira sucesso.
   function pushCheck(S, e) {
     if (!canPush(S, e)) return false;
-    S.hero.det--; e.pushed = e.out; e.out = e.out === 'fail' ? 'cost' : 'full'; return true;
+    S.hero.det--; e.pushed = e.out;
+    if (e.crit === 'fail') { e.wasCritFail = true; e.crit = null; }
+    else e.out = e.out === 'fail' ? 'cost' : 'full';
+    return true;
   }
   function applyCheck(S, e) {
     const c = consequenceOf(e.risk, e.out, e.harm), visible = [], warnings = [], completed = [], orders = [], h = S.hero;
     const done = (kind, text) => ({ kind, text, visible, warnings, completed, orders });
     const what = str(e.consequence);
+    if (e.crit === 'fail' || e.wasCritFail) engineFact(S, `Falha crítica de ${h.name}${what ? ': ' + what.slice(0, MOD_LIMITS.textMax) : ''}`);
     if (!c) return done('none', 'Sucesso pleno: nenhuma consequência.');
     if (c.kind === 'hp') { const n = Math.min(c.n, h.hp); h.hp -= n; visible.push('Vida −' + c.n); return done('hp', `O herói perdeu ${c.n} de vida${what ? ': ' + what : ''}.`); }
     if (c.kind === 'wound') { const before = h.wounds.length; addWound(S, { name: e.wound || what || 'Ferimento', stat: STATS.includes(e.wound_stat) ? e.wound_stat : STATS.includes(e.attr) ? e.attr : 'Corpo', grave: c.n }, visible, warnings);
@@ -393,6 +398,23 @@ const Engine = (() => {
   const LAST_ORDER = { escape: 'O herói escapa por pouco, com 1 de vida. Narre como.', sequel: 'O herói sobrevive com 1 de vida, mas com sequela: aplique agora update_state.sequel com o atributo e o motivo.',
     loss: 'O herói não morre, mas sofre uma perda grave (um aliado, algo precioso, a liberdade). Narre e registre com update_state.grave_loss.',
     death: 'O herói morreu. Não salve o herói. Escreva agora um epílogo de até 3 parágrafos: o que a morte muda no mundo e quem lembra dele. Não pergunte o que ele faz.' };
+
+  /* ---------- o teste em d20 ---------- */
+  // Dificuldade por nível; nesta etapa só o nível 1 existe.
+  const DIFFICULTY = { 1: { easy: 5, normal: 10, hard: 15, extreme: 20 } };
+  const DIFFICULTY_TXT = { easy: 'Fácil', normal: 'Normal', hard: 'Difícil', extreme: 'Extremo' };
+  const difficultyKey = k => Object.hasOwn(DIFFICULTY[1], k) ? k : 'normal';
+  const difficultyOf = k => DIFFICULTY[1][difficultyKey(k)];
+  // d20 + atributo contra a Dificuldade. 20 natural sobe um grau e 1 natural desce um; o controlado não tem custo.
+  const D20_GRADES = [['fail', 'fail'], ['fail', null], ['cost', null], ['full', null], ['full', 'success']];
+  function d20Check(die, mod, dc, risk) {
+    const total = die + mod, over = total - dc, ladder = risk === 'controlled' ? D20_GRADES.filter(([o]) => o !== 'cost') : D20_GRADES;
+    const out = over < 0 ? 'fail' : over < 5 && risk !== 'controlled' ? 'cost' : 'full';
+    const crit = over <= -10 ? 'fail' : over >= 10 ? 'success' : null;
+    const at = ladder.findIndex(([o, c]) => o === out && c === crit), [o, c] = ladder[clamp(at + (die === 20 ? 1 : die === 1 ? -1 : 0), 0, ladder.length - 1)];
+    return { total, out: o, crit: c };
+  }
+  const outLabel = e => e.crit === 'success' ? 'Sucesso crítico' : e.crit === 'fail' ? 'Falha crítica' : OUT_TXT[e.out];
 
   /* ---------- poderes ---------- */
   function usePower(S, i) {
@@ -723,7 +745,7 @@ ${S.log.map(fmtEntry).filter(Boolean).join('\n\n')}`;
   return { STATS, LIMITS, MOD_LIMITS, OUT_TXT, RISKS, HARMS, LETHALITY, POWER, PROGRESSION, GENRES, LAST_TXT, LAST_ORDER,
     clone, clamp, normName, outcomeOf, migrate, newCampaign, applyUpdate, applySecrets, beginTurn, keepBefore, drawDie, rollback, afterTurn, parseInput,
     buildPrompt, narrationHints, compactPlan, applySummary, saveDecision, exportSave, importSave, codeReview, parseReview, reviewPrompt, applyReview,
-    isD20, statMax, normRules, rulesFor, rulesOf, guessGenre, hasEnergy, hasPersonal, statOf, newHero, convertRules, consequenceOf, canPush, pushCheck, applyCheck,
+    isD20, statMax, DIFFICULTY, DIFFICULTY_TXT, difficultyKey, difficultyOf, d20Check, outLabel, normRules, rulesFor, rulesOf, guessGenre, hasEnergy, hasPersonal, statOf, newHero, convertRules, consequenceOf, canPush, pushCheck, applyCheck,
     downed, lastChance, usePower, happened, applyAdvance, conversionPrompt, parseConversion, abilityPrompt, parseAbilities, moduleRules };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;
