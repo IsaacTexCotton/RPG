@@ -38,7 +38,7 @@ Cada jogador escolhe como joga sem ficar mais fraco por isso, anda com um compan
 
 | Atributo | Ataca? | Papel na luta |
 |---|---|---|
-| Força | sim | dano a mais por acerto (tabela abaixo); testes de força |
+| Força | sim | dano a mais no Dano base (tabela abaixo); testes de força |
 | Mente | sim | Reserva |
 | Presença | sim | Esforço |
 | Vigor | não | Vida; testes de resistência física |
@@ -46,7 +46,11 @@ Cada jogador escolhe como joga sem ficar mais fraco por isso, anda com um compan
 
 Como hoje, só os pontos acima de 2 dão papel. Cada habilidade de ataque usa Força, Mente ou Presença.
 
-**Dano a mais por acerto**
+**Dano a mais**
+
+Entra no Dano base, antes do multiplicador de Potência, como o da arma (foi assim que a tabela foi medida; o texto
+anterior dizia "por acerto"). Então ele também cresce com a Potência, vale metade na Área e dobra no crítico. Não aumenta
+cura nem escudo.
 
 | Tier | Força 3 | Força 4 | Força 5 |
 |---|---|---|---|
