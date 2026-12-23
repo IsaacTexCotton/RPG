@@ -7,7 +7,7 @@ Estudo do sistema de regras que vai substituir o 2d6 na Mesa de RPG (D30): um n�
 ## Arquivos
 | Arquivo | Conteúdo |
 |---|---|
-| `nucleo-d20.md` | As regras (revisões 18 a 24, corrigidas a partir da 17 do claude.ai), com o teste de estresse do mundo cósmico e o registro de revisões |
+| `nucleo-d20.md` | As regras (revisões 18 a 25, corrigidas a partir da 17 do claude.ai), com o teste de estresse do mundo cósmico e o registro de revisões |
 | `auditoria-2026-12-21.md` | O que está falho: 4 falhas com número, regras que faltam, checklist do relatório |
 | `simulacao/` | Scripts Python que sustentam os números das tabelas e da auditoria |
 | `continuar.md` | Onde paramos e a próxima tarefa (retomar com `/retomar nucleo-d20`) |

@@ -8,7 +8,7 @@ python3 regras.py    # confere as regras do orçamento e as garantias do motor, 
 python3 risco.py     # rev. 23: risco antes do dado e Determinação, medição exata, sem sorteio (5 critérios, menos de 1 s)
 python3 tarefa4.py   # rev. 24: lutas por descanso, itens, poções, herói atrás, começo do herói, proteção contra um tipo e última chance (7 critérios, cerca de 100 s com 4 núcleos)
 python3 atributos.py # rev. 22 e 8d2: papéis dos atributos, custo crescente e Força (14 critérios, cerca de 2 min e meio com 4 núcleos)
-python3 tarefa3.py   # rev. 21, refeito na rev. 22: criaturas, papéis, orçamento de ameaça, multidões, chefe, Controle em grupo, herói sem Área, herói com tudo no teto e hordas (18 critérios, cerca de 40 segundos com 4 núcleos)
+python3 tarefa3.py   # rev. 21, refeito na rev. 22: criaturas, papéis, orçamento de ameaça, multidões, chefe, Controle em grupo, herói sem Área, herói com tudo no teto e hordas (18 critérios, cerca de 70 a 90 segundos com 4 núcleos)
 python3 capangas.py  # 8d2: pontos do capanga com dano automático (2 critérios, cerca de 6 min com 4 núcleos)
 python3 tarefa2.py   # rev. 19: Controle, cura, Esgotamento, Assinatura, empilhamento de bônus (21 critérios, cerca de 30 s)
 python3 tarefa1.py   # rev. 18: escudo, avanço de Tier, Potência 1, calibragem (14 critérios, passa ou falha)
@@ -20,7 +20,7 @@ python3 cosmic2.py   # calibragem do mundo cósmico (Tiers 6 a 10)
 | Arquivo | O que faz |
 |---|---|
 | `base.py` | Módulo da rev. 18 em diante: tabelas do núcleo, regras ativas (`regras(**REV17)` volta à antiga), duelo com políticas, `Teste` (PASSA/FALHA). Os scripts novos usam este. |
-| `turnos.py` | Motor da rev. 19: turnos, condições, Controle, cura, pagar com Vida, teto de bônus, `vit2` (vitória de uma política contra outra). Desde a rev. 21 também a luta de 1 herói contra vários (`luta`, `vit_grupo`), o herói de referência, os papéis (`PAPEIS`) e o orçamento (`PONTOS`, `CAPANGA`, `LIMITES`, `pontos`); desde a rev. 24, o descanso (`respiro`), os itens (`equipar`), a poção (`com_pocao`) e a última chance (`ultima_chance`). Usa o `base.py`. |
+| `turnos.py` | Motor da rev. 19: turnos, condições, Controle, cura, pagar com Vida, teto de bônus, `vit2` (vitória de uma política contra outra). Desde a rev. 21 também a luta de 1 herói contra vários (`luta`, `vit_grupo`), o herói de referência, os papéis (`PAPEIS`) e o orçamento (`PONTOS`, `CAPANGA`, `LIMITES`, `pontos`); desde a rev. 24, o descanso (`respiro`), os itens (`equipar`), a poção (`com_pocao`) e a última chance (`ultima_chance`); desde a rev. 25, a Força (`DANO_FORCA`) e o dano automático contra capangas (`capanga_que_cai`). Usa o `base.py`. |
 | `regras.py` | Verificações diretas das regras do orçamento de ameaça e das garantias do motor (o sorteio do d20 e as fichas que uma luta não pode alterar). Regra nova ou furo corrigido ganha uma linha aqui. |
 | `risco.py` | Rev. 23: regras do risco declarado antes do dado e da Determinação, a chance de cada degrau e a Vida perdida por teste, por Tier e ajuste. Usa só o `base.py`. |
 | `atributos.py` | Rev. 22: valor de um ponto de Vigor, Mente e Presença, os heróis de referência (ataque por Força, Vigor, Mente ou Presença), a Reserva com Mente no teto, rodadas e crítico, o ganho do Esforço e o custo crescente. 8d2: o que cada ponto de Força soma na vitória, pela média de 6 lutas. Aceita semente: `python3 atributos.py 3` (padrão 18). |

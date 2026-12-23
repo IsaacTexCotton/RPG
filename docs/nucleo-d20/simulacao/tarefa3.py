@@ -13,7 +13,7 @@ ruído de sorteio: com 1500 lutas, 2 desvios dão 2,6 pontos perto de 50%.
 Uma célula "erra para o lado seguro" quando a luta sai um degrau mais fácil que a tabela (o mestre esperava pior).
 O que nunca pode acontecer é a luta sair mais difícil que a tabela.
 
-Rodar de dentro de simulacao/:  python3 tarefa3.py [semente] [V|M|P]     (cerca de 40 segundos com 4 núcleos; usa todos os que houver)
+Rodar de dentro de simulacao/:  python3 tarefa3.py [semente] [V|M|P]     (cerca de 70 a 90 segundos com 4 núcleos; usa todos os que houver)
 Com M ou P, tudo roda com a referência que ataca pela Mente ou pela Presença (as criaturas continuam as mesmas).
 """
 import random, statistics, sys, os, zlib
@@ -384,7 +384,7 @@ if __name__ == '__main__':
     fora = {descreve(c): [res_h[(c, t, 'sem')] for t in TA] for c in CONTRA}
     for k, xs in fora.items(): print(f"  contraprova sem Área, fora do limite: {k:32s} ({pts(10, [x for x in CONTRA if descreve(x) == k][0])} pts) | " + " ".join(f"T{t}:{v:5.1f}" for t, v in zip(TA, xs)))
     seis = fora[descreve((('capanga', 0, 6),))]
-    T.ok(max(seis) < FAIXAS['Fácil'][0] - TOL, f"sem Área, 6 capangas ({pts(10, (('capanga', 0, 6),))} pontos, Fácil para quem tem Área) saem de Fácil: o herói fica em {min(seis):.1f}% a {max(seis):.1f}%: por isso o limite")
+    T.ok(max(seis) < FAIXAS['Fácil'][0] - TOL, f"sem Área, 6 capangas ({pts(10, (('capanga', 0, 6),)):g} pontos, Fácil para quem tem Área) saem de Fácil: o herói fica em {min(seis):.1f}% a {max(seis):.1f}%: por isso o limite")
     erros_p1 = []
     for c in AREA + CONTRA:
         ped = dificuldade(pts(10, c)); xs = [res_h[(c, t, 'p1')] for t in TA]
@@ -400,7 +400,7 @@ if __name__ == '__main__':
             (('chefe', 1, 1), ('padrao', 1, 1)), (('chefe', 0, 1), ('capanga', 0, 2)), (('elite', 0, 1), ('capanga', 0, 2)),
             (('padrao', 1, 3),), (('padrao', 1, 1), ('capanga', 0, 5)), (('elite', 1, 1), ('capanga', 0, 4))]
     TT = (6, 8, 10)
-    res_t = mede_pol([(c, t, 'tudo') for c in TUDO for t in TT], n=N_PRECISO, bloco=9)   # antes da Força, 1 chefe 1 abaixo + 1 padrão 1 abaixo ficava em 49% no Tier 8, perto do piso
+    res_t = mede_pol([(c, t, 'tudo') for c in TUDO for t in TT], n=N_PRECISO, bloco=9)   # N_PRECISO porque há célula perto do piso (1 padrão + 1 padrão 1 abaixo: 50,5% no Tier 10, semente 18)
     cont_t = {False: {'ok': 0, 'seguro': 0, 'ERRO': 0}, True: {'ok': 0, 'seguro': 0, 'ERRO': 0}}; erros_t = []
     for c in TUDO:
         inim_ = [(p, 10 - a) for p, a, n in c for _ in range(n)]

@@ -463,7 +463,8 @@ FAIXAS = {'Fácil': (92, 100), 'Normal': (75, 92), 'Difícil': (50, 75), 'Mortal
 NOMES = ('Fácil', 'Normal', 'Difícil', 'Mortal')
 
 LIMITE_SEM_AREA = (3, 2)  # rev. 22 (revisão de 22/12): herói sem Área: no máximo 3 capangas numa luta só de capangas, 2 com outro inimigo
-CAPANGA_CHEIOS = 8        # rev. 22 (revisão de 22/12): numa luta só de capangas, os 8 primeiros do mesmo Tier valem 1; os outros, ½
+CAPANGA_CHEIOS = 8        # rev. 22 (revisão de 22/12): numa luta só de capangas, do 9º capanga do mesmo Tier em diante cada um vale ½.
+                          # Com CAPANGA_LIVRE (8d2) o 1º da luta vale 0: do 2º ao 8º valem 1 (8 do mesmo Tier somam 7; 12 somam 9)
 LIMITE_HORDA_2 = 4        # rev. 22 (revisão de 22/12): luta só de capangas: no máximo 4 capangas 2 abaixo junto de capangas mais fortes
                           # (com 10, o herói que ataca pela Mente vencia 87% a 90% de 7 capangas + 10, abaixo do Fácil)
 REG.update(deficit_inteiro=True, tier5_mais1=True, desconto_tudo_no_teto=3)
@@ -471,11 +472,14 @@ REG.update(deficit_inteiro=True, tier5_mais1=True, desconto_tudo_no_teto=3)
 def pontos(t_heroi, inimigos, deficit=0, area=True, tudo_no_teto=False, falta_defesa=False, pocoes=0, atras=0):
     """Soma do orçamento. inimigos = [(papel, Tier), ...].
     Devolve None se alguma criatura está acima do herói (fora do orçamento) ou se a luta passa de um limite de capangas.
+    Capangas (8d2): cada um soma CAPANGA; com CAPANGA_LIVRE, o 1º capanga da luta não conta (sai o que mais soma). Numa luta
+    sem inimigo forte, do 9º capanga do mesmo Tier em diante (contando o que não conta) cada um vale ½ a menos.
     deficit: pontos de ataque + Defesa que o herói tem a menos que a referência.
     area: o herói tem habilidade em Área que alcança todos os inimigos (a referência tem). Sem ela, valem LIMITE_SEM_AREA.
     tudo_no_teto: Força, Vigor, Mente e Presença também no teto (além da Agilidade): tira REG['desconto_tudo_no_teto'] pontos,
     menos numa luta só de capangas.
-    falta_defesa: o herói tem Defesa abaixo da referência; então todo capanga do mesmo Tier vale 1 (sem o ½ do 9º).
+    falta_defesa: o herói tem Defesa abaixo da referência; então não há o ½ do 9º em diante: cada capanga do mesmo Tier
+    vale 1 (o 1º da luta continua sem contar).
     pocoes: inimigos que levam poção de cura (rev. 24). atras: graus que o equipamento dos inimigos está à frente
     do equipamento do herói (ver graus_atras)."""
     forte = any(p != 'capanga' and t_heroi - t < 2 for p, t in inimigos)
