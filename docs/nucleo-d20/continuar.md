@@ -34,6 +34,8 @@ Aberto agora: confirmar as 5 classes base, uma por atributo, e o poder de cada u
 contra quem ainda não agiu; Estudioso (Mente) faz o alvo sob Controle levar mais dano do companheiro; Líder
 (Presença) cura o companheiro e ainda ataca no mesmo turno.
 
+Ele perguntou por que o Líder cura (escolha minha). Sugestão dada: o Líder ganha um poder de comando (o companheiro
+age de novo), e a cura vira variante (Curandeiro em Presença, Médico em Mente).
 Agilidade segue sem ser atributo de ataque (D29).
 
 ## Depois
