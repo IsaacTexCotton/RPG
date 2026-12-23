@@ -34,7 +34,7 @@ Estado em 2026-12-21. A revisão completa está em `revisao-2026-12-21.md`. Marq
 | 8d2. Núcleo d20 | Classes completas com poderes próprios, equipe com curandeiro e os heróis que não vencem atacando | Desenho aprovado pelo Isaac; heróis de defesa, cura e Controle medidos contra as faixas do orçamento | em andamento: plano 1 de 3 feito (Força e dano automático, rev. 25 do núcleo, D35 a D40); faltam o plano 2 (companheiro, dupla no orçamento, temperamento) e o plano 3 (cinco classes, afinidade) |
 | 8e. Núcleo d20 | Módulo cósmico completo e cena de exemplo | Checklist anti-quebra do núcleo passa | a fazer |
 | 8g. Motor | Pôr o d20 no `app/engine.js` e na página, ao lado do 2d6 (D28, D30). Proposta do revisor, ainda não decidida: a campanha guarda qual sistema usa, e campanha sem essa marca segue em 2d6 (D13). Depende da 8c, 8c2, 8f, 8d e 8e. Itens (rev. 24): campos fechados, o código calcula os números e há limite de itens guardados (a ficha salva cabe em 256 KiB) | Unidade, fumaça e e2e cobrindo o caminho d20; os testes do 2d6 continuam passando | sem data; só começa quando o Isaac mandar |
-| 8g1. d20 no app, etapa 1 (D43) | Campanha nova joga em d20 com toque para rolar, e a sessão deixa um registro. Desenho e plano em `superpowers/` (2026-12-23) | `testes/unitarios/d20.test.js` e `registro.test.js`, fumaça e e2e com o caminho d20; os testes do 2d6 passando | **feito, sem publicar.** Antes de publicar: 5 jogadas de teste do toque no celular e fechar as abas antigas em todos os aparelhos |
+| 8g1. d20 no app, etapa 1 (D43) | Campanha nova joga em d20 com toque para rolar, e a sessão deixa um registro. Desenho e plano em `superpowers/` (2026-12-23) | `testes/unitarios/d20.test.js` e `registro.test.js`, fumaça e e2e com o caminho d20; os testes do 2d6 passando | **feito e publicado na 0.2.0 (23/12).** Falta o Isaac fazer 5 jogadas de teste do toque no celular e fechar as abas antigas em todos os aparelhos |
 | 8h. Sessões de teste do d20 | Publicar com o d20 (só com o ok do Isaac) e jogar 3 sessões com o mestre de verdade, em campanha nova de d20. As sessões em 2d6 da fase 5 não contam | 3 sessões anotadas no `playtest.md` com o sistema "d20" e a linha de aprovação preenchida pelo Isaac | a fazer, depois da 8g |
 | 8i. Tirar o 2d6 | Remover o 2d6 do motor, da página, do `regras.md` e do `contrato-mestre.md` (D30) | 8h aprovada; decidido o que acontece com as campanhas já começadas no 2d6; `npm test` passa só com o d20 | a fazer, depois da 8h |
 
@@ -48,13 +48,13 @@ Estado em 2026-12-21. A revisão completa está em `revisao-2026-12-21.md`. Marq
 7. **Ferimentos no d20:** o 2d6 tem, o d20 não. A última chance foi para o d20 na rev. 24 (D32); falta decidir os ferimentos (D30). Na etapa 1 do app (D43) eles ficam como no 2d6; decidir antes de fechar a 8g.
 
 ## Riscos
-- A página publicada hoje apaga do diário toda rolagem de um dado só e leria o +4 de uma campanha d20 como bônus de 2d6. Ao publicar a etapa 1 do d20, fechar as abas antigas em todos os aparelhos.
-- A página publicada hoje (`5669ea7`) remonta os NPCs só com nome, desejo, olhar e nota: se uma aba antiga gravar uma campanha nova, as lembranças dos NPCs (C2) somem. Ao publicar, fechar as abas antigas em todos os aparelhos.
+- Uma aba aberta antes da 0.2.0 apaga do diário toda rolagem de um dado só e lê o +4 de uma campanha d20 como bônus de 2d6. Fechar as abas antigas em todos os aparelhos.
+- A página anterior (`5669ea7`) remonta os NPCs só com nome, desejo, olhar e nota: se uma aba antiga gravar uma campanha nova, as lembranças dos NPCs (C2) somem. Fechar as abas antigas em todos os aparelhos.
 - Etapa 2 ainda não jogada com o mestre de verdade: a pausa antes do dado (risco desesperado) e a oferta de Determinação esperam o toque do jogador dentro da resposta do mestre. Se isso estourar o tempo com frequência, a declaração do risco vira uma resposta separada (risco técnico do desenho).
 - Valores dos módulos são ponto de partida (D12): ajustar no playtest.
 - O mestre de verdade ainda não foi jogado: o e2e usa um Claude simulado. A fase 5 é onde isso aparece.
 - A tela e o salvamento (`index.html`, ~860 linhas) não têm teste de unidade; só o e2e com Claude simulado. O banco simulado imita o real, mas o real nunca foi testado aqui (sincronização entre aparelhos, `fromCache`, limites).
-- O repositório espelha o artefato ao vivo `1797624667-891a`, que o Isaac alterou fora daqui. Se ele mexer de novo, ler antes de qualquer coisa (D11).
+- O artefato ao vivo (`1798069696-aade`) é igual a `app/` desta versão. Se o Isaac mexer nele fora daqui, ler antes de qualquer coisa (D11).
 - Sem a rede de segurança `aparar` (D10): um documento com muitas cenas longas poderia passar de 256 KiB. Hoje só o resumo (49 entradas) e as dicas de 180 palavras seguram. Decidir na fase 6 se ela volta ao motor, com teste.
 - Publicar depende de uma sessão do Claude (`docs/publicar.md`); não há comando de terminal para isso.
 
