@@ -1,6 +1,8 @@
 # Mudanças
 
 ## Não publicado
+
+## [0.2.0] - 2026-12-23
 - **Demora no toque não derruba mais a jogada.** As esperas de um mesmo teste (rolar, Determinação, última chance) somam no máximo 130 s.
 - **Campanha nova em d20 (D43).** d20 + atributo (+4 e +2, até +5) contra a Dificuldade 5, 10, 15 ou 20, mostrada no cartão antes do toque em "Rolar d20". Sucesso e falha críticos, última chance, oráculo e dados soltos em d20. Numa falha crítica não há oferta de Determinação (D44). Campanhas já começadas seguem em 2d6.
 - **Registro da sessão.** Menu "Como foi a sessão": nota, frase e um relatório para copiar, sem história, nomes ou segredos.
@@ -43,7 +45,7 @@
   - `auditoria-2026-12-21.md`: cruzamento com o relatório de sistemas de alta escalabilidade; 4 falhas confirmadas por simulação (escudo sem duração, avanço de Tier que trava no Tier 9, jogador solo perde para 2 inimigos iguais, ataque de Potência 1 igual ao básico) e 8 regras que faltam.
   - `simulacao/`: scripts Python que reproduzem os números; `continuar.md`: ordem das tarefas e prompt para retomar.
   - Decisões D20 e D21; fase 8 no `docs/plano.md`.
-- **Etapa 2: núcleo de risco e módulos** (branch `claude/etapa2-modulos`, ainda não publicada no artefato).
+- **Etapa 2: núcleo de risco e módulos** (publicada no artefato nesta versão, junto com as correções C1 a C4).
   - O mestre declara o risco (controlado, arriscado, desesperado) e a consequência antes do dado; o cartão mostra os dois, e o código aplica o dano.
   - Risco desesperado para a jogada: Rolar 2d6 ou Mudar de ideia (a ação volta para a caixa).
   - Determinação: depois do dado, gastar 1 sobe o resultado um nível.
