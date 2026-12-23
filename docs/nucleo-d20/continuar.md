@@ -32,13 +32,13 @@ Companheiro. Os cinco níveis estão aprovados; o resto foi mostrado e não cont
   o herói, e pode morrer: medir, porque salva o herói). Ninguém vai embora nem trai no meio de uma luta.
 - Um companheiro por vez. Cai e pode morrer pela mesma regra de queda do herói.
 
-Pergunta feita, ainda sem resposta: como montar as classes (Atacante, Guardião, Curandeiro, Controlador; herói e
-companheiro usam as mesmas)?
-- Pacote de habilidades dos blocos, sem regra nova (barato; contraria "poderes próprios").
-- Um poder próprio, habilidades iniciais e um uso fora da luta (sugestão).
-- Poder que ganha um degrau nos Tiers 4 e 7 (mais progressão; três vezes mais poderes para medir).
-Poderes pensados com equipe: o escudo do Guardião cobre também o companheiro; o Curandeiro cura o outro e ataca no mesmo
-turno; o aliado causa mais dano no alvo sob o Controle do Controlador; o do Atacante é pequeno (orçamento medido nele).
+Classes, decidido pelo Isaac: **5 classes base** que servem de origem para outras; cada base tem **várias variantes com
+várias evoluções**.
+Pergunta feita, ainda sem resposta: qual é a quinta? (até agora: Atacante, Guardião, Curandeiro, Controlador; sugestão:
+Batedor, de Movimento e Utilidade, os efeitos que nenhuma das quatro usa).
+Ordem proposta, ainda sem aprovação: primeiro a estrutura e as 5 bases; depois variantes e evoluções, uma base por vez.
+Poderes base pensados com equipe (sem aprovação): o escudo do Guardião cobre também o companheiro; o Curandeiro cura o
+outro e ataca no mesmo turno; o aliado causa mais dano no alvo sob o Controle do Controlador; o do Atacante é pequeno.
 
 ## Depois
 - 8e: módulo cósmico completo, sem obra existente, e uma cena de exemplo.
@@ -49,7 +49,7 @@ turno; o aliado causa mais dano no alvo sob o Controle do Controlador; o do Atac
 - Não criar módulo de obra existente. Foco: mundo cósmico (Tiers 6 a 10), jogo solo.
 
 ## Pendências com o Isaac
-- A pergunta sobre as classes, acima.
+- A quinta classe e a ordem de desenho, acima.
 - Suposições da rev. 24 que ele pode rever: armadura e proteção não somam na Resistência a Controle; inimigos não usam a proteção; dois efeitos contra o mesmo tipo não somam.
 - O que fazer com as campanhas já começadas no 2d6 (decisão 6; antes da 8i). Ferimentos no d20 (decisão 7).
 - Herdadas, sem conferir no claude.ai: atualizar o documento "Núcleo d20 coringa" (está na revisão 17); o documento "Módulo Hunter x Hunter" foi criado por engano (perguntar se pode apagar e mover a seção "Configuração de campanha" para o núcleo).
