@@ -23,9 +23,12 @@ function instalar() {
   window.__prompts = [];
   window.__downloads = [];
 
+  // O db real devolve data() congelado: o simulado faz igual, para a página não escrever no que leu.
+  const gelar = o => { if (o && typeof o === 'object') { Object.values(o).forEach(gelar); Object.freeze(o); } return o; };
+  const copia = d => (d === undefined ? undefined : gelar(JSON.parse(JSON.stringify(d))));
   const snap = path => {
     const d = lerTudo()[path];
-    return { exists: d !== undefined, data: () => (d === undefined ? undefined : JSON.parse(JSON.stringify(d))), metadata: { fromCache: false, hasPendingWrites: false } };
+    return { exists: d !== undefined, data: () => copia(d), metadata: { fromCache: false, hasPendingWrites: false } };
   };
   const avisar = path => ouvintes.filter(o => o.path === path).forEach(o => setTimeout(() => o.next(snap(path)), 5));
   const docRef = path => ({
@@ -42,7 +45,7 @@ function instalar() {
       doc: id => docRef(path + '/' + nome + '/' + id),
       get: async () => {
         const pre = path + '/' + nome + '/', t = lerTudo();
-        return { docs: Object.keys(t).filter(k => k.startsWith(pre) && !k.slice(pre.length).includes('/')).map(k => ({ id: k.slice(pre.length), data: () => JSON.parse(JSON.stringify(t[k])) })) };
+        return { docs: Object.keys(t).filter(k => k.startsWith(pre) && !k.slice(pre.length).includes('/')).map(k => ({ id: k.slice(pre.length), data: () => copia(t[k]) })) };
       },
     }),
   });

@@ -395,7 +395,7 @@ const Engine = (() => {
     if (res === 'sequel') h.pendingSequel = true;
     if (res === 'loss') h.pendingLoss = true;
     engineFact(S, `Última chance de ${h.name}: ${LAST_TXT[res].toLowerCase()}`);
-    return { total, out, res, text: LAST_TXT[res] };
+    return { total, out, res, text: LAST_TXT[res], healed: by === 'hp' && res !== 'death' ? 1 : 0 };
   }
   const LAST_ORDER = { escape: 'O herói escapa por pouco, com 1 de vida. Narre como.', sequel: 'O herói sobrevive com 1 de vida, mas com sequela: aplique agora update_state.sequel com o atributo e o motivo.',
     loss: 'O herói não morre, mas sofre uma perda grave (um aliado, algo precioso, a liberdade). Narre e registre com update_state.grave_loss.',
@@ -702,16 +702,18 @@ ${diaryBlock(S)}`;
   const SESSION_GAP = 3 * 3600e3, NOTE_MAX = 200;
   const newSession = (now, { system } = {}) => ({ v: 1, start: now, last: now, system: system === 'd20' ? 'd20' : '', turns: 0, errors: 0, rolls: {}, det: 0, hpLost: 0, score: null, note: '' });
   // lastTurn guarda o que a última jogada somou, para o Desfazer tirar (o dado volta para a fila e seria contado de novo).
-  function recordTurn(rec, { entries, hpBefore, hpAfter, now }) {
-    const t = rec.lastTurn = { rolls: {}, det: 0, hpLost: Math.max(0, hpBefore - hpAfter) };
+  function recordTurn(rec, { entries, hpBefore, hpAfter, now, id }) {
+    // A última chance devolve 1 de vida: soma de volta, senão a vida perdida sai menor.
+    const back = entries.reduce((n, e) => n + (e.healed || 0), 0);
+    const t = rec.lastTurn = { id, rolls: {}, det: 0, hpLost: Math.max(0, hpBefore - hpAfter + back) };
     for (const e of entries) { if (e.kind !== 'roll' || !e.out) continue;
       const k = (e.last ? 'last' : Object.hasOwn(RISKS, e.risk) ? e.risk : 'risky') + ':' + outLabel(e);
       t.rolls[k] = (t.rolls[k] || 0) + 1; if (e.pushed) t.det++; }
     rec.turns++; rec.last = now; rec.hpLost += t.hpLost; rec.det += t.det;
     for (const [k, n] of Object.entries(t.rolls)) rec.rolls[k] = (rec.rolls[k] || 0) + n;
   }
-  function unrecordTurn(rec) {
-    const t = rec.lastTurn; if (!t) return;
+  function unrecordTurn(rec, id) {
+    const t = rec.lastTurn; if (!t || t.id !== id) return;
     rec.turns--; rec.det -= t.det; rec.hpLost -= t.hpLost;
     for (const [k, n] of Object.entries(t.rolls)) { rec.rolls[k] -= n; if (rec.rolls[k] <= 0) delete rec.rolls[k]; }
     delete rec.lastTurn;

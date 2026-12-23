@@ -41,6 +41,16 @@ test('jogada desfeita sai da contagem, uma vez só; o erro continua', () => {
   assert.deepEqual(rec.rolls, { 'risky:Sucesso pleno': 1 });
 });
 
+test('desfazer só tira a jogada certa, e a última chance conta a vida que tirou', () => {
+  const rec = E.newSession(0, { system: 'd20' });
+  E.recordTurn(rec, { entries: [{ kind: 'roll', last: true, out: 'cost', healed: 1 }], hpBefore: 2, hpAfter: 1, now: 1, id: '7:1' });
+  assert.equal(rec.hpLost, 2);
+  E.unrecordTurn(rec, '7:2');
+  assert.equal(rec.turns, 1);
+  E.unrecordTurn(rec, '7:1');
+  assert.deepEqual([rec.turns, rec.hpLost], [0, 0]);
+});
+
 test('mudar o dado da campanha começa outra sessão', () => {
   const rec = E.newSession(0, { system: 'd20' });
   assert.equal(E.sessionExpired(rec, 1, 'd20'), false); assert.equal(E.sessionExpired(rec, 1, ''), true); assert.equal(E.sessionExpired(rec, 1), false);

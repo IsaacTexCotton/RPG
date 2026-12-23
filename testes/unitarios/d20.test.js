@@ -74,7 +74,9 @@ test('última chance, oráculo e dados soltos em d20', () => {
   const chance = d => E.lastChance(nova(), [d], 'hp').out;
   assert.deepEqual([8, 9, 16, 17].map(chance), ['fail', 'cost', 'cost', 'full']);
   const r = E.lastChance(nova(), [17], 'hp');
-  assert.equal(r.total, 17); assert.equal(r.res, 'escape');
+  assert.equal(r.total, 17); assert.equal(r.res, 'escape'); assert.equal(r.healed, 1);
+  const morre = nova(); morre.rules.lethality = 'dramatic'; morre.hero.hp = 0;
+  assert.equal(E.lastChance(morre, [1], 'hp').healed, 0);
   const S = nova();
   assert.equal(E.oracleSides(S), 20);
   assert.deepEqual([7, 8, 13, 14].map(d => E.oracleAnswer(S, d)), ['não', 'sim, mas com complicação', 'sim, mas com complicação', 'sim']);

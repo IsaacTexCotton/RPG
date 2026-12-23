@@ -451,8 +451,9 @@ const canUndo = ()=>!!(undo&&S&&!locked()&&undo.turn===S.turn-1&&undo.created===
 function doUndo(){
   closeMenu(); if(!canUndo()) return;
   const k=S.log.map(e=>e.kind).lastIndexOf('player'), text=k>=0?S.log[k].text:'';
+  const undone=S.created+':'+S.turn;
   S=Engine.rollback(undo,S); clearUndo(); hideErr(); renderAll(); toBottom(true); dirty=true; flush(); saveMirror();
-  withSession(()=>{ if(session) Engine.unrecordTurn(session); });
+  withSession(()=>{ if(session) Engine.unrecordTurn(session,undone); });
   if(text&&!$('#input').value){ $('#input').value=text; autosize(); }
   showNotice('Última jogada desfeita. Os dados já rolados continuam valendo.');
 }
@@ -549,7 +550,7 @@ async function afterHarm(out,tok){
   const e={id:uid(),kind:'roll',attr:'Última chance',last:true,reason:by==='hp'?'a vida chegou a 0':Engine.rulesOf(S).personalName+' chegou a 0',stakes:dado+' sem atributo e sem Determinação',mod:0,pending:false};
   if(d20) e.sides=20;
   if(S.settings.manual){ e.pending='tap'; pushEntry(e); await waitForTap(e,tok,90000,'roll'); guard(tok); }
-  doRoll(e); const r=Engine.lastChance(S,e.dice,by); e.total=r.total; e.out=r.out; e.lastText=r.text; showEntry(e);
+  doRoll(e); const r=Engine.lastChance(S,e.dice,by); e.total=r.total; e.out=r.out; e.lastText=r.text; e.healed=r.healed; showEntry(e);
   await keepDice();
   out.ultima_chance=`${r.text} (${dado} = ${r.total}).`; out.aconteceu=[out.aconteceu,Engine.LAST_ORDER[r.res]].filter(Boolean).join(' ');
 }
@@ -673,6 +674,7 @@ function buildEntry(e){
       if(e.offer) el.append(h('div',{class:'acts'},
         h('button',{class:'btn primary',onclick:()=>answer(e,'push')},'Gastar 1 Determinação: '+Engine.outLabel(Engine.pushedGrade(e)).toLowerCase()),
         h('button',{class:'btn',onclick:()=>answer(e,'accept')},'Aceitar')));
+      if(e.offer&&e.crit==='fail') el.append(h('div',{class:'note',text:'A Determinação só muda o resultado: a consequência e o registro no diário continuam.'}));
       if(e.pushed) el.append(h('div',{class:'note',text:'1 Determinação gasta. O resultado era '+Engine.outLabel(Engine.gradeBefore(e)).toLowerCase()+'.'}));
       if(e.lastText) el.append(h('div',{class:'note',text:e.lastText+'.'}));
     }
@@ -803,21 +805,24 @@ function errText(e){
 
 /* ====================== registro da sessão ====================== */
 // Fora da campanha, em data/users/<id>/registro. Só contagens, a nota e a frase do jogador: nada da história.
-let session=null, sessionChain=Promise.resolve();
+let session=null, sessionChain=Promise.resolve(), pending=[];
 const TIER_TXT={quick:'Rápido',default:'Equilibrado',complex:'Mais profundo'};
-// Uma mudança por vez, relendo o banco antes (outro aparelho pode ter contado). Uma falha aqui nunca chega ao jogo.
+// Uma mudança por vez, sobre uma cópia do que o banco tem (outro aparelho pode ter contado; o que o banco devolve é congelado).
+// O que não deu para gravar fica na fila e entra na próxima vez. Uma falha aqui nunca chega ao jogo.
 function withSession(change){
+  if(change) pending.push(change);
   return sessionChain=sessionChain.then(async()=>{
-    if(canSave()){ const s=sure(await ref('registro').get()); if(s.exists) session=s.data(); }
-    if(await change()===false||!session||!canSave()) return;
-    await ref('registro').set(clone(session));
+    if(ctx.docRef){ if(!canSave()) return; const s=sure(await ref('registro').get()); session=s.exists?clone(s.data()):null; }
+    const batch=pending.slice();
+    for(const c of batch) await c();
+    if(batch.length&&session&&ctx.docRef) await ref('registro').set(clone(session));
+    pending.splice(0,batch.length);
   }).catch(()=>{});
 }
 // Conta um acontecimento da jogada, abrindo outra sessão quando for o caso; a anterior fica guardada.
 function noteSession(count){
-  const system=S.system||'';
+  const system=S.system||'', now=Date.now();
   return withSession(async()=>{
-    const now=Date.now();
     if(Engine.sessionExpired(session,now,system)){
       if(session&&canSave()) await ref('registro').collection('sessoes').doc(String(session.start)).set(clone(session));
       session=Engine.newSession(now,{system});
@@ -826,7 +831,7 @@ function noteSession(count){
   });
 }
 async function renderSession(){
-  await withSession(()=>false);
+  await withSession();
   if($('#menu').classList.contains('hidden')) return;
   const b=$('#menu-box'); b.textContent='';
   const box=h('div',{id:'session-box'});
@@ -840,7 +845,7 @@ async function renderSession(){
     scores.forEach((s,k)=>s.setAttribute('aria-pressed',String(session.score===k+1)));
     report.value=Engine.reportText(session,{device:matchMedia('(pointer:coarse)').matches?'celular':'computador',tier:TIER_TXT[S.settings.tier]});
   };
-  const rate=change=>{ change(session); show(); withSession(()=>{ change(session); }).then(show); };
+  const rate=change=>{ change(session); show(); withSession(()=>{ if(session) change(session); }).then(()=>{ if(session) show(); }); };
   const copy=h('button',{class:'btn primary',onclick:async()=>{
     try{ await navigator.clipboard.writeText(report.value); copy.textContent='Copiado'; }
     catch(_){ report.select(); copy.textContent='Não consegui copiar: selecione o texto acima'; }
@@ -869,7 +874,7 @@ async function playTurn(kind,text){
     if(final) show(final); thinking.remove();
     if(talk){ if(tok.diary) clearUndo(); }
     else { Engine.afterTurn(S,{sceneChanged:tok.scene}); saveMirror(); if(kind==='turn'){ undo=before; if(canSave()) ref('desfazer').set(clone(before)).catch(()=>{});
-      const had=new Set(before.log.map(e=>e.id)), turn={entries:S.log.filter(e=>!had.has(e.id)),hpBefore:before.hero.hp,hpAfter:S.hero.hp};
+      const had=new Set(before.log.map(e=>e.id)), turn={id:S.created+':'+S.turn,entries:clone(S.log.filter(e=>!had.has(e.id))),hpBefore:before.hero.hp,hpAfter:S.hero.hp};
       noteSession((r,now)=>Engine.recordTurn(r,{...turn,now})); } }
     if(res&&res.truncated) showNotice('A resposta bateu no limite de tamanho e foi cortada no fim.');
     renderSide();
