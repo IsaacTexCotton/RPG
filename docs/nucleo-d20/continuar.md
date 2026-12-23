@@ -26,12 +26,15 @@ O jogo 2d6 já guarda nota, desejo, olhar e lembranças por NPC (D17): aproveita
 Aberto agora: **Força como 5º atributo?** O Isaac quer comparar: Vigor = vida e resistência; Força = testes de força e
 mais dano. Sugestão dada: criar, com Força no lugar do Vigor como atributo de ataque (atacam: Força, Mente, Presença;
 defendem: Vigor, Agilidade) e uma classe base por atributo (Guerreiro, Guardião, Batedor, Estudioso, Líder).
-Análise rápida (script descartável fora do repositório, semente 18, 3 encontros):
-- 1º ponto de Força como +% de Dano base (Tiers 4/6/10, pontos de vitória): 5% dá +8,5/+3/+2,8; 10% dá +9,4/+9,5/+7,9.
-  Vigor +2,5/+3/+2,5; Mente +3/+5/+6,4; Presença +5,5/+6/+6,2; +1 no ataque +13.
-- Nos Tiers 1 e 2 dá +8 a +11 com qualquer %: o arredondamento faz +1 de dano valer 17% a 20%. Falta outra fórmula.
-- Herói só de Força (5%) fica na faixa, salvo o chefe no Tier 3 (81%). Força e Vigor no teto saem da faixa (chefe até 89%
-  com 10% e 15%): a regra 7 do orçamento precisa ser refeita.
+Medição (scripts descartáveis fora do repositório; o Isaac pediu mais fórmulas):
+- % do Dano base, só no crítico, 1x por luta, na falha, sorteado e números x5: nenhuma passou em todos os Tiers.
+  Números x5 não resolve, então não é só arredondamento (leitura minha: o que conta é mudar os golpes para derrubar).
+- **Tabela por Tier passa nos Tiers 6 a 10** (bônus de dano em todo acerto, Força 3/4/5): T6 +1/+2/+3, T7 +1/+2/+4,
+  T8 +2/+4/+8, T9 +2/+4/+10, T10 +3/+5/+12. Vale +2 a +3, +7 a +10,5 e +11,5 a +13 pontos (sementes 7, 18, 99).
+- Nas lutas (5 encontros, Tiers 6 a 10, 3 sementes), herói só de Força fica nas faixas. Força e Vigor no teto passam
+  da folga em 1 célula (2 padrões 1 abaixo, T6: 79,3%); o chefe fica em 72% a 75,5%.
+- **Tiers 1 a 5 sem solução:** +1 de dano já vale +5 a +11. Falta medir o orçamento completo.
+Pesquisa: 13th Age multiplica o atributo no dano por faixa de nível; Pathfinder 2e e Daggerheart crescem o dano por dados.
 
 Falta desenhar os poderes de cada base (ideias: o escudo do Guardião cobre o companheiro; curar o outro e atacar no mesmo
 turno; mais dano do aliado em alvo sob Controle). Agilidade segue sem ser atributo de ataque (D29).
@@ -45,7 +48,7 @@ turno; mais dano do aliado em alvo sob Controle). Agilidade segue sem ser atribu
 - Não criar módulo de obra existente. Foco: mundo cósmico (Tiers 6 a 10), jogo solo.
 
 ## Pendências com o Isaac
-- A Força, acima. Criar o atributo muda a D29: registrar em `decisoes.md` se ele aprovar.
+- Aprovar a Força com a tabela acima. Criar o atributo muda a D29: registrar em `decisoes.md` se ele aprovar.
 - Suposições da rev. 24 que ele pode rever: armadura e proteção não somam na Resistência a Controle; inimigos não usam a proteção; dois efeitos contra o mesmo tipo não somam.
 - O que fazer com as campanhas já começadas no 2d6 (antes da 8i). Ferimentos no d20.
 - Herdadas, sem conferir no claude.ai: atualizar o documento "Núcleo d20 coringa" (está na revisão 17); o documento "Módulo Hunter x Hunter" foi criado por engano (perguntar se pode apagar e mover a seção "Configuração de campanha" para o núcleo).
