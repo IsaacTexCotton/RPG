@@ -14,11 +14,15 @@ T = Teste()
 C = lambda t, n: [('capanga', t)] * n     # n capangas do Tier t
 
 print("=== Orçamento de ameaça (herói no Tier 7, salvo onde diz outro) ===")
-T.ok([pontos(7, [(p, 7)]) for p in ('padrao', 'elite', 'chefe', 'capanga')] == [10, 13, 13, 1]
-     and [pontos(7, [(p, 6)]) for p in ('padrao', 'elite', 'chefe', 'capanga')] == [6, 7, 8, 0.5],
-     "tabela: pontos por papel no mesmo Tier e 1 abaixo")
-T.ok(pontos(7, [('padrao', 7), ('capanga', 7)]) == 10.75 and pontos(7, [('padrao', 7), ('capanga', 6)]) == 10.5,
-     "tabela: ao lado de outro inimigo o capanga do mesmo Tier vale ¾ e o de 1 abaixo, ½")
+T.ok([pontos(7, [(p, 7)]) for p in ('padrao', 'elite', 'chefe')] == [10, 13, 13]
+     and [pontos(7, [(p, 6)]) for p in ('padrao', 'elite', 'chefe')] == [6, 7, 8]
+     and pontos(7, C(7, 2)) == 1 and pontos(7, C(6, 2)) == 0.5,
+     "tabela: pontos por papel no mesmo Tier e 1 abaixo; numa luta só de capangas cada um depois do 1º vale 1 (mesmo Tier) ou ½ (1 abaixo)")
+T.ok(CAPANGA_LIVRE and pontos(7, C(7, 1)) == 0 and pontos(7, C(6, 1)) == 0 and pontos(7, [('padrao', 7)] + C(7, 1)) == 10,
+     "8d2: o 1º capanga da luta não conta")
+T.ok(pontos(7, [('padrao', 7)] + C(7, 3)) == 11 and pontos(7, [('padrao', 7)] + C(6, 3)) == 10.5
+     and pontos(7, [('padrao', 7)] + C(7, 1) + C(6, 1)) == 10.25,
+     "tabela: ao lado de outro inimigo o capanga do mesmo Tier vale ½ e o de 1 abaixo, ¼, menos o 1º")
 T.ok([dificuldade(s) for s in (7, 7.5, 10, 10.5, 13, 13.5, None)]
      == ['Fácil', 'Normal', 'Normal', 'Difícil', 'Difícil', 'Mortal', 'Mortal'],
      "limites: Fácil até 7, Normal até 10, Difícil até 13, Mortal acima")
@@ -26,27 +30,41 @@ T.ok(pontos(7, [('padrao', 8)]) is None and pontos(7, [('capanga', 8)]) is None,
      "regra 1: criatura acima do herói fica fora do orçamento (Mortal)")
 T.ok(pontos(7, [('padrao', 4)] * 6) == 0 and pontos(7, [('elite', 5)] * 3) == 0,
      "criatura 3 Tiers abaixo vale 0; elite 2 abaixo é capanga (0 sem inimigo forte)")
-T.ok(pontos(7, [('padrao', 7)] + C(5, 2)) == 11 and pontos(7, [('elite', 6)] + C(5, 2)) == 8,
-     "regra 2: capanga 2 abaixo vale ½ ao lado de inimigo do mesmo Tier ou 1 abaixo")
-T.ok(pontos(7, [('padrao', 7)] + C(5, 3)) is None and pontos(7, [('padrao', 6)] + C(5, 3)) is None,
+T.ok(pontos(7, [('padrao', 7)] + C(5, 2)) == 10 and pontos(7, [('elite', 6)] + C(5, 2)) == 7,
+     "regra 2 (D38): capanga 2 abaixo vale 0 ao lado de inimigo do mesmo Tier ou 1 abaixo")
+T.ok(pontos(7, [('padrao', 7)] + C(5, 2)) == 10 and pontos(7, [('padrao', 7)] + C(5, 3)) is None
+     and pontos(7, [('padrao', 6)] + C(5, 3)) is None,
      "regra 2: no máximo 2 capangas 2 abaixo ao lado de inimigo forte")
 T.ok(pontos(7, [('padrao', 7)], 1) == 10 and pontos(7, [('padrao', 7)], 2) == 12 and pontos(7, [('padrao', 7)], 3) == 13,
      "regra 4: déficit 1 não muda nada; de 2 em diante soma inteiro")
 T.ok(pontos(5, [('elite', 4), ('padrao', 4)]) == 14 and pontos(7, [('elite', 6), ('padrao', 6)]) == 13
      and pontos(5, [('padrao', 4)]) == 6,
      "regra 5: no Tier 5, 2 ou mais inimigos 1 abaixo somam 1 ponto")
-T.ok(pontos(7, C(7, 3), area=False) == 3 and pontos(7, C(7, 4), area=False) is None,
+T.ok(pontos(7, C(7, 3), area=False) == 2 and pontos(7, C(7, 4), area=False) is None,
      "regra 6: sem Área, no máximo 3 capangas numa luta só de capangas")
-T.ok(pontos(7, [('padrao', 7)] + C(7, 2), area=False) == 11.5 and pontos(7, [('padrao', 7)] + C(7, 3), area=False) is None,
+T.ok(pontos(7, [('padrao', 7)] + C(7, 2), area=False) == 10.5 and pontos(7, [('padrao', 7)] + C(7, 3), area=False) is None,
      "regra 6: sem Área, no máximo 2 capangas ao lado de outro inimigo")
-T.ok(pontos(8, [('padrao', 8)], tudo_no_teto=True) == 7 and pontos(8, C(8, 7), tudo_no_teto=True) == 7,
+T.ok(pontos(8, [('padrao', 8)], tudo_no_teto=True) == 7 and pontos(8, C(8, 7), tudo_no_teto=True) == 6,
      "regra 7: tudo no teto tira 3 pontos, menos numa luta só de capangas")
-T.ok(pontos(10, C(10, 12)) == 10 and pontos(10, C(10, 8)) == 8,
+T.ok(pontos(10, C(10, 8)) == 7 and pontos(10, C(10, 12)) == 9,
      "regra 8: do 9º capanga do mesmo Tier em diante cada um vale ½")
-T.ok(pontos(10, C(10, 12), 3, falta_defesa=True) == 15,
-     "regra 8: se falta Defesa ao herói, todo capanga do mesmo Tier vale 1")
-T.ok(pontos(7, C(7, 7) + C(5, 4)) == 7 and pontos(7, C(7, 7) + C(5, 5)) is None and pontos(7, C(5, 30)) == 0,
+T.ok(pontos(10, C(10, 12), 3, falta_defesa=True) == 14,
+     "regra 8: se falta Defesa ao herói, todo capanga do mesmo Tier vale 1 (sem o desconto do 9º)")
+T.ok(pontos(7, C(7, 7) + C(5, 4)) == 6 and pontos(7, C(7, 7) + C(5, 5)) is None and pontos(7, C(5, 30)) == 0,
      "regra 8: no máximo 4 capangas 2 abaixo junto de capangas mais fortes (sozinhos não contam)")
+T.ok(pontos(7, C(6, 24)) is not None and pontos(7, C(6, 25)) is None and pontos(7, C(7, 1) + C(6, 25)) is None,
+     "D38: numa luta sem inimigo forte, no máximo 24 capangas 1 Tier abaixo")
+T.ok(pontos(7, [('padrao', 7)] + C(6, 30)) is not None and pontos(7, [('padrao', 6)] + C(6, 30)) is not None,
+     "D38: o limite de 24 não vale com inimigo forte na luta")
+def livre(ligado, inimigos):
+    antes = turnos.CAPANGA_LIVRE; turnos.CAPANGA_LIVRE = ligado
+    try: return pontos(7, inimigos)
+    finally: turnos.CAPANGA_LIVRE = antes
+misto = [('padrao', 7)] + C(7, 1) + C(6, 1)      # o que mais soma é o do mesmo Tier
+T.ok([livre(False, x) - livre(True, x) for x in (C(7, 4), C(6, 4), misto)] == [CAPANGA[0][0], CAPANGA[1][0], CAPANGA[0][1]],
+     "1º capanga livre: com o interruptor ligado, a soma perde o capanga que mais soma, um só")
+T.ok(livre(True, [('padrao', 7)]) == livre(False, [('padrao', 7)]) and livre(True, [('elite', 5)] * 2) == 0,
+     "1º capanga livre: sem capanga na conta nada muda, e a soma não fica negativa")
 
 print("\n=== Herói abaixo do teto ===")
 T.ok(heroi_ref(6, 2, 0)['hpmax'] == heroi_ref(6)['hpmax'] - 2 * bonus_vigor(6),
@@ -214,7 +232,9 @@ def caem(inimigos, cond=None, t_heroi=7):
     L = [dict(c, cond={}, imune=set(), usos=set()) for c in inimigos]
     turno_grupo(h, None, lambda me, vivos: dict(tipo='nada'), inimigos=L)
     return [c['hp'] <= 0 for c in L]
-T.ok(caem([criatura(7, 'capanga')]) == [False], "com a regra desligada ninguém cai de graça")
+T.ok(REG['dano_automatico'] and caem([criatura(7, 'capanga')]) == [True], "o dano automático vale por padrão")
+with regras(dano_automatico=False):
+    T.ok(caem([criatura(7, 'capanga')]) == [False], "com a regra desligada ninguém cai de graça")
 with regras(dano_automatico=True):
     T.ok(caem([criatura(7), criatura(6, 'capanga'), criatura(7, 'capanga')]) == [False, False, True],
          "cai 1 capanga por turno, o de Tier mais alto, sem rolagem; o padrão não")
@@ -231,12 +251,27 @@ def escolha(pol, *inimigos):
 cap7, cap6 = criatura(7, 'capanga'), criatura(6, 'capanga')
 fraco = dict(criatura(7), base=0)          # sem ameaça: a mira só vai para ele se o capanga que cai sair dela
 MIRAS = (heroi_grupo, heroi_sem_area)
-T.ok([escolha(p, cap7, fraco) for p in MIRAS] == [(False, 0)] * 2 and escolha(heroi_grupo, cap7, cap6) == (True, None),
-     "com a regra desligada a mira e a Área ficam como antes")
+with regras(dano_automatico=False):
+    T.ok([escolha(p, cap7, fraco) for p in MIRAS] == [(False, 0)] * 2 and escolha(heroi_grupo, cap7, cap6) == (True, None),
+         "com a regra desligada a mira e a Área ficam como antes")
 with regras(dano_automatico=True):
     T.ok([escolha(p, cap7, fraco) for p in MIRAS] == [(False, 1)] * 2 and [escolha(p, cap7) for p in MIRAS] == [(False, 0)] * 2,
          "o capanga que vai cair sai da mira quando há outro inimigo vivo")
     T.ok(escolha(heroi_grupo, cap7, cap6) == (False, 1) and escolha(heroi_grupo, cap7, cap6, cap6) == (True, None),
          "a Área na Potência 1 conta só os capangas que não vão cair de graça")
+
+def acao(pol, *inimigos):
+    """(Área?, Potência) que a política dá ao herói do Tier 7."""
+    a = pol(dict(heroi_ref(7), cond={}), list(inimigos))
+    return bool(a.get('area')), a.get('P')
+P7 = heroi_ref(7)['P']
+with regras(dano_automatico=False):
+    T.ok([acao(p, cap7) for p in MIRAS] == [(False, P7)] * 2 and acao(heroi_grupo, fraco, fraco, cap7) == (True, P7),
+         "com a regra desligada o capanga sozinho leva a habilidade mais forte e conta para a Área de 3 vivos")
+with regras(dano_automatico=True):
+    T.ok([acao(p, cap7) for p in MIRAS] == [(False, 0)] * 2,
+         "se o único inimigo vivo é o capanga que vai cair, o herói só usa o ataque básico")
+    T.ok(acao(heroi_grupo, fraco, fraco, cap7) == (False, P7) and acao(heroi_grupo, fraco, fraco, fraco, cap7) == (True, P7),
+         "a Área de 3 ou mais vivos não conta o capanga que vai cair de graça")
 
 T.fim()

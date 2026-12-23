@@ -197,15 +197,15 @@ def faz_cura(P, quando):
 #  - Área: uma rolagem de ataque por alvo, metade do dano (para cima), custo +1. O crítico dobra a metade.
 #  - Capanga: cai com qualquer acerto (Vida 1), não tem Reserva e só faz o ataque básico.
 #  - Os inimigos atacam sempre o herói, com a política que receberem (padrão: atq_max).
-#  - Dano automático (8d2, desligado por padrão): no fim do turno principal do herói cai 1 capanga, sem rolagem nem custo
+#  - Dano automático (8d2, ligado por padrão): no fim do turno principal do herói cai 1 capanga, sem rolagem nem custo
 #    (capanga_que_cai); herói que perdeu a Ação não derruba.
 # ======================================================================================================
 
-REG.update(dano_automatico=False, area_capangas=2)   # area_capangas: capangas (sem o que vai cair) para valer a Área
+REG.update(dano_automatico=True, area_capangas=2)    # area_capangas: capangas (sem o que vai cair) para valer a Área
 
 def capanga_que_cai(me, vivos):
     """Dano automático (8d2): o capanga vivo de Tier mais alto que está menos de 3 Tiers acima do herói, ou None
-    (também com a regra desligada). Só vale quem tem ficha de capanga, não a criatura padrão 2 Tiers abaixo."""
+    (também None se a regra estiver desligada). Só vale quem tem ficha de capanga, não a criatura padrão 2 Tiers abaixo."""
     if not REG['dano_automatico']: return None
     podem = (c for c in vivos if c['hp'] > 0 and c.get('papel') == 'capanga' and c['t'] - me['t'] < 3)
     return max(podem, key=lambda c: c['t'], default=None)
@@ -291,15 +291,18 @@ def luta(heroi, inimigos, pol_h, pol_i=None, max_rod=200, copia=True):
 # ---------- política do herói em grupo ----------
 def heroi_grupo(me, vivos):
     """Política sensata do herói sozinho:
+    - se o único inimigo vivo é o capanga que vai cair de graça: só o ataque básico;
     - REG['area_capangas'] ou mais capangas vivos, sem contar o que vai cair de graça: Área na Potência 1 (o capanga cai
       com qualquer acerto);
-    - 3 ou mais inimigos vivos: Área na Potência máxima;
+    - 3 ou mais inimigos vivos, sem contar o que vai cair de graça: Área na Potência máxima;
     - senão: habilidade mais forte no inimigo cuja ameaça (golpe forte dele, cortado pela regra de diferença de Tier)
       o golpe do herói mais reduz: ameaça x a fração da Vida restante que um golpe tira (no máximo 1).
     Nunca gasta o último ponto de energia."""
-    capangas = sum(1 for c in vivos if c.get('papel') == 'capanga') - (capanga_que_cai(me, vivos) is not None)
+    cai = capanga_que_cai(me, vivos) is not None
+    if cai and len(vivos) == 1: return dict(tipo='atq', P=0, alvo=0)
+    capangas = sum(1 for c in vivos if c.get('papel') == 'capanga') - cai
     if capangas >= REG['area_capangas'] and me['en'] - (custo(1) + 1) >= 1: return dict(area=True, P=1)
-    if len(vivos) >= 3 and me['en'] - (custo(me['P']) + 1) >= 1: return dict(area=True, P=me['P'])
+    if len(vivos) - cai >= 3 and me['en'] - (custo(me['P']) + 1) >= 1: return dict(area=True, P=me['P'])
     def ameaca(c):
         dif = me['t'] - c['t']
         f = 0 if dif >= 3 else 0.25 if dif == 2 else 1
@@ -316,7 +319,7 @@ def heroi_sem_area(me, vivos):
     """Rev. 22 (revisão de 22/12): herói sem habilidade em Área. Mira como heroi_grupo; num capanga usa o ataque
     básico (o capanga cai com qualquer acerto, e assim a energia fica para os outros)."""
     if len(vivos) == 1:
-        a = atq_max(me, vivos[0]); a['alvo'] = 0; return a
+        a = dict(tipo='atq', P=0) if capanga_que_cai(me, vivos) else atq_max(me, vivos[0]); a['alvo'] = 0; return a
     def ameaca(c):
         dif = me['t'] - c['t']
         f = 0 if dif >= 3 else 0.25 if dif == 2 else 1
@@ -331,6 +334,7 @@ def heroi_sem_area(me, vivos):
 
 def heroi_so_area1(me, vivos):
     """Rev. 22 (revisão de 22/12): herói com uma só habilidade em Área, na Potência 1."""
+    # 2 capangas fixo, de propósito: não desconta o que vai cair de graça nem segue REG['area_capangas'] (é o herói de contraprova).
     capangas = sum(1 for c in vivos if c.get('papel') == 'capanga')
     if capangas >= 2 and me['en'] - (custo(1) + 1) >= 1: return dict(area=True, P=1)
     return heroi_sem_area(me, vivos) if capangas else heroi_grupo(me, [c for c in vivos])
@@ -448,10 +452,12 @@ PONTOS = {          # (papel, Tiers abaixo do herói): pontos
     ('chefe', 0): 13,  ('chefe', 1): 8,
 }
 CAPANGA = {         # Tiers abaixo: (pontos se a luta só tem capangas, pontos se há também um inimigo que não é capanga)
-    0: (1, 0.75), 1: (0.5, 0.5), 2: (0, 0),
+    0: (1, 0.5), 1: (0.5, 0.25), 2: (0, 0),          # 8d2: medidos com o dano automático (capangas.py)
 }
 LIMITE_CAPANGA_2 = 2    # rev. 22: capangas 2 Tiers abaixo junto de inimigo forte (não capanga, do mesmo Tier ou 1 abaixo): no máximo 2
-CAPANGA_2_COM_FORTE = 0.5   # rev. 22: capanga 2 abaixo junto de inimigo forte vale ½
+CAPANGA_2_COM_FORTE = 0     # D38: capanga 2 abaixo junto de inimigo forte vale 0 (até a rev. 24 valia ½)
+LIMITE_CAPANGA_1 = 24       # D38: luta sem inimigo forte: no máximo 24 capangas 1 Tier abaixo
+CAPANGA_LIVRE = True        # 8d2: ligado, o 1º capanga da luta não conta (sai da soma o que mais soma)
 LIMITES = (7, 10, 13)   # Fácil até 7; Normal acima de 7 até 10; Difícil acima de 10 até 13; Mortal acima de 13
 FAIXAS = {'Fácil': (92, 100), 'Normal': (75, 92), 'Difícil': (50, 75), 'Mortal': (0, 50)}   # % de vitória do herói de referência
 NOMES = ('Fácil', 'Normal', 'Difícil', 'Mortal')
@@ -473,12 +479,14 @@ def pontos(t_heroi, inimigos, deficit=0, area=True, tudo_no_teto=False, falta_de
     pocoes: inimigos que levam poção de cura (rev. 24). atras: graus que o equipamento dos inimigos está à frente
     do equipamento do herói (ver graus_atras)."""
     forte = any(p != 'capanga' and t_heroi - t < 2 for p, t in inimigos)
-    s = 0
+    s = 0; maior = 0                              # maior: o que o capanga que mais soma põe na conta
     for papel, t in inimigos:
         d = t_heroi - t
         if d < 0: return None
         if d >= 3: continue
-        if papel == 'capanga' or d == 2: s += CAPANGA[d][1 if forte else 0]
+        if papel == 'capanga' or d == 2:
+            s += CAPANGA[d][1 if forte else 0]
+            maior = max(maior, CAPANGA[d][1 if forte else 0] + (CAPANGA_2_COM_FORTE if forte and d == 2 else 0))
         else: s += PONTOS[(papel, d)]
     n2 = sum(1 for p, t in inimigos if t_heroi - t == 2)
     ncap = sum(1 for p, t in inimigos if (p == 'capanga' or t_heroi - t == 2) and t_heroi - t < 3)
@@ -486,11 +494,14 @@ def pontos(t_heroi, inimigos, deficit=0, area=True, tudo_no_teto=False, falta_de
         return None
     if not forte and n2 > LIMITE_HORDA_2 and ncap > n2:   # horda de capangas 2 abaixo junto de capangas mais fortes
         return None
+    if not forte and sum(1 for p, t in inimigos if t_heroi - t == 1) > LIMITE_CAPANGA_1:   # D38
+        return None
     if not area and ncap > LIMITE_SEM_AREA[1 if forte else 0]:
         return None
-    if forte: s += CAPANGA_2_COM_FORTE * n2       # rev. 22: dentro do limite, cada um vale ½
-    if not forte and not falta_defesa:             # rev. 22 (revisão de 22/12): numa luta só de capangas, do 9º capanga do
-        n0 = sum(1 for p, t in inimigos if t_heroi - t == 0)   # mesmo Tier em diante cada um vale ½ (12 capangas: 79% a 82%)
+    if forte: s += CAPANGA_2_COM_FORTE * n2       # rev. 22: soma dos capangas 2 abaixo dentro do limite (D38: 0)
+    if CAPANGA_LIVRE: s -= maior
+    if not forte and not falta_defesa:             # rev. 22 e 8d2: numa luta só de capangas, do 9º capanga do mesmo
+        n0 = sum(1 for p, t in inimigos if t_heroi - t == 0)   # Tier (CAPANGA_CHEIOS) em diante cada um vale ½ a menos
         s -= 0.5 * max(0, n0 - CAPANGA_CHEIOS)
     if REG['tier5_mais1'] and t_heroi == 5 and sum(1 for p, t in inimigos if p != 'capanga' and t_heroi - t == 1) >= 2:
         s += 1                                     # rev. 22 (revisão de 22/12): no Tier 5, 2 inimigos 1 abaixo pesam mais

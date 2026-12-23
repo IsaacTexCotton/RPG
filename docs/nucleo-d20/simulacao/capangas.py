@@ -1,8 +1,8 @@
 """8d2: quantos pontos do orçamento de ameaça vale um capanga com o dano automático ligado (herói de referência sozinho).
 
-Mede cada composição uma vez (Tiers 1, 4, 6, 8 e 10) e depois testa sobre essas vitórias todas as tabelas de pontos
-candidatas, sem lutar de novo: troca os globais do orçamento em turnos.py e chama pontos(). turnos.py não muda; o dano
-automático só é ligado dentro das lutas daqui.
+Mede cada composição (só capangas, um ou dois inimigos fortes + capangas) uma vez (Tiers 1, 4, 6, 8 e 10) e depois testa sobre essas vitórias todas as tabelas de pontos
+candidatas, sem lutar de novo: troca os globais do orçamento em turnos.py e chama pontos(). Não muda turnos.py. Desde a
+Tarefa 5 o dano automático vale por padrão e a "tabela de hoje" é a vencedora.
 
 Escolha do candidato, nesta ordem: menos células com julga() = 'ERRO' (mais difíceis que a tabela, ou dois degraus mais
 fáceis), depois menos células fora do orçamento (pontos() = None; não contam como erro nem como seguro), depois menos
@@ -12,7 +12,7 @@ Rodar de dentro de simulacao/:  python3 capangas.py [semente]     (usa todos os 
 """
 import os, random, sys, zlib
 from contextlib import contextmanager
-from itertools import product
+from itertools import combinations_with_replacement, product
 from multiprocessing import Pool
 import turnos
 from turnos import REG, Teste, criatura, heroi_grupo, heroi_ref, heroi_sem_area, vit_grupo
@@ -21,8 +21,9 @@ from tarefa3 import N, SEMENTE, descreve, julga, monta
 TIERS = (1, 4, 6, 8, 10)
 AREAS = (2, 3)                    # as duas políticas de Área: REG['area_capangas']
 FORTES = [(p, a) for p in ('padrao', 'elite', 'chefe') for a in (0, 1)]
-SO_CAPANGAS = (1, 2, 3, 4, 6, 8, 10, 12, 16, 20, 24, 30)
-COM_FORTE = (1, 2, 3, 4, 5, 6, 8)
+SO_CAPANGAS = (1, 2, 3, 4, 6, 8, 10, 12, 16, 17, 18, 19, 20, 21, 24, 30)
+COM_FORTE = (1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 14, 16, 20, 25)
+COM_DOIS = (1, 2, 3, 4, 8)        # capangas junto de dois inimigos fortes
 MAX_SEM_AREA = 8
 TIPOS = ('só capangas', 'forte + capangas', 'sem Área, só capangas', 'sem Área, forte + capangas')
 PEDIDAS = turnos.NOMES
@@ -32,6 +33,9 @@ def composicoes():
     """[(comp, modo)]; modo 'area' = heroi_grupo, 'sem' = heroi_sem_area."""
     so = [(('capanga', a, n),) for a in (0, 1, 2) for n in SO_CAPANGAS]
     com = [((p, a, 1), ('capanga', b, n)) for p, a in FORTES for b in (0, 1, 2) for n in COM_FORTE]
+    pares = [((p, a, 2),) if (p, a) == (q, b) else ((p, a, 1), (q, b, 1))
+             for (p, a), (q, b) in combinations_with_replacement(FORTES, 2)]
+    com += [par + (('capanga', b, n),) for par in pares for b in (0, 1, 2) for n in COM_DOIS]
     return [(c, 'area') for c in so + com] + [(c, 'sem') for c in so + com if c[-1][2] <= MAX_SEM_AREA]
 
 def celulas(): return [(c, t, m) for c, m in composicoes() for t in TIERS if all(t - a >= 1 for _, a, _ in c)]
@@ -62,7 +66,7 @@ def mede():
     return com, sem
 
 # ---------- candidatos ----------
-ATUAL = dict(cap0=turnos.CAPANGA[0], cap1=turnos.CAPANGA[1], primeiro=False, cheios=turnos.CAPANGA_CHEIOS,
+ATUAL = dict(cap0=turnos.CAPANGA[0], cap1=turnos.CAPANGA[1], primeiro=turnos.CAPANGA_LIVRE, cheios=turnos.CAPANGA_CHEIOS,
              sem_area=turnos.LIMITE_SEM_AREA, cap2=turnos.LIMITE_CAPANGA_2, horda2=turnos.LIMITE_HORDA_2)
 
 def candidatos():
@@ -74,26 +78,20 @@ def candidatos():
 @contextmanager
 def tabela(c):
     """Troca os globais do orçamento em turnos.py e desfaz na saída."""
-    nomes = ('CAPANGA', 'CAPANGA_CHEIOS', 'LIMITE_SEM_AREA', 'LIMITE_CAPANGA_2', 'LIMITE_HORDA_2')
+    nomes = ('CAPANGA', 'CAPANGA_CHEIOS', 'LIMITE_SEM_AREA', 'LIMITE_CAPANGA_2', 'LIMITE_HORDA_2', 'CAPANGA_LIVRE')
     antes = {n: getattr(turnos, n) for n in nomes}
     turnos.CAPANGA = {0: c['cap0'], 1: c['cap1'], 2: (0, 0)}
     turnos.CAPANGA_CHEIOS, turnos.LIMITE_SEM_AREA = c['cheios'], c['sem_area']
     turnos.LIMITE_CAPANGA_2, turnos.LIMITE_HORDA_2 = c['cap2'], c['horda2']
+    turnos.CAPANGA_LIVRE = c['primeiro']
     try: yield
     finally:
         for n, v in antes.items(): setattr(turnos, n, v)
 
-def soma(c, cel):
-    """Pontos da célula com o candidato c (chamar dentro de 'with tabela(c)'). None = fora do orçamento.
-    'primeiro': o 1º capanga da luta não conta; desconta o que mais soma (capanga 2 abaixo junto de forte soma o
-    CAPANGA_2_COM_FORTE)."""
+def soma(cel):
+    """Pontos da célula com a tabela ligada (chamar dentro de 'with tabela(c)'). None = fora do orçamento."""
     comp, t, modo = cel
-    s = turnos.pontos(t, inimigos(t, comp), area=modo == 'area')
-    if s is None or not c['primeiro']: return s
-    forte = any(p != 'capanga' and a < 2 for p, a, _ in comp)
-    custos = [turnos.CAPANGA[a][forte] + (turnos.CAPANGA_2_COM_FORTE if forte and a == 2 else 0)
-              for p, a, _ in comp if p == 'capanga' or a == 2]
-    return s - max(custos, default=0)
+    return turnos.pontos(t, inimigos(t, comp), area=modo == 'area')
 
 def pontua(c, cels, juizo):
     """{célula: (pontos, dificuldade pedida, veredito)}; veredito: 'ok', 'seguro', 'ERRO' ou 'fora'.
@@ -101,7 +99,7 @@ def pontua(c, cels, juizo):
     out = {}
     with tabela(c):
         for cel in cels:
-            s = soma(c, cel)
+            s = soma(cel)
             if s is None: out[cel] = (None, None, 'fora')
             else:
                 d = turnos.dificuldade(s); out[cel] = (s, d, juizo[cel][d])

@@ -195,27 +195,33 @@ if __name__ == '__main__':
     print(f"\n=== C) Encontros montados pelo orçamento: cada dificuldade com 1, 2, 3 e 6 inimigos, e combinações no topo de cada faixa ===")
     RECEITAS = {
         'Fácil':   [(('padrao', 1, 1),), (('capanga', 0, 2),), (('capanga', 0, 3),), (('capanga', 0, 6),)],
-        'Normal':  [(('padrao', 0, 1),), (('elite', 1, 1), ('capanga', 0, 1)), (('elite', 1, 1), ('capanga', 0, 2)),
-                    (('padrao', 1, 1), ('capanga', 0, 3), ('capanga', 1, 2))],
+        'Normal':  [(('padrao', 0, 1),), (('padrao', 0, 1), ('capanga', 0, 1)), (('elite', 1, 1), ('capanga', 0, 2)),
+                    (('elite', 1, 1), ('capanga', 0, 3), ('capanga', 1, 2))],
         'Difícil': [(('chefe', 0, 1),), (('padrao', 1, 2),), (('padrao', 0, 1), ('capanga', 0, 2)),
                     (('padrao', 0, 1), ('capanga', 1, 5))],
     }
-    TOPO = {   # composições mistas perto do limite de cima de cada faixa (7, 10 e 13 pontos) e logo acima do Difícil
+    TOPO = {   # composições mistas perto do limite de cima de cada faixa (7, 10 e 13 pontos) e logo acima do Difícil.
+        # 8d2: o capanga passou a valer menos; as composições que desceram de faixa continuam no teste, no rótulo novo.
+        # As de muitos capangas (16 ou mais) guardam o furo que a primeira grade do capangas.py não via.
         'Fácil':   [(('capanga', 0, 7),), (('elite', 1, 1),), (('padrao', 1, 1), ('capanga', 0, 1)), (('capanga', 0, 7), ('capanga', 2, LIMITE_HORDA_2)),
-                    (('padrao', 1, 1), ('capanga', 1, 2)), (('capanga', 1, 14),), (('padrao', 1, 1), ('capanga', 2, LIMITE_CAPANGA_2))],
+                    (('padrao', 1, 1), ('capanga', 1, 2)), (('capanga', 1, 14),), (('padrao', 1, 1), ('capanga', 2, LIMITE_CAPANGA_2)),
+                    (('elite', 1, 1), ('capanga', 2, LIMITE_CAPANGA_2)), (('elite', 1, 1), ('capanga', 0, 1))],
         'Normal':  [(('capanga', 0, 10),), (('padrao', 1, 1), ('capanga', 0, 5)), (('elite', 1, 1), ('capanga', 0, 4)),
                     (('chefe', 1, 1),), (('chefe', 1, 1), ('capanga', 0, 2)), (('elite', 1, 1), ('capanga', 0, 3), ('capanga', 1, 1)),
-                    (('capanga', 1, 20),), (('padrao', 1, 1), ('capanga', 1, 8)), (('elite', 1, 1), ('capanga', 2, LIMITE_CAPANGA_2)),
-                    (('chefe', 1, 1), ('capanga', 2, LIMITE_CAPANGA_2))],
+                    (('capanga', 1, 20),), (('padrao', 1, 1), ('capanga', 1, 8)),
+                    (('chefe', 1, 1), ('capanga', 2, LIMITE_CAPANGA_2)), (('capanga', 0, 13),), (('padrao', 0, 1), ('capanga', 2, LIMITE_CAPANGA_2)),
+                    (('chefe', 1, 1), ('capanga', 0, 4)), (('elite', 1, 1), ('capanga', 0, 3), ('capanga', 1, 3)),
+                    (('padrao', 1, 1), ('capanga', 0, 3), ('capanga', 1, 2))],
         'Difícil': [(('elite', 0, 1),), (('padrao', 0, 1), ('capanga', 0, 4)), (('elite', 1, 1), ('padrao', 1, 1)),
-                    (('padrao', 1, 2), ('capanga', 0, 1)), (('capanga', 0, 13),), (('padrao', 0, 1), ('capanga', 2, LIMITE_CAPANGA_2)),
-                    (('elite', 1, 1), ('capanga', 0, 8)), (('chefe', 1, 1), ('capanga', 0, 4)),
-                    (('elite', 1, 1), ('capanga', 0, 3), ('capanga', 1, 3))],
-        'Mortal':  [(('padrao', 0, 1), ('capanga', 0, 5)), (('chefe', 0, 1), ('capanga', 0, 1)), (('elite', 1, 2),),
-                    (('padrao', 0, 1), ('padrao', 1, 1)), (('elite', 1, 1), ('chefe', 1, 1)), (('padrao', 1, 3),),
-                    (('chefe', 1, 1), ('padrao', 1, 1)), (('elite', 0, 1), ('capanga', 2, LIMITE_CAPANGA_2)),
-                    (('chefe', 0, 1), ('capanga', 2, LIMITE_CAPANGA_2)), (('elite', 1, 1), ('padrao', 1, 1), ('capanga', 2, LIMITE_CAPANGA_2)),
-                    (('elite', 1, 1), ('padrao', 1, 1), ('capanga', 2, 1))],
+                    (('padrao', 1, 2), ('capanga', 0, 1)), (('elite', 1, 1), ('capanga', 0, 8)),
+                    (('padrao', 0, 1), ('capanga', 0, 5)), (('chefe', 0, 1), ('capanga', 0, 1)),
+                    (('elite', 0, 1), ('capanga', 2, LIMITE_CAPANGA_2)), (('chefe', 0, 1), ('capanga', 2, LIMITE_CAPANGA_2)),
+                    (('elite', 1, 1), ('padrao', 1, 1), ('capanga', 2, LIMITE_CAPANGA_2)), (('elite', 1, 1), ('padrao', 1, 1), ('capanga', 2, 1)),
+                    (('capanga', 0, 19),), (('elite', 1, 1), ('capanga', 0, 8), ('capanga', 1, 8))],
+        'Mortal':  [(('elite', 1, 2),), (('padrao', 0, 1), ('padrao', 1, 1)), (('elite', 1, 1), ('chefe', 1, 1)), (('padrao', 1, 3),),
+                    (('chefe', 1, 1), ('padrao', 1, 1)), (('capanga', 0, 21),), (('padrao', 1, 1), ('capanga', 0, 16)),
+                    (('elite', 1, 1), ('capanga', 0, 25)), (('chefe', 1, 1), ('capanga', 0, 13)),
+                    (('padrao', 0, 1), ('capanga', 0, 16)), (('chefe', 0, 1), ('capanga', 0, 4))],
     }
     todas = [c for v in RECEITAS.values() for c in v] + [c for v in TOPO.values() for c in v]
     tc = (1, 4, 5, 6, 7, 8, 9, 10)
