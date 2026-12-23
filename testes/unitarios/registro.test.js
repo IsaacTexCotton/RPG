@@ -30,3 +30,18 @@ test('registro que falta ou veio quebrado começa outro', () => {
   assert.equal(E.sessionExpired({ v: 1, last: 0 }, 0), true);
   assert.equal(E.sessionExpired(E.newSession(0, {}), 0), false);
 });
+
+test('jogada desfeita sai da contagem, uma vez só; o erro continua', () => {
+  const rec = E.newSession(0, { system: 'd20' }), roll = out => ({ kind: 'roll', risk: 'risky', out, pushed: out === 'cost' ? 'fail' : undefined });
+  E.recordTurn(rec, { entries: [roll('full')], hpBefore: 6, hpAfter: 6, now: 1 });
+  E.recordTurn(rec, { entries: [roll('cost'), roll('full')], hpBefore: 6, hpAfter: 4, now: 2 });
+  E.recordError(rec, 3);
+  E.unrecordTurn(rec); E.unrecordTurn(rec);
+  assert.deepEqual([rec.turns, rec.errors, rec.det, rec.hpLost], [1, 1, 0, 0]);
+  assert.deepEqual(rec.rolls, { 'risky:Sucesso pleno': 1 });
+});
+
+test('mudar o dado da campanha começa outra sessão', () => {
+  const rec = E.newSession(0, { system: 'd20' });
+  assert.equal(E.sessionExpired(rec, 1, 'd20'), false); assert.equal(E.sessionExpired(rec, 1, ''), true); assert.equal(E.sessionExpired(rec, 1), false);
+});

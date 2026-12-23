@@ -701,15 +701,24 @@ ${diaryBlock(S)}`;
   // Um documento por sessão, fora da campanha: só contagens e o que o jogador escreveu. Nada da história.
   const SESSION_GAP = 3 * 3600e3, NOTE_MAX = 200;
   const newSession = (now, { system } = {}) => ({ v: 1, start: now, last: now, system: system === 'd20' ? 'd20' : '', turns: 0, errors: 0, rolls: {}, det: 0, hpLost: 0, score: null, note: '' });
+  // lastTurn guarda o que a última jogada somou, para o Desfazer tirar (o dado volta para a fila e seria contado de novo).
   function recordTurn(rec, { entries, hpBefore, hpAfter, now }) {
-    rec.turns++; rec.last = now; rec.hpLost += Math.max(0, hpBefore - hpAfter);
+    const t = rec.lastTurn = { rolls: {}, det: 0, hpLost: Math.max(0, hpBefore - hpAfter) };
     for (const e of entries) { if (e.kind !== 'roll' || !e.out) continue;
       const k = (e.last ? 'last' : Object.hasOwn(RISKS, e.risk) ? e.risk : 'risky') + ':' + outLabel(e);
-      rec.rolls[k] = (rec.rolls[k] || 0) + 1; if (e.pushed) rec.det++; }
+      t.rolls[k] = (t.rolls[k] || 0) + 1; if (e.pushed) t.det++; }
+    rec.turns++; rec.last = now; rec.hpLost += t.hpLost; rec.det += t.det;
+    for (const [k, n] of Object.entries(t.rolls)) rec.rolls[k] = (rec.rolls[k] || 0) + n;
+  }
+  function unrecordTurn(rec) {
+    const t = rec.lastTurn; if (!t) return;
+    rec.turns--; rec.det -= t.det; rec.hpLost -= t.hpLost;
+    for (const [k, n] of Object.entries(t.rolls)) { rec.rolls[k] -= n; if (rec.rolls[k] <= 0) delete rec.rolls[k]; }
+    delete rec.lastTurn;
   }
   function recordError(rec, now) { rec.errors++; rec.last = now; }
-  // Mais de 3 horas parado, ou um registro que não dá para ler: começa outra sessão.
-  const sessionExpired = (rec, now) => !isObj(rec) || rec.v !== 1 || !isObj(rec.rolls) || now - rec.last > SESSION_GAP;
+  // Mais de 3 horas parado, outro dado (system, quando informado) ou um registro que não dá para ler: começa outra sessão.
+  const sessionExpired = (rec, now, system) => !isObj(rec) || rec.v !== 1 || !isObj(rec.rolls) || now - rec.last > SESSION_GAP || (system !== undefined && rec.system !== system);
   function reportText(rec, { device, tier }) {
     const tests = Object.entries(rec.rolls).map(([k, n]) => { const [risk, label] = k.split(':'); return `- ${risk === 'last' ? 'Última chance' : RISKS[risk]} — ${label}: ${n}`; }).sort();
     return [`Registro da sessão (${rec.system === 'd20' ? 'd20' : '2d6'})`,
@@ -782,7 +791,7 @@ ${S.log.map(fmtEntry).filter(Boolean).join('\n\n')}`;
   return { STATS, LIMITS, MOD_LIMITS, OUT_TXT, RISKS, HARMS, LETHALITY, POWER, PROGRESSION, GENRES, LAST_TXT, LAST_ORDER,
     clone, clamp, normName, outcomeOf, migrate, newCampaign, applyUpdate, applySecrets, beginTurn, keepBefore, drawDie, rollback, afterTurn, parseInput,
     buildPrompt, narrationHints, compactPlan, applySummary, saveDecision, exportSave, importSave, codeReview, parseReview, reviewPrompt, applyReview,
-    isD20, statMax, newSession, recordTurn, recordError, sessionExpired, reportText, NOTE_MAX, oracleSides, oracleAnswer, freeSides, pushedGrade, gradeBefore, DIFFICULTY, DIFFICULTY_TXT, difficultyKey, difficultyOf, d20Check, outLabel, normRules, rulesFor, rulesOf, guessGenre, hasEnergy, hasPersonal, statOf, newHero, convertRules, consequenceOf, canPush, pushCheck, applyCheck,
+    isD20, statMax, newSession, recordTurn, unrecordTurn, recordError, sessionExpired, reportText, NOTE_MAX, oracleSides, oracleAnswer, freeSides, pushedGrade, gradeBefore, DIFFICULTY, DIFFICULTY_TXT, difficultyKey, difficultyOf, d20Check, outLabel, normRules, rulesFor, rulesOf, guessGenre, hasEnergy, hasPersonal, statOf, newHero, convertRules, consequenceOf, canPush, pushCheck, applyCheck,
     downed, lastChance, usePower, happened, applyAdvance, conversionPrompt, parseConversion, abilityPrompt, parseAbilities, moduleRules };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;

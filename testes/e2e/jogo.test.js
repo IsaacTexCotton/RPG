@@ -132,6 +132,16 @@ const botaoMenu = (page, texto) => page.locator('#menu-box button', { hasText: t
     confere(await page.locator('.gm img, .gm script').count() === 0, 'HTML do mestre não cria elementos');
     confere((await page.textContent('#log-col')).includes('<img src=x'), 'HTML do mestre aparece como texto');
 
+    // Registro da sessão: cabe na tela e dá para copiar
+    await abreMenu(page);
+    await botaoMenu(page, 'Como foi a sessão').click();
+    await page.waitForSelector('#session-report');
+    confere((await page.inputValue('#session-report')).includes('Jogadas: 3 · Erros: 1'), 'registro da sessão conta as jogadas e o erro');
+    confere(await page.locator('#menu-box').evaluate(b => b.scrollWidth <= b.clientWidth), 'o registro cabe na largura da janela');
+    await page.screenshot({ path: path.join(SAIDA, tela.nome + '-sessao.png') });
+    await botaoMenu(page, 'Voltar').click();
+    await botaoMenu(page, 'Fechar').click();
+
     // Desfazer a última jogada
     const gmAntes = await page.locator('.gm').count();
     await abreMenu(page);
