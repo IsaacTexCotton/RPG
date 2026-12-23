@@ -1,28 +1,35 @@
 # Núcleo d20: continuar
 
-Atualizada em 2026-12-23. A revisão 24 entra na `main` pelo PR 10, a partir da branch `claude/tender-thompson-b07qq2`; o trabalho novo parte da `main`.
+Atualizada em 2026-12-23. Branch `claude/quirky-edison-6a9ga1`, último commit que mudou `.py`: `634a024`; depois dele só texto.
 
 ## Estado conferido
-- Núcleo na **revisão 24** (`nucleo-d20.md`): tarefa 4 (8d) com código e texto feitos, incluindo a proteção contra um tipo de dano (D34). Nada entrou no motor do app.
-- Fluxo "Simulações do núcleo d20" do GitHub (11 sementes) e testes verdes no commit `7d73c79`, o último antes desta ficha. O commit desta ficha só muda texto; o fluxo é disparado à mão nele antes de juntar.
-- Não houve revisão independente da revisão 24 (a do Codex não rodou: limite de uso).
-- Critérios com menos folga: herói atrás, Tiers 4 a 10 (4,4% a 5,2%; limite 6%) e habilidades por luta (máximo 4,0).
-- Achado relatado, sem critério: contra chefe e grupo, o par raro com proteção transforma luta Difícil em quase Normal (melhor caso).
+- O plano 1 de 3 da tarefa 8d2 (Força e dano automático) está feito: `docs/superpowers/plans/2026-12-23-d20-forca-dano-automatico.md`. O núcleo está na rev. 25 (D35 a D41).
+- **A tarefa 8d2 não está completa:** faltam o companheiro e as classes (planos 2 e 3).
+- A revisão final do plano 1 foi feita, e os ajustes dela foram aplicados e reconferidos (textos e uma verificação a mais no `capangas.py`; nenhuma regra mudou).
+- Rodado no `634a024`: `python3 regras.py` 83/83; `python3 tarefa3.py` (semente 18) 18/18; `python3 capangas.py 18` 3/3; `python3 atributos.py` (semente 18) 14/14; `npm run test:unit` passou.
+- Não rodados aqui no `634a024` (o motor não mudou): `tarefa4.py`, `tarefa2.py`, `pe_altos.py`.
+- Fluxo "Simulações do núcleo d20": 12 de 12 em `success` no `634a024`.
 
 ## Próxima tarefa
-8d2: classes completas com poderes próprios, equipe com curandeiro e os heróis que não vencem atacando (achado aberto). Primeiro o desenho, para o Isaac aprovar; só depois o código.
-Prova: desenho aprovado pelo Isaac; heróis de defesa, cura e Controle medidos contra as faixas do orçamento.
+Escrever o plano 2 da 8d2 (companheiro, dupla no orçamento, temperamento) e levar ao Isaac. Pronto é: o plano salvo em `docs/superpowers/plans/`, com o teste de cada passo, e aprovado por ele.
+- Base: `docs/superpowers/specs/2026-12-23-d20-classes-companheiro-design.md`, partes "Companheiro" e "Prova".
+- Recomendação: no plano 2, conferir o orçamento também com heróis de Força, Mente e Presença, não só com o de Vigor.
 
 ## Depois
+- Juntar na `main`: só quando o Isaac pedir, e com o fluxo do GitHub verde no commit que vai ser juntado (commit só de texto: disparar à mão em Actions, "Run workflow").
+- Executar o plano 2; depois escrever e aprovar o plano 3 (cinco classes, afinidade). Nele se decide se a Força soma em ataques de outro atributo.
 - 8e: módulo cósmico completo, sem obra existente, e uma cena de exemplo.
 - 8g, 8h, 8i: levar o d20 ao app, só quando o Isaac mandar (D28, D30).
 
 ## Não tocar
-- `app/`, `testes/` e `docs/regras.md` (o jogo atual é 2d6).
+- `app/`, `testes/` e `docs/regras.md` (o jogo atual é 2d6). O plano 1 não mexeu neles.
 - Não criar módulo de obra existente. Foco: mundo cósmico (Tiers 6 a 10), jogo solo.
+- Decidido pelo Isaac (D41), sem mudar regra nem código: o limite conhecido de Mente e Presença (43% a 48% numa luta Difícil) fica; "a Força soma em ataques de outro atributo?" espera as classes (hoje as simulações somam).
+- Folgas pequenas, a não piorar: Vigor no Tier 4 contra 1 elite 1 abaixo + 2 capangas (0,2 a 0,3 ponto de 95%); menor ganho da Força nos Tiers 5 a 10, +1,6 (mínimo 1,5).
 
 ## Pendências com o Isaac
-- A revisão 24 entrou na `main` por ordem do Isaac. Suposições que ele pode rever: armadura e proteção não somam na Resistência a Controle (o Isaac não contestou); inimigos não usam a proteção; dois efeitos contra o mesmo tipo não somam.
-- Mudei também a tabela de `.claude/rules/nucleo-d20.md` para incluir o `tarefa4.py`.
-- O que fazer com as campanhas já começadas no 2d6 (decisão 6; antes da 8i). Ferimentos no d20 (decisão 7).
-- Herdadas, sem conferir no claude.ai: o documento "Núcleo d20 coringa" está na revisão 17 (atualizar); o documento "Módulo Hunter x Hunter" foi criado por engano (perguntar se pode apagar e mover a seção genérica "Configuração de campanha" para o núcleo).
+- Sugestão esperando o OK: pôr o `capangas.py` na tabela "Mudou / Rode" de `.claude/rules/nucleo-d20.md`.
+- Força 4 no Tier 10 ficou +6 (ele tinha aprovado +5 primeiro; com +5 o ponto somava 1,4 a 1,5). Pode voltar, se ele quiser.
+- Suposições da rev. 24 que ele pode rever: armadura e proteção não somam na Resistência a Controle; inimigos não usam a proteção; dois efeitos contra o mesmo tipo não somam.
+- O que fazer com as campanhas já começadas no 2d6 (antes da 8i). Ferimentos no d20.
+- Herdadas, sem conferir no claude.ai: atualizar o documento "Núcleo d20 coringa" (está na revisão 17); o documento "Módulo Hunter x Hunter" foi criado por engano (perguntar se pode apagar e mover a seção "Configuração de campanha" para o núcleo).

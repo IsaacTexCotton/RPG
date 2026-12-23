@@ -2,17 +2,18 @@
 
 Mede o que a revisão 22 promete:
   A) cada ponto acima de 2 em Vigor, Mente ou Presença vale na luta, sem passar do valor de +1 no ataque;
-  B) os três heróis de referência (ataque pelo Vigor, pela Mente ou pela Presença) ficam na faixa da dificuldade pedida
-     e jogam de jeitos diferentes; sem os papéis eles seriam iguais;
+  B) os heróis de referência (ataque pela Força, pelo Vigor, pela Mente ou pela Presença) ficam na faixa da dificuldade
+     pedida; os de Vigor, Mente e Presença jogam de jeitos diferentes e sem os papéis eles seriam iguais (D37);
   C) a Reserva com Mente no teto paga de 2 a 4 golpes fortes por cena;
   D) duelo entre iguais com os papéis: 3 a 7 rodadas, crítico em até 25% dos ataques;
   E) custo crescente: sobra o que comprar no fim do Tier 10 em todo ritmo de PE, e a referência é alcançável;
-  F) Esforço (+1, +2 ou +3, 1 vez por luta): quanto sobe o acerto do herói contra a criatura padrão, sem mudar o crítico.
+  F) Esforço (+1, +2 ou +3, 1 vez por luta): quanto sobe o acerto do herói contra a criatura padrão, sem mudar o crítico;
+  G) cada ponto de Força acima de 2 vale na média de 6 lutas (nos Tiers 1 a 4, só o 1º), sem passar do valor de +1 no ataque.
 O orçamento completo (300 células, receitas, multidões, déficit) fica em tarefa3.py, que já usa as regras da rev. 22.
 
-Rodar de dentro de simulacao/:  python3 atributos.py [semente]     (cerca de 30 segundos)
+Rodar de dentro de simulacao/:  python3 atributos.py [semente]     (cerca de 2 min e meio com 4 núcleos; usa todos os que houver)
 """
-import random, statistics, sys, math
+import random, statistics, sys, math, os, zlib, multiprocessing
 from turnos import *
 
 confere_tabelas()
@@ -85,30 +86,41 @@ print(f"  Presença 3, 4 e 5 com {N_PASSO} lutas (Tiers 4/6/10): " + " | ".join(
 passo = [pres[t][i + 1] - pres[t][i] for t in (4, 6, 10) for i in (0, 1)]
 T.ok(min(passo) >= 1.5, f"todo ponto de Presença conta na luta: o 4º e o 5º somam de {min(passo):+.1f} a {max(passo):+.1f} pontos cada (rev. 22, Esforço fixo)")
 
-# ----------------------------------------------------------------- B) três heróis de referência
+# ----------------------------------------------------------------- B) heróis de referência
 random.seed(SEMENTE * 1000 + 2)
 print("\n=== B) Heróis de referência pelo atributo de ataque: vitória e rodadas (2000 lutas por célula) ===")
 CENAS = {'Normal: 1 padrão (10 pts)': ('Normal', [('padrao', 0, 1)]),
          'Difícil: 1 chefe (13 pts)': ('Difícil', [('chefe', 0, 1)]),
-         'Difícil: 1 padrão + 2 capangas (11,5 pts)': ('Difícil', [('padrao', 0, 1), ('capanga', 0, 2)]),
-         'Normal: 1 elite 1 abaixo + 2 capangas (8,5 pts)': ('Normal', [('elite', 1, 1), ('capanga', 0, 2)])}
+         'Difícil: 1 padrão + 2 capangas (10,5 pts)': ('Difícil', [('padrao', 0, 1), ('capanga', 0, 2)]),
+         'Normal: 1 elite 1 abaixo + 2 capangas (7,5 pts)': ('Normal', [('elite', 1, 1), ('capanga', 0, 2)])}
 def monta(t, comp): return [criatura(t - a, p) for p, a, n in comp for _ in range(n)]
 def faixa_ok(v, nome):
     lo, hi = FAIXAS[nome]; return lo - TOL <= v < hi + TOL
+N_BORDA = 100000   # D39: célula a até 1 ponto de um limite é medida de novo (com 2000 lutas reprovava por sorteio)
+def mede_borda(v, ped, t, a, comp):
+    """Perto do limite, mede de novo com N_BORDA lutas e semente própria, sem mexer na sequência de sorteio do resto."""
+    if faixa_ok(v - 1, ped) == faixa_ok(v + 1, ped): return v
+    estado = random.getstate()
+    random.seed(zlib.crc32(repr((SEMENTE, 'borda', t, a, comp)).encode()))
+    novo_v = vit_grupo(lambda: heroi_ref(t, ataque=a), lambda: monta(t, comp), N_BORDA)[0]
+    random.setstate(estado)
+    print(f"      T{t}, ataque {a}: {v:.1f}% perto do limite; com {N_BORDA} lutas, {novo_v:.2f}%")
+    return novo_v
 fora = []; rods = {}
 for cena, (ped, comp) in CENAS.items():
     print(f"  {cena}")
-    for a, nome in (('V', 'Vigor'), ('M', 'Mente'), ('P', 'Presença')):
+    for a, nome in (('F', 'Força'), ('V', 'Vigor'), ('M', 'Mente'), ('P', 'Presença')):
         cel = []
         for t in (4, 6, 8, 10):
             v, r, s = vit_grupo(lambda: heroi_ref(t, ataque=a), lambda: monta(t, comp), 2000)
             rods[(cena, a, t)] = r
+            v = mede_borda(v, ped, t, a, comp)
             ok = faixa_ok(v, ped)
             if not ok: fora.append((cena, nome, t, v))
             cel.append(f"T{t}: {v:5.1f}% {r:4.1f}r{'' if ok else '!'}")
         print(f"    ataque pela {nome:9s} " + " | ".join(cel))
 for f in fora: print(f"  FORA: {f[0]}, ataque pela {f[1]}, Tier {f[2]}: {f[3]:.1f}%")
-T.ok(not fora, "os três heróis de referência (ataque pelo Vigor, pela Mente ou pela Presença) caem na faixa pedida nos Tiers 4 a 10")
+T.ok(not fora, "os heróis de referência (ataque pela Força, pelo Vigor, pela Mente ou pela Presença) caem na faixa pedida nos Tiers 4 a 10")
 dif_ch = [max(rods[('Difícil: 1 chefe (13 pts)', a, t)] for a in 'VMP') - min(rods[('Difícil: 1 chefe (13 pts)', a, t)] for a in 'VMP') for t in (4, 6, 8, 10)]
 T.ok(min(dif_ch) >= 0.7, f"os heróis jogam diferente: contra o chefe, o mais rápido termina {min(dif_ch):.1f} a {max(dif_ch):.1f} rodadas antes do mais lento")
 REG['atributos'] = False
@@ -175,7 +187,7 @@ T.ok(sobe and max(dcrit) < 1.5,
 
 # ----------------------------------------------------------------- E) custo crescente
 print("\n=== E) Custo crescente: Atributo custa 3 x o valor novo; Perícia, 1 x o valor novo ===")
-CRIA_A = (3, 3, 1, 1); CRIA_P = (2, 2, 2, 0, 0, 0, 0, 0)       # criação: 8 pontos de Atributo (até 3), 6 de Perícia (até 2)
+CRIA_A = (3, 3, 2, 1, 1); CRIA_P = (2, 2, 2, 0, 0, 0, 0, 0)    # criação: 10 pontos de Atributo (até 3), 6 de Perícia (até 2)
 def custo_ate(v, k): return sum(k * x for x in range(1, v + 1))
 def custo_plano(v, k): return k * v
 def estoque(t, cresc=True):
@@ -206,5 +218,44 @@ for t in range(2, 11):
 pronto = min(t for t in range(2, 11) if 30 * (t - 1) >= ref_pe[t])
 print("  PE ao entrar no Tier (4 PE por sessão desde o Tier 1 / criação no Tier): " + " ".join(f"T{t}: {a}/{c}" for t, (a, c) in alc.items()))
 T.ok(pronto <= 5, f"um personagem criado no Tier {pronto} ou acima já paga a referência com o PE de criação (30 x (Tier - 1)); abaixo disso vale a regra do déficit")
+
+# ----------------------------------------------------------------- G) Força (8d2)
+CENAS_G = {'1 padrão': [('padrao', 0, 1)], '1 chefe': [('chefe', 0, 1)], '1 elite': [('elite', 0, 1)],
+           '2 padrões 1 abaixo': [('padrao', 1, 2)], '1 padrão + 2 capangas': [('padrao', 0, 1), ('capanga', 0, 2)],
+           '1 elite 1 abaixo + 2 capangas': [('elite', 1, 1), ('capanga', 0, 2)]}
+
+def luta_g(job):
+    """% de vitória do herói de referência com a Força p (e mais 'atk' no ataque). A semente é a mesma para todo p."""
+    t, cena, p, atk = job
+    random.seed(zlib.crc32(repr((SEMENTE, 'G', t, cena)).encode()))
+    def heroi_g():
+        c = heroi_ref(t); c['forca'] = bonus_forca(t, p); c['atk'] += atk
+        return c
+    return vit_grupo(heroi_g, lambda: monta(t, CENAS_G[cena]), 24000 if t >= 5 else 8000)[0]
+
+print("\n=== G) Força: o que cada ponto soma na vitória, média das lutas (" + "; ".join(CENAS_G) + "), contra +1 no ataque "
+      "(24000 lutas por luta nos Tiers 5 a 10 e 8000 nos Tiers 1 a 4) ===")
+cenas_t = {t: [c for c, comp in CENAS_G.items() if all(t - a >= 1 for _, a, _ in comp)] for t in range(1, 11)}
+variantes = {t: [(p, 0) for p in range(2, teto_ap(t) + 1)] + [(2, 1)] for t in range(1, 11)}    # (Força, ataque a mais)
+jobs = [(t, c, p, atk) for t in range(1, 11) for c in cenas_t[t] for p, atk in variantes[t]]
+with multiprocessing.get_context('fork').Pool(os.cpu_count() or 1) as pool:       # fork: o script roda no nível do módulo
+    res_g = dict(zip(jobs, pool.map(luta_g, jobs, chunksize=1)))
+passos = {}; um_atq = {}
+for t in range(1, 11):
+    media = {(p, atk): statistics.mean(res_g[(t, c, p, atk)] for c in cenas_t[t]) for p, atk in variantes[t]}
+    passos[t] = [media[(p, 0)] - media[(p - 1, 0)] for p in range(3, teto_ap(t) + 1)]
+    um_atq[t] = media[(2, 1)] - media[(2, 0)]
+    print(f"  T{t:2d} ({len(cenas_t[t])} lutas): sem Força {media[(2, 0)]:5.1f}% | cada ponto (3, 4, 5) " +
+          " ".join(f"{v:+5.1f}" for v in passos[t]) + f" | ataque +1 {um_atq[t]:+5.1f}")
+def confere(tiers, quantos):
+    """Os primeiros 'quantos' pontos de cada Tier somam pelo menos 1,5 e no máximo +1 no ataque + TOL."""
+    fora = [(t, i + 3, v) for t in tiers for i, v in enumerate(passos[t][:quantos]) if not 1.5 <= v <= um_atq[t] + TOL]
+    for t, p, v in fora: print(f"  FORA: Tier {t}, Força {p}: o ponto soma {v:+.2f} (de +1,5 a {um_atq[t] + TOL:+.2f})")
+    xs = [v for t in tiers for v in passos[t][:quantos]]
+    return not fora, min(xs), max(xs)
+ok, menos, mais = confere(range(5, 11), 3)
+T.ok(ok, f"nos Tiers 5 a 10 cada ponto de Força soma de {menos:+.1f} a {mais:+.1f} pontos: pelo menos 1,5 e no máximo +1 no ataque + {TOL}")
+ok, menos, mais = confere(range(1, 5), 1)
+T.ok(ok, f"nos Tiers 1 a 4 o 1º ponto de Força soma de {menos:+.1f} a {mais:+.1f} pontos: pelo menos 1,5 e no máximo +1 no ataque + {TOL}")
 
 T.fim()
