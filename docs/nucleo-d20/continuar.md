@@ -16,8 +16,11 @@ Situação: o desenho começou (skill `brainstorming`). **Nada foi aprovado nem 
 Decidido pelo Isaac: os heróis de defesa, cura e Controle **podem contar com a equipe** (não precisam vencer sozinhos).
 Com isso, classes e equipe vão no mesmo desenho, e os heróis de suporte são medidos com companheiro.
 
-Pergunta feita, ainda sem resposta: quem decide o que o companheiro faz na luta? (o jogador; ele sozinho; ou ele sozinho
-com ordem do jogador, que é a sugestão).
+Decidido pelo Isaac: o companheiro **age sozinho** (sem ordens do jogador), e os NPCs precisam ser **realistas**.
+
+Pergunta feita, ainda sem resposta: o que o faz sentir que um companheiro é real? (aberta, sem opções).
+Cuidado para o desenho: os dados seguem no código, e a escolha do companheiro na luta precisa poder ser simulada,
+senão os números do orçamento de encontros deixam de valer com ele.
 
 Proposta apresentada (classes, ainda sem aprovação):
 - Quatro classes: Atacante, Guardião, Curandeiro e Controlador (o módulo troca os nomes). O suporte é o Curandeiro.
@@ -36,7 +39,7 @@ Proposta apresentada (classes, ainda sem aprovação):
 - Não criar módulo de obra existente. Foco: mundo cósmico (Tiers 6 a 10), jogo solo.
 
 ## Pendências com o Isaac
-- A pergunta sobre o companheiro e a proposta de classes acima.
+- A pergunta sobre o realismo do companheiro e a proposta de classes acima.
 - Suposições da rev. 24 que ele pode rever: armadura e proteção não somam na Resistência a Controle; inimigos não usam a proteção; dois efeitos contra o mesmo tipo não somam.
 - O que fazer com as campanhas já começadas no 2d6 (decisão 6; antes da 8i). Ferimentos no d20 (decisão 7).
 - Herdadas, sem conferir no claude.ai: atualizar o documento "Núcleo d20 coringa" (está na revisão 17); o documento "Módulo Hunter x Hunter" foi criado por engano (perguntar se pode apagar e mover a seção "Configuração de campanha" para o núcleo).
