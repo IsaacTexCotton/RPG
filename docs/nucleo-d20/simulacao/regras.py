@@ -207,4 +207,35 @@ T.ok(ultima_chance(0, 1) == [35, 45, 15, 5] and ultima_chance(personagem(1)['atk
      "d20 contra a dificuldade Difícil do Tier: morte, sequela permanente, passageira ou nenhuma")
 T.ok(AREAS_SEQUELA == ('corpo', 'sentidos', 'mente', 'laços'), "a sequela cai em corpo, sentidos, mente ou laços")
 
+print("\n=== Dano automático contra capangas (8d2) ===")
+def caem(inimigos, cond=None, t_heroi=7):
+    h = dict(heroi_ref(t_heroi), cond=dict(cond or {}), imune=set(), usos=set())
+    L = [dict(c, cond={}, imune=set(), usos=set()) for c in inimigos]
+    turno_grupo(h, None, lambda me, vivos: dict(tipo='nada'), inimigos=L)
+    return [c['hp'] <= 0 for c in L]
+T.ok(caem([criatura(7, 'capanga')]) == [False], "com a regra desligada ninguém cai de graça")
+with regras(dano_automatico=True):
+    T.ok(caem([criatura(7), criatura(6, 'capanga'), criatura(7, 'capanga')]) == [False, False, True],
+         "cai 1 capanga por turno, o de Tier mais alto, sem rolagem; o padrão não")
+    T.ok(caem([criatura(7, 'capanga')], cond={'Atordoado': 2}) == [False], "herói que perdeu a Ação não derruba")
+    T.ok(caem([criatura(5)]) == [False], "padrão 2 Tiers abaixo não cai de graça")
+    T.ok(caem([criatura(7, 'capanga')], t_heroi=4) == [False], "capanga 3 Tiers acima não cai de graça")
+    T.ok(luta(heroi_ref(7), [criatura(7, 'capanga')], lambda me, vivos: dict(tipo='nada'))[:2] == (True, 1),
+         "o último capanga caindo encerra a luta na 1ª rodada")
+
+def escolha(pol, *inimigos):
+    """(Área?, alvo) que a política dá ao herói do Tier 7."""
+    a = pol(dict(heroi_ref(7), cond={}), list(inimigos))
+    return bool(a.get('area')), a.get('alvo')
+cap7, cap6 = criatura(7, 'capanga'), criatura(6, 'capanga')
+fraco = dict(criatura(7), base=0)          # sem ameaça: a mira só vai para ele se o capanga que cai sair dela
+MIRAS = (heroi_grupo, heroi_sem_area)
+T.ok([escolha(p, cap7, fraco) for p in MIRAS] == [(False, 0)] * 2 and escolha(heroi_grupo, cap7, cap6) == (True, None),
+     "com a regra desligada a mira e a Área ficam como antes")
+with regras(dano_automatico=True):
+    T.ok([escolha(p, cap7, fraco) for p in MIRAS] == [(False, 1)] * 2 and [escolha(p, cap7) for p in MIRAS] == [(False, 0)] * 2,
+         "o capanga que vai cair sai da mira quando há outro inimigo vivo")
+    T.ok(escolha(heroi_grupo, cap7, cap6) == (False, 1) and escolha(heroi_grupo, cap7, cap6, cap6) == (True, None),
+         "a Área na Potência 1 conta só os capangas que não vão cair de graça")
+
 T.fim()

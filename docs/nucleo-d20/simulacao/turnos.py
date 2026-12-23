@@ -197,7 +197,23 @@ def faz_cura(P, quando):
 #  - Área: uma rolagem de ataque por alvo, metade do dano (para cima), custo +1. O crítico dobra a metade.
 #  - Capanga: cai com qualquer acerto (Vida 1), não tem Reserva e só faz o ataque básico.
 #  - Os inimigos atacam sempre o herói, com a política que receberem (padrão: atq_max).
+#  - Dano automático (8d2, desligado por padrão): no fim do turno principal do herói cai 1 capanga, sem rolagem nem custo
+#    (capanga_que_cai); herói que perdeu a Ação não derruba.
 # ======================================================================================================
+
+REG.update(dano_automatico=False, area_capangas=2)   # area_capangas: capangas (sem o que vai cair) para valer a Área
+
+def capanga_que_cai(me, vivos):
+    """Dano automático (8d2): o capanga vivo de Tier mais alto que está menos de 3 Tiers acima do herói, ou None
+    (também com a regra desligada). Só vale quem tem ficha de capanga, não a criatura padrão 2 Tiers abaixo."""
+    if not REG['dano_automatico']: return None
+    podem = (c for c in vivos if c['hp'] > 0 and c.get('papel') == 'capanga' and c['t'] - me['t'] < 3)
+    return max(podem, key=lambda c: c['t'], default=None)
+
+def miras(me, vivos):
+    """Índices em que o herói mira: todos, menos o capanga que já vai cair, se há outro inimigo vivo."""
+    cai = capanga_que_cai(me, vivos)
+    return [i for i, c in enumerate(vivos) if c is not cai or len(vivos) == 1]
 
 def area(me, alvos, P, extra_custo=0):
     """Ataque em Área: paga custo(P) + 1 e rola contra cada alvo vivo. Devolve quantos caíram."""
@@ -227,6 +243,9 @@ def turno_grupo(me, alvo, pol, inimigos=None, principal=True):
                 area(me, vivos, a.get('P', 0), a.get('ajuste_custo', 0))
             else:
                 executar(me, vivos[a.get('alvo', 0)], a)
+            if principal:                             # dano automático (8d2): no fim do turno do herói
+                cai = capanga_que_cai(me, inimigos)
+                if cai: cai['hp'] = 0
     elif not perde:
         executar(me, alvo, pol(me, alvo))
     if principal:
@@ -272,13 +291,14 @@ def luta(heroi, inimigos, pol_h, pol_i=None, max_rod=200, copia=True):
 # ---------- política do herói em grupo ----------
 def heroi_grupo(me, vivos):
     """Política sensata do herói sozinho:
-    - 2 ou mais capangas vivos: Área na Potência 1 (o capanga cai com qualquer acerto);
+    - REG['area_capangas'] ou mais capangas vivos, sem contar o que vai cair de graça: Área na Potência 1 (o capanga cai
+      com qualquer acerto);
     - 3 ou mais inimigos vivos: Área na Potência máxima;
     - senão: habilidade mais forte no inimigo cuja ameaça (golpe forte dele, cortado pela regra de diferença de Tier)
       o golpe do herói mais reduz: ameaça x a fração da Vida restante que um golpe tira (no máximo 1).
     Nunca gasta o último ponto de energia."""
-    capangas = sum(1 for c in vivos if c.get('papel') == 'capanga')
-    if capangas >= 2 and me['en'] - (custo(1) + 1) >= 1: return dict(area=True, P=1)
+    capangas = sum(1 for c in vivos if c.get('papel') == 'capanga') - (capanga_que_cai(me, vivos) is not None)
+    if capangas >= REG['area_capangas'] and me['en'] - (custo(1) + 1) >= 1: return dict(area=True, P=1)
     if len(vivos) >= 3 and me['en'] - (custo(me['P']) + 1) >= 1: return dict(area=True, P=me['P'])
     def ameaca(c):
         dif = me['t'] - c['t']
@@ -288,7 +308,7 @@ def heroi_grupo(me, vivos):
         arma = c.get('arma', 0)
         forte = c['base'] + arma if c.get('papel') == 'capanga' else golpe(c['base'] + arma, c['P'])
         return f * forte * c.get('acoes', 1) * min(1.0, meu / max(1, c['hp']))
-    alvo = max(range(len(vivos)), key=lambda i: ameaca(vivos[i]))
+    alvo = max(miras(me, vivos), key=lambda i: ameaca(vivos[i]))
     a = atq_max(me, vivos[alvo]); a['alvo'] = alvo
     return a
 
@@ -305,7 +325,7 @@ def heroi_sem_area(me, vivos):
         arma = c.get('arma', 0)
         forte = c['base'] + arma if c.get('papel') == 'capanga' else golpe(c['base'] + arma, c['P'])
         return f * forte * c.get('acoes', 1) * min(1.0, meu / max(1, c['hp']))
-    alvo = max(range(len(vivos)), key=lambda i: ameaca(vivos[i]))
+    alvo = max(miras(me, vivos), key=lambda i: ameaca(vivos[i]))
     a = dict(tipo='atq', P=0) if vivos[alvo].get('papel') == 'capanga' else atq_max(me, vivos[alvo]); a['alvo'] = alvo
     return a
 
