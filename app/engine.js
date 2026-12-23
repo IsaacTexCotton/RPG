@@ -354,11 +354,12 @@ const Engine = (() => {
   }
   const canPush = (S, e) => !!S.rules && !e.last && !e.pushed && e.out !== 'full' && !(isD20(S) && e.risk === 'controlled') && S.hero.det > 0 && !S.hero.dead;
   // Um grau acima: falha crítica vira falha comum (o fato dela continua valendo); falha vira custo; custo vira sucesso.
+  const pushedGrade = e => e.crit === 'fail' ? { out: 'fail', crit: null } : { out: e.out === 'fail' ? 'cost' : 'full', crit: null };
+  const gradeBefore = e => ({ out: e.pushed, crit: e.wasCritFail ? 'fail' : null });
   function pushCheck(S, e) {
     if (!canPush(S, e)) return false;
-    S.hero.det--; e.pushed = e.out;
-    if (e.crit === 'fail') { e.wasCritFail = true; e.crit = null; }
-    else e.out = e.out === 'fail' ? 'cost' : 'full';
+    S.hero.det--; e.pushed = e.out; if (e.crit === 'fail') e.wasCritFail = true;
+    const g = pushedGrade(e); e.out = g.out; if (isD20(S)) e.crit = g.crit;
     return true;
   }
   function applyCheck(S, e) {
@@ -379,7 +380,7 @@ const Engine = (() => {
     if (c.kind === 'capture') return done('capture', `Captura: ${what || 'o herói é capturado'}. Narre agora.`);
     return done('complication', `${e.out === 'cost' && e.risk !== 'desperate' ? 'Complicação pequena' : 'Complicação'}: ${what || 'invente uma complicação real'}. Narre agora.`);
   }
-  // Vida (ou custo pessoal) zerada abre a última chance: 2d6 sem atributo e sem Determinação.
+  // Vida (ou custo pessoal) zerada abre a última chance: o dado da campanha, sem atributo e sem Determinação.
   function downed(S) {
     const h = S.hero; if (h.dead) return null;
     if (h.hp <= 0) return 'hp';
@@ -387,7 +388,8 @@ const Engine = (() => {
     return null;
   }
   function lastChance(S, dice, by) {
-    const h = S.hero, total = dice[0] + dice[1], out = outcomeOf(total), res = LETHALITY[rulesOf(S).lethality].last[out];
+    const h = S.hero, total = isD20(S) ? dice[0] : dice[0] + dice[1];
+    const out = !isD20(S) ? outcomeOf(total) : total >= 17 ? 'full' : total >= 9 ? 'cost' : 'fail', res = LETHALITY[rulesOf(S).lethality].last[out];
     const back = () => { if (by === 'personal') h.personal = 1; else h.hp = 1; };
     if (res === 'death') h.dead = true; else back();
     if (res === 'sequel') h.pendingSequel = true;
@@ -415,6 +417,14 @@ const Engine = (() => {
     return { total, out: o, crit: c };
   }
   const outLabel = e => e.crit === 'success' ? 'Sucesso crítico' : e.crit === 'fail' ? 'Falha crítica' : OUT_TXT[e.out];
+
+  const oracleSides = S => isD20(S) ? 20 : 6;
+  function oracleAnswer(S, die) {
+    const [no, mid] = isD20(S) ? [7, 13] : [2, 4];
+    return die <= no ? 'não' : die <= mid ? 'sim, mas com complicação' : 'sim';
+  }
+  // Em d20 nenhum d6 aparece: o dado solto padrão vira d20.
+  const freeSides = (S, sides) => isD20(S) && sides === 6 ? 20 : sides;
 
   /* ---------- poderes ---------- */
   function usePower(S, i) {
@@ -488,6 +498,9 @@ const Engine = (() => {
   }
 
   /* ---------- o que o mestre lê ---------- */
+  // A regra 3 muda com o dado da campanha; o resto é igual.
+  const RULE3_2D6 = '3. Os dados decidem, e o risco vem antes do dado. Para toda ação arriscada de resultado incerto, chame roll_check ANTES de narrar, declarando o risco (controlled, risky ou desperate), a consequência em palavras (consequence) e o tipo de dano (harm). Escolha o risco pela situação, não pela vontade de ajudar: desperate é quando dar errado custa muito. O código aplica o dano conforme o risco e o resultado; não aplique de novo com update_state. Respeite o resultado final que a ferramenta devolver: 10 ou mais, sucesso pleno; 7 a 9, sucesso com custo ou complicação; 6 ou menos, falha e o mundo avança. O jogador pode gastar Determinação para subir o resultado um nível. Só role quando a falha mudar alguma coisa. Uma tentativa, um teste: não role para ações triviais nem repita a rolagem do mesmo objetivo na cena se nada mudou.';
+  const RULE3_D20 = '3. Os dados decidem, e o risco vem antes do dado. Para toda ação arriscada de resultado incerto, chame roll_check ANTES de narrar, declarando a Dificuldade (difficulty: easy Fácil 5, normal Normal 10, hard Difícil 15, extreme Extremo 20), o risco (controlled, risky ou desperate), a consequência em palavras (consequence) e o tipo de dano (harm). Escolha a Dificuldade e o risco pela situação, não pela vontade de ajudar: desperate é quando dar errado custa muito. O código rola d20 + atributo e aplica o dano conforme o risco e o resultado; não aplique de novo com update_state. Respeite o resultado final que a ferramenta devolver: sucesso crítico (dê um benefício a mais na narração), sucesso pleno, sucesso com custo ou complicação, falha (o mundo avança) ou falha crítica (o código já a registra como fato). O jogador pode gastar Determinação para subir o resultado um grau. Só role quando a falha mudar alguma coisa. Uma tentativa, um teste: não role para ações triviais nem repita a rolagem do mesmo objetivo na cena se nada mudou. Em luta, cada ataque é um teste novo (atacar outra vez não é repetir o mesmo teste) e a consequência declarada é a resposta do inimigo. Conte o progresso num relógio da luta (inimigo fraco 2 partes, forte 4, chefe 6): avance 1 no sucesso ou no sucesso com custo, 2 no sucesso crítico, nada na falha. Nunca use harm clock nesse relógio; se a luta acabar antes de ele encher, retire-o com remove_clock.';
   const RULES = `Você é o Mestre de um RPG de mesa solo com um único jogador. Seja um mestre exigente e justo, não um contador de histórias complacente. Escreva sempre em português do Brasil.
 
 PAPÉIS
@@ -497,7 +510,7 @@ PAPÉIS
 PRINCÍPIOS
 1. O mundo vive sem o herói. NPCs e facções têm desejos, medos e planos. Use relógios de perigo (update_state) e avance-os quando o tempo passa ou o jogador falha. Prazo citado na história vira relógio.
 2. Risco real. O herói pode se ferir, perder aliados e morrer. Não proteja nem suavize. Falha muda a situação (falhar para a frente), não só bloqueia. Não dê itens, curas ou vantagens sem motivo dentro da história.
-3. Os dados decidem, e o risco vem antes do dado. Para toda ação arriscada de resultado incerto, chame roll_check ANTES de narrar, declarando o risco (controlled, risky ou desperate), a consequência em palavras (consequence) e o tipo de dano (harm). Escolha o risco pela situação, não pela vontade de ajudar: desperate é quando dar errado custa muito. O código aplica o dano conforme o risco e o resultado; não aplique de novo com update_state. Respeite o resultado final que a ferramenta devolver: 10 ou mais, sucesso pleno; 7 a 9, sucesso com custo ou complicação; 6 ou menos, falha e o mundo avança. O jogador pode gastar Determinação para subir o resultado um nível. Só role quando a falha mudar alguma coisa. Uma tentativa, um teste: não role para ações triviais nem repita a rolagem do mesmo objetivo na cena se nada mudou.
+${RULE3_2D6}
 4. Perguntas sobre o mundo que você ainda não definiu (há guarda na porta? alguém ouviu?) podem ir ao ask_oracle. Registre o resultado como fato.
 5. Sem trilhos e sem menus. Nunca liste opções. Termine numa situação aberta: uma fala, uma ameaça, uma descoberta ou, às vezes, uma pergunta. Não use sempre a mesma frase final. Faça no máximo uma pergunta por mensagem. Aceite qualquer plano criativo.
 6. Segredos: o que o jogador ainda não descobriu fica em write_secrets e NÃO aparece na narração até ser descoberto no jogo. Não invente respostas para agradar; mantenha coerência com os segredos e com o diário.
@@ -523,7 +536,7 @@ FERRAMENTAS
     if (e.kind === 'player') return 'JOGADOR: ' + e.text;
     if (e.kind === 'ooc') return '[FORA DO PERSONAGEM, jogador: ' + e.text + ']';
     if (e.kind === 'oocgm') return '[FORA DO PERSONAGEM, mestre: ' + e.text + ']';
-    if (e.kind === 'roll') return `[ROLAGEM ${e.attr}${e.reason ? ' (' + e.reason + ')' : ''}${RISKS[e.risk] ? ', risco ' + RISKS[e.risk].toLowerCase() : ''}: ${arr(e.dice).join('+') || '?'} ${e.mod >= 0 ? '+' : ''}${e.mod} = ${e.total} → ${OUT_TXT[e.out] || '?'}${e.pushed ? ' (com Determinação; era ' + OUT_TXT[e.pushed] + ')' : ''}${e.lastText ? ': ' + e.lastText : ''}${e.applied ? '. ' + e.applied : ''}]`;
+    if (e.kind === 'roll') return `[ROLAGEM ${e.attr}${e.reason ? ' (' + e.reason + ')' : ''}${RISKS[e.risk] ? ', risco ' + RISKS[e.risk].toLowerCase() : ''}: ${e.sides === 20 ? 'd20 ' : ''}${arr(e.dice).join('+') || '?'} ${e.mod >= 0 ? '+' : ''}${e.mod} = ${e.total}${e.dc ? ' contra ' + e.dc : ''} → ${outLabel(e) || '?'}${e.pushed ? ' (com Determinação; era ' + outLabel(gradeBefore(e)) + ')' : ''}${e.lastText ? ': ' + e.lastText : ''}${e.applied ? '. ' + e.applied : ''}]`;
     if (e.kind === 'oracle') return `[ORÁCULO "${e.q}": ${e.r}]`;
     if (e.kind === 'dice') return '[' + e.text + ']';
     if (e.kind === 'sys') return '[MUDANÇA NA FICHA: ' + e.text + ']';
@@ -628,7 +641,8 @@ ${numbered(d.threads)}`;
   }
   function buildPrompt(S, kind, text) {
     const recent = S.log.map(fmtEntry).filter(Boolean).join('\n\n');
-    const head = `${RULES}\n\n${moduleRules(S)}\n\n=== ESTADO ===\n${stateBlock(S, kind !== 'open' && kind !== 'hero')}\n\n=== MEMÓRIA ===\n${diaryBlock(S)}\n\n=== ANOTAÇÕES SECRETAS DO MESTRE (o jogador não vê; só revele o que for descoberto no jogo) ===\n${S.secrets || '(ainda vazias)'}\n\n=== CENAS DEPOIS DO RESUMO ===\n${recent || '(nenhuma)'}\n\n=== AGORA ===\n`;
+    const rules = isD20(S) ? RULES.replace(RULE3_2D6, () => RULE3_D20) : RULES;
+    const head = `${rules}\n\n${moduleRules(S)}\n\n=== ESTADO ===\n${stateBlock(S, kind !== 'open' && kind !== 'hero')}\n\n=== MEMÓRIA ===\n${diaryBlock(S)}\n\n=== ANOTAÇÕES SECRETAS DO MESTRE (o jogador não vê; só revele o que for descoberto no jogo) ===\n${S.secrets || '(ainda vazias)'}\n\n=== CENAS DEPOIS DO RESUMO ===\n${recent || '(nenhuma)'}\n\n=== AGORA ===\n`;
     if (kind === 'hero') return head + `O HERÓI ANTERIOR MORREU. O jogador criou outro herói neste mesmo mundo: ${S.hero.name}, ${S.hero.concept}.\n${innerBlock(S)}\nAtualize os segredos com write_secrets se o novo herói muda algo. Com update_state, defina o local inicial, 3 itens do herói e o vínculo dele com alguém do mundo${abilityAsk(S)}. Escreva a cena de entrada em até 3 parágrafos, depois do que aconteceu, numa situação que peça uma reação do herói.`;
     if (kind === 'open') return head + `${innerBlock(S)}\n\nSESSÃO ZERO CONCLUÍDA. Prepare o mundo em segredo antes de narrar. Use write_secrets para guardar: o mistério ou conflito central e a resposta real; 3 facções com objetivos; 5 NPCs com motivação e um segredo cada; e o que acontece se o herói não fizer nada. Depois use update_state para definir o local inicial, 3 itens do herói, o vínculo dele com alguém do mundo e 2 ou 3 relógios de perigo (valor inicial 0 ou 1)${abilityAsk(S)}${rulesOf(S).progression === 'levels' ? ', e 1 missão inicial (mission) ligada ao que o herói quer' : ''}. Por fim escreva a cena de abertura em até 3 parágrafos, já no meio da ação, numa situação que peça uma reação do herói.`;
     if (kind === 'ooc') return head + `O JOGADOR FALA COM VOCÊ FORA DO PERSONAGEM: ${text}\n\nResponda como mestre, direto, em até 3 frases. Não narre cena nova, não faça o tempo passar e não revele segredos. Se ele apontar um erro no diário, corrija com fix_diary.`;
@@ -745,7 +759,7 @@ ${S.log.map(fmtEntry).filter(Boolean).join('\n\n')}`;
   return { STATS, LIMITS, MOD_LIMITS, OUT_TXT, RISKS, HARMS, LETHALITY, POWER, PROGRESSION, GENRES, LAST_TXT, LAST_ORDER,
     clone, clamp, normName, outcomeOf, migrate, newCampaign, applyUpdate, applySecrets, beginTurn, keepBefore, drawDie, rollback, afterTurn, parseInput,
     buildPrompt, narrationHints, compactPlan, applySummary, saveDecision, exportSave, importSave, codeReview, parseReview, reviewPrompt, applyReview,
-    isD20, statMax, DIFFICULTY, DIFFICULTY_TXT, difficultyKey, difficultyOf, d20Check, outLabel, normRules, rulesFor, rulesOf, guessGenre, hasEnergy, hasPersonal, statOf, newHero, convertRules, consequenceOf, canPush, pushCheck, applyCheck,
+    isD20, statMax, oracleSides, oracleAnswer, freeSides, pushedGrade, gradeBefore, DIFFICULTY, DIFFICULTY_TXT, difficultyKey, difficultyOf, d20Check, outLabel, normRules, rulesFor, rulesOf, guessGenre, hasEnergy, hasPersonal, statOf, newHero, convertRules, consequenceOf, canPush, pushCheck, applyCheck,
     downed, lastChance, usePower, happened, applyAdvance, conversionPrompt, parseConversion, abilityPrompt, parseAbilities, moduleRules };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;

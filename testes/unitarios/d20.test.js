@@ -69,3 +69,38 @@ test('2d6: a Determinação continua valendo no risco controlado', () => {
   const S = nova({ system: undefined });
   assert.equal(E.canPush(S, { kind: 'roll', out: 'fail', risk: 'controlled' }), true);
 });
+
+test('última chance, oráculo e dados soltos em d20', () => {
+  const chance = d => E.lastChance(nova(), [d], 'hp').out;
+  assert.deepEqual([8, 9, 16, 17].map(chance), ['fail', 'cost', 'cost', 'full']);
+  const r = E.lastChance(nova(), [17], 'hp');
+  assert.equal(r.total, 17); assert.equal(r.res, 'escape');
+  const S = nova();
+  assert.equal(E.oracleSides(S), 20);
+  assert.deepEqual([7, 8, 13, 14].map(d => E.oracleAnswer(S, d)), ['não', 'sim, mas com complicação', 'sim, mas com complicação', 'sim']);
+  assert.equal(E.freeSides(S, 6), 20); assert.equal(E.freeSides(S, 100), 100);
+  const velha = nova({ system: undefined });
+  assert.equal(E.freeSides(velha, 6), 6); assert.equal(E.oracleSides(velha), 6);
+  assert.deepEqual([2, 3, 4, 5].map(d => E.oracleAnswer(velha, d)), ['não', 'sim, mas com complicação', 'sim, mas com complicação', 'sim']);
+});
+
+test('o mestre lê as regras do d20, sem 2d6; o 2d6 continua igual', () => {
+  const p = E.buildPrompt(nova(), 'turn', 'ataco');
+  for (const t of ['d20', 'sucesso com custo', 'Fácil', 'cada ataque é um teste novo', 'relógio da luta']) assert.ok(p.includes(t), t);
+  assert.equal(p.includes('2d6'), false); assert.equal(p.includes('7 a 9'), false);
+  assert.ok(E.buildPrompt(nova({ system: undefined }), 'turn', 'ataco').includes('7 a 9'));
+});
+
+test('o mestre lê a rolagem d20 com a Dificuldade e o grau certos', () => {
+  const S = nova(), base = { kind: 'roll', sides: 20, attr: 'Mente', risk: 'risky', dice: [14], mod: 4, total: 18, dc: 10, out: 'full', crit: null };
+  const le = o => { S.log = [{ id: 'a', ...base, ...o }]; return E.buildPrompt(S, 'turn', 'x'); };
+  assert.ok(le({}).includes('d20 14 +4 = 18 contra 10 → Sucesso pleno]'));
+  assert.ok(le({ crit: 'success' }).includes('→ Sucesso crítico]'));
+  assert.ok(le({ out: 'fail', pushed: 'fail', wasCritFail: true }).includes('→ Falha (com Determinação; era Falha crítica)]'));
+  assert.ok(le({ attr: 'Última chance', last: true, dc: undefined, risk: undefined, mod: 0, total: 14, out: 'cost' }).includes('d20 14 +0 = 14 → Sucesso com custo]'));
+});
+
+test('o que a Determinação promete é o que ela dá', () => {
+  const ve = o => E.outLabel(E.pushedGrade({ out: 'fail', crit: null, ...o }));
+  assert.equal(ve({ crit: 'fail' }), 'Falha'); assert.equal(ve({}), 'Sucesso com custo'); assert.equal(ve({ out: 'cost' }), 'Sucesso pleno');
+});
