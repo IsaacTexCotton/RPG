@@ -1,6 +1,6 @@
 # Núcleo d20: continuar
 
-Atualizada em 2026-12-23. Branch `claude/quirky-edison-6a9ga1`, último commit que mudou `.py`: `634a024`; depois dele só texto.
+Atualizada em 2026-12-23. O plano 1 está na `main` (PR 11, merge `a376d11`). Próximo trabalho: branch `claude/quirky-edison-6a9ga1`, reiniciada a partir da `main`.
 
 ## Estado conferido
 - O plano 1 de 3 da tarefa 8d2 (Força e dano automático) está feito: `docs/superpowers/plans/2026-12-23-d20-forca-dano-automatico.md`. O núcleo está na rev. 25 (D35 a D41).
@@ -8,7 +8,7 @@ Atualizada em 2026-12-23. Branch `claude/quirky-edison-6a9ga1`, último commit q
 - A revisão final do plano 1 foi feita, e os ajustes dela foram aplicados e reconferidos (textos e uma verificação a mais no `capangas.py`; nenhuma regra mudou).
 - Rodado no `634a024`: `python3 regras.py` 83/83; `python3 tarefa3.py` (semente 18) 18/18; `python3 capangas.py 18` 3/3; `python3 atributos.py` (semente 18) 14/14; `npm run test:unit` passou.
 - Não rodados aqui no `634a024` (o motor não mudou): `tarefa4.py`, `tarefa2.py`, `pe_altos.py`.
-- Fluxo "Simulações do núcleo d20": 12 de 12 em `success` no `634a024`.
+- No `907f50e` (mesmo conteúdo do merge), o fluxo "Simulações do núcleo d20" e os testes do PR deram 13 de 13 em `success`.
 
 ## Próxima tarefa
 Escrever o plano 2 da 8d2 (companheiro, dupla no orçamento, temperamento) e levar ao Isaac. Pronto é: o plano salvo em `docs/superpowers/plans/`, com o teste de cada passo, e aprovado por ele.
@@ -16,7 +16,6 @@ Escrever o plano 2 da 8d2 (companheiro, dupla no orçamento, temperamento) e lev
 - Recomendação: no plano 2, conferir o orçamento também com heróis de Força, Mente e Presença, não só com o de Vigor.
 
 ## Depois
-- Juntar na `main`: só quando o Isaac pedir, e com o fluxo do GitHub verde no commit que vai ser juntado (commit só de texto: disparar à mão em Actions, "Run workflow").
 - Executar o plano 2; depois escrever e aprovar o plano 3 (cinco classes, afinidade). Nele se decide se a Força soma em ataques de outro atributo.
 - 8e: módulo cósmico completo, sem obra existente, e uma cena de exemplo.
 - 8g, 8h, 8i: levar o d20 ao app, só quando o Isaac mandar (D28, D30).
