@@ -44,12 +44,16 @@ test('graus do d20, com 20 e 1 naturais', () => {
   assert.equal(E.difficultyOf('toString'), 10);            // texto do modelo não alcança o protótipo
 });
 
-test('Determinação: só nos riscos altos, um grau, e a falha crítica fica registrada', () => {
+test('Determinação: só nos riscos altos, um grau, e nunca na falha crítica', () => {
   const S = nova(), rolagem = o => ({ kind: 'roll', sides: 20, out: 'fail', crit: null, harm: 'hp', risk: 'risky', consequence: 'cair', ...o });
   assert.equal(E.canPush(S, rolagem({ risk: 'controlled' })), false);
   const e = rolagem({ crit: 'fail' }), det = S.hero.det;
-  assert.equal(E.pushCheck(S, e), true);
-  assert.equal(e.out, 'fail'); assert.equal(e.crit, null); assert.equal(S.hero.det, det - 1);
+  assert.equal(E.canPush(S, e), false);
+  assert.equal(E.pushCheck(S, e), false);
+  assert.equal(e.crit, 'fail'); assert.equal(S.hero.det, det);
+  const comum = rolagem();
+  assert.equal(E.pushCheck(S, comum), true);
+  assert.equal(comum.out, 'cost'); assert.equal(S.hero.det, det - 1);
   E.applyCheck(S, e);
   assert.ok(S.diary.facts.some(f => f.text.startsWith('Falha crítica')));
   assert.equal(E.outLabel({ out: 'full', crit: 'success' }), 'Sucesso crítico');
@@ -74,9 +78,7 @@ test('última chance, oráculo e dados soltos em d20', () => {
   const chance = d => E.lastChance(nova(), [d], 'hp').out;
   assert.deepEqual([8, 9, 16, 17].map(chance), ['fail', 'cost', 'cost', 'full']);
   const r = E.lastChance(nova(), [17], 'hp');
-  assert.equal(r.total, 17); assert.equal(r.res, 'escape'); assert.equal(r.healed, 1);
-  const morre = nova(); morre.rules.lethality = 'dramatic'; morre.hero.hp = 0;
-  assert.equal(E.lastChance(morre, [1], 'hp').healed, 0);
+  assert.equal(r.total, 17); assert.equal(r.res, 'escape');
   const S = nova();
   assert.equal(E.oracleSides(S), 20);
   assert.deepEqual([7, 8, 13, 14].map(d => E.oracleAnswer(S, d)), ['não', 'sim, mas com complicação', 'sim, mas com complicação', 'sim']);
@@ -98,11 +100,11 @@ test('o mestre lê a rolagem d20 com a Dificuldade e o grau certos', () => {
   const le = o => { S.log = [{ id: 'a', ...base, ...o }]; return E.buildPrompt(S, 'turn', 'x'); };
   assert.ok(le({}).includes('d20 14 +4 = 18 contra 10 → Sucesso pleno]'));
   assert.ok(le({ crit: 'success' }).includes('→ Sucesso crítico]'));
-  assert.ok(le({ out: 'fail', pushed: 'fail', wasCritFail: true }).includes('→ Falha (com Determinação; era Falha crítica)]'));
+  assert.ok(le({ out: 'cost', pushed: 'fail' }).includes('→ Sucesso com custo (com Determinação; era Falha)]'));
   assert.ok(le({ attr: 'Última chance', last: true, dc: undefined, risk: undefined, mod: 0, total: 14, out: 'cost' }).includes('d20 14 +0 = 14 → Sucesso com custo]'));
 });
 
 test('o que a Determinação promete é o que ela dá', () => {
   const ve = o => E.outLabel(E.pushedGrade({ out: 'fail', crit: null, ...o }));
-  assert.equal(ve({ crit: 'fail' }), 'Falha'); assert.equal(ve({}), 'Sucesso com custo'); assert.equal(ve({ out: 'cost' }), 'Sucesso pleno');
+  assert.equal(ve({}), 'Sucesso com custo'); assert.equal(ve({ out: 'cost' }), 'Sucesso pleno');
 });

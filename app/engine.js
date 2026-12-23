@@ -157,13 +157,13 @@ const Engine = (() => {
 
   /* ---------- mudanças de estado pedidas pelo mestre ---------- */
   function applyUpdate(S, i, opts = {}) {
-    const visible = [], warnings = [], completed = [], orders = []; let sceneChanged = false;
-    const done = () => ({ visible, warnings, completed, orders, sceneChanged });
+    const visible = [], warnings = [], completed = [], orders = []; let sceneChanged = false, hurt = 0;
+    const done = () => ({ visible, warnings, completed, orders, sceneChanged, hurt });
     if (!isObj(i)) return done();
     const hero = S.hero, d = S.diary;
     if (i.hp_delta != null && int(i.hp_delta, null) === null) warnings.push(`hp_delta "${i.hp_delta}" não é um número. A vida não mudou.`);
     else if (int(i.hp_delta, 0)) {
-      const n = int(i.hp_delta, 0); hero.hp = clamp(hero.hp + n, 0, hero.hpMax); visible.push('Vida ' + (n > 0 ? '+' : '−') + Math.abs(n));
+      const n = int(i.hp_delta, 0), antes = hero.hp; hero.hp = clamp(hero.hp + n, 0, hero.hpMax); hurt += Math.max(0, antes - hero.hp); visible.push('Vida ' + (n > 0 ? '+' : '−') + Math.abs(n));
     }
     for (const k of ['add_items', 'remove_items']) if (arr(i[k]).length > 10) warnings.push(`${k}: só os 10 primeiros foram aplicados.`);
     arr(i.add_items).slice(0, 10).forEach(x => { x = str(x).slice(0, 80); if (!x) return;
@@ -215,7 +215,7 @@ const Engine = (() => {
       else if (nm) { if (d.npcs.length >= LIMITS.npcs) warnings.push(`Já existem ${LIMITS.npcs} NPCs. Remova algum antes de criar "${nm}".`); else { n = { id: S.nextId++, name: nm, want: '', view: '', note: '' }; d.npcs.push(n); } }
       if (n) applyNpc(S, n, q, opts, warnings);
     }
-    applyModules(S, i, opts, visible, warnings, completed, orders);
+    hurt += applyModules(S, i, opts, visible, warnings, completed, orders);
     return done();
   }
   // NPC: a nota, o desejo e o olhar podem mudar, mas o que valia antes vira lembrança; lembranças só crescem.
@@ -302,7 +302,8 @@ const Engine = (() => {
     const h = S.hero, R = rulesOf(S);
     const fact = t => engineFact(S, t), tooLong = (t, what) => { if (t.length <= MOD_LIMITS.textMax) return false;
       warnings.push(`${what} passou de ${MOD_LIMITS.textMax} caracteres e não foi aplicado. Reescreva mais curto.`); return true; };
-    if (isObj(i.wound)) addWound(S, i.wound, visible, warnings);
+    let hurt = 0; // vida que um ferimento a mais tirou
+    if (isObj(i.wound)) { const antes = h.hp; addWound(S, i.wound, visible, warnings); hurt = antes - h.hp; }
     arr(i.heal_wounds).forEach(x => { const k = h.wounds.findIndex(w => w.id === toId(x)); if (k >= 0) visible.push('Curou: ' + h.wounds.splice(k, 1)[0].name); else warnings.push(`Não existe ferimento ${x}.`); });
     if (i.rest === true) rest(S, visible, completed, orders);
     if (isObj(i.xp)) { if (R.progression !== 'levels') warnings.push('Esta campanha não usa XP.'); else gainXp(S, clamp(int(i.xp.amount, 1), 1, 3), visible); }
@@ -339,6 +340,7 @@ const Engine = (() => {
         else if (h.abilities.some(x => sameName(x.name, nm))) warnings.push(`A habilidade "${nm}" já existe.`);
         else { h.abilities.push({ id: S.nextId++, name: nm, effect: str(a.effect).slice(0, 200), cost: clamp(int(a.cost, 1), 1, 3), used: false }); visible.push('Habilidade: ' + nm); } });
     }
+    return hurt;
   }
 
   /* ---------- teste com risco declarado ---------- */
@@ -352,21 +354,21 @@ const Engine = (() => {
     const c = ((HARM_TABLE[out] || {})[RISKS[risk] ? risk : 'risky'] || {})[harm];
     return c ? { kind: c[0], n: c[1] } : { kind: 'complication' };
   }
-  const canPush = (S, e) => !!S.rules && !e.last && !e.pushed && e.out !== 'full' && !(isD20(S) && e.risk === 'controlled') && S.hero.det > 0 && !S.hero.dead;
-  // Um grau acima: falha crítica vira falha comum (o fato dela continua valendo); falha vira custo; custo vira sucesso.
-  const pushedGrade = e => e.crit === 'fail' ? { out: 'fail', crit: null } : { out: e.out === 'fail' ? 'cost' : 'full', crit: null };
-  const gradeBefore = e => ({ out: e.pushed, crit: e.wasCritFail ? 'fail' : null });
+  const canPush = (S, e) => !!S.rules && !e.last && !e.pushed && e.out !== 'full' && e.crit !== 'fail' && !(isD20(S) && e.risk === 'controlled') && S.hero.det > 0 && !S.hero.dead;
+  // Um grau acima: falha vira custo; custo vira sucesso. Falha crítica não tem Determinação (D44).
+  const pushedGrade = e => ({ out: e.out === 'fail' ? 'cost' : 'full', crit: null });
+  const gradeBefore = e => ({ out: e.pushed, crit: null });
   function pushCheck(S, e) {
     if (!canPush(S, e)) return false;
-    S.hero.det--; e.pushed = e.out; if (e.crit === 'fail') e.wasCritFail = true;
+    S.hero.det--; e.pushed = e.out;
     const g = pushedGrade(e); e.out = g.out; if (isD20(S)) e.crit = g.crit;
     return true;
   }
   function applyCheck(S, e) {
-    const c = consequenceOf(e.risk, e.out, e.harm), visible = [], warnings = [], completed = [], orders = [], h = S.hero;
-    const done = (kind, text) => ({ kind, text, visible, warnings, completed, orders });
+    const c = consequenceOf(e.risk, e.out, e.harm), visible = [], warnings = [], completed = [], orders = [], h = S.hero, hp = h.hp;
+    const done = (kind, text) => ({ kind, text, visible, warnings, completed, orders, hurt: Math.max(0, hp - h.hp) });
     const what = str(e.consequence);
-    if (e.crit === 'fail' || e.wasCritFail) engineFact(S, `Falha crítica de ${h.name}${what ? ': ' + what.slice(0, MOD_LIMITS.textMax) : ''}`);
+    if (e.crit === 'fail') engineFact(S, `Falha crítica de ${h.name}${what ? ': ' + what.slice(0, MOD_LIMITS.textMax) : ''}`);
     if (!c) return done('none', 'Sucesso pleno: nenhuma consequência.');
     if (c.kind === 'hp') { const n = Math.min(c.n, h.hp); h.hp -= n; visible.push('Vida −' + c.n); return done('hp', `O herói perdeu ${c.n} de vida${what ? ': ' + what : ''}.`); }
     if (c.kind === 'wound') { const before = h.wounds.length; addWound(S, { name: e.wound || what || 'Ferimento', stat: STATS.includes(e.wound_stat) ? e.wound_stat : STATS.includes(e.attr) ? e.attr : 'Corpo', grave: c.n }, visible, warnings);
@@ -395,7 +397,7 @@ const Engine = (() => {
     if (res === 'sequel') h.pendingSequel = true;
     if (res === 'loss') h.pendingLoss = true;
     engineFact(S, `Última chance de ${h.name}: ${LAST_TXT[res].toLowerCase()}`);
-    return { total, out, res, text: LAST_TXT[res], healed: by === 'hp' && res !== 'death' ? 1 : 0 };
+    return { total, out, res, text: LAST_TXT[res] };
   }
   const LAST_ORDER = { escape: 'O herói escapa por pouco, com 1 de vida. Narre como.', sequel: 'O herói sobrevive com 1 de vida, mas com sequela: aplique agora update_state.sequel com o atributo e o motivo.',
     loss: 'O herói não morre, mas sofre uma perda grave (um aliado, algo precioso, a liberdade). Narre e registre com update_state.grave_loss.',
@@ -702,10 +704,9 @@ ${diaryBlock(S)}`;
   const SESSION_GAP = 3 * 3600e3, NOTE_MAX = 200;
   const newSession = (now, { system } = {}) => ({ v: 1, start: now, last: now, system: system === 'd20' ? 'd20' : '', turns: 0, errors: 0, rolls: {}, det: 0, hpLost: 0, score: null, note: '' });
   // lastTurn guarda o que a última jogada somou, para o Desfazer tirar (o dado volta para a fila e seria contado de novo).
-  function recordTurn(rec, { entries, hpBefore, hpAfter, now, id }) {
-    // A última chance devolve 1 de vida: soma de volta, senão a vida perdida sai menor.
-    const back = entries.reduce((n, e) => n + (e.healed || 0), 0);
-    const t = rec.lastTurn = { id, rolls: {}, det: 0, hpLost: Math.max(0, hpBefore - hpAfter + back) };
+  // hurt: a vida que o dano tirou na jogada. Cura e última chance não abatem.
+  function recordTurn(rec, { entries, hurt, now, id }) {
+    const t = rec.lastTurn = { id, rolls: {}, det: 0, hpLost: hurt || 0 };
     for (const e of entries) { if (e.kind !== 'roll' || !e.out) continue;
       const k = (e.last ? 'last' : Object.hasOwn(RISKS, e.risk) ? e.risk : 'risky') + ':' + outLabel(e);
       t.rolls[k] = (t.rolls[k] || 0) + 1; if (e.pushed) t.det++; }

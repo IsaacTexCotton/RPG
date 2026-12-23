@@ -25,7 +25,7 @@ Com "Eu mesmo toco para rolar os dados" ligado, a rolagem espera o toque do joga
 1. O mestre declara o risco e a consequência antes do dado. Os dois aparecem no cartão do teste.
 2. Risco desesperado: o jogo para e o jogador escolhe entre **Rolar 2d6** e **Mudar de ideia**. Mudar de ideia desfaz a jogada e devolve a ação para a caixa de texto. Sem resposta em 2 minutos, a jogada também é desfeita.
 3. O código aplica a consequência declarada; o mestre não consegue esquecer ou suavizar a falha.
-4. Depois do dado, se o resultado não for sucesso pleno, o jogador pode gastar 1 Determinação para subir um nível (ou aceitar; sem toque em 90 s, aceita). Nunca na última chance.
+4. Depois do dado, se o resultado não for sucesso pleno, o jogador pode gastar 1 Determinação para subir um nível (ou aceitar; sem toque em 90 s, aceita). Nunca na última chance nem numa falha crítica.
 
 | Risco | Na falha | No sucesso com custo |
 |---|---|---|
@@ -64,14 +64,14 @@ Sem Dificuldade declarada, vale Normal.
 20 natural sobe um grau; 1 natural desce um.
 
 - **Toque:** o cartão mostra Dificuldade, risco e consequência e espera o toque em **Rolar d20** (ligado de fábrica; sem toque em 90 s, rola sozinho; no desesperado, sem resposta em 2 minutos, a jogada é desfeita).
-- **Determinação:** só no arriscado e no desesperado; sobe um grau, nunca acima de sucesso pleno. Numa falha crítica ela vira falha comum: a consequência e o fato no diário continuam os mesmos, e o cartão avisa isso antes do toque.
+- **Determinação:** só no arriscado e no desesperado; sobe um grau, nunca acima de sucesso pleno. Numa falha crítica não é oferecida (D44).
 - **Luta:** cada ataque é um teste; a consequência declarada é a resposta do inimigo. O mestre conta o progresso num relógio (fraco 2, forte 4, chefe 6; 1 no sucesso ou no custo, 2 no crítico, nada na falha).
 - **Última chance:** d20 sem bônus e sem Determinação. 17 ou mais usa a coluna "10+" da letalidade, 9 a 16 a "7 a 9", 8 ou menos a "6 ou menos".
 - **Oráculo:** d20. 1 a 7 não; 8 a 13 sim, mas com complicação; 14 a 20 sim.
 - **Dados soltos:** d20 por padrão; pedido de d6 vira d20.
 
 ## Registro da sessão
-Por fora da campanha, o jogo conta jogadas, testes por risco e resultado, Determinação gasta, vida perdida e erros. No menu, "Como foi a sessão" pede uma nota de 1 a 5 e uma frase (opcional) e copia um relatório, sem história, nomes ou segredos. Jogada desfeita ou interrompida não conta. A vida perdida é a diferença entre o começo e o fim da jogada, mais o que a última chance devolveu; uma cura na mesma jogada do dano abate. Sem servidor, as contagens esperam na página aberta e entram quando ele volta; se a página fechar antes, se perdem. Depois de 3 horas parado, ou ao trocar entre campanha 2d6 e d20, começa outra sessão; a anterior fica guardada.
+Por fora da campanha, o jogo conta jogadas, testes por risco e resultado, Determinação gasta, vida perdida e erros. No menu, "Como foi a sessão" pede uma nota de 1 a 5 e uma frase (opcional) e copia um relatório, sem história, nomes ou segredos. Jogada desfeita ou interrompida não conta. A vida perdida é a soma do dano sofrido; cura e última chance não abatem. Sem servidor, as contagens esperam na página aberta e entram quando ele volta; se a página fechar antes, se perdem. Depois de 3 horas parado, ou ao trocar entre campanha 2d6 e d20, começa outra sessão; a anterior fica guardada.
 
 ## Módulos (escolhidos na Sessão Zero)
 

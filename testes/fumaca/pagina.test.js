@@ -90,16 +90,15 @@ const pips = P => P.$$('.pip.on').length;
   P2.w.eval("S.diceQueue=[{sides:20,value:1}]");
   await ateOCartao(P2, 'DESESPERADO pulo');
   click(P2, btn(P2, '#log-col', 'Rolar d20'));
-  await until(() => btn(P2, '#log-col', 'Gastar 1 Determinação'), 8000, 'oferta');
-  confere(P2.$('.roll .out').textContent === 'Falha crítica' && btn(P2, '#log-col', 'Gastar 1 Determinação').textContent === 'Gastar 1 Determinação: falha', 'na falha crítica o botão promete falha comum');
-  confere(P2.$('.roll').textContent.includes('a consequência e o registro no diário continuam'), 'o cartão avisa o que a Determinação não desfaz');
-  click(P2, btn(P2, '#log-col', 'Gastar 1 Determinação'));
-  await until(() => !busy(P2), 8000, 'fim');
-  confere(P2.$('.roll .note').textContent.includes('era falha crítica') && P2.$('#diary').textContent.includes('Falha crítica de'), 'a falha crítica fica registrada no diário');
+  await until(() => !busy(P2) || btn(P2, '#log-col', 'Gastar 1 Determinação'), 8000, 'fim');
+  confere(P2.$('.roll .out').textContent === 'Falha crítica' && !btn(P2, '#log-col', 'Gastar 1 Determinação') && !busy(P2), 'na falha crítica não há oferta de Determinação');
+  confere(P2.$('#diary').textContent.includes('Falha crítica de'), 'a falha crítica fica registrada no diário');
 
   // Ferramentas em d20: dado solto, oráculo e o que o mestre pode mandar
   const solto = await ferramenta(P2, 'toolDice', { sides: 6, count: 2 });
   confere(P2.S().log.at(-1).text.startsWith('2d20:') && solto.dados.length === 2, 'pedido de d6 vira d20');
+  confere(solto.lados === 20 && /d6.*d20|d20.*d6/.test(solto.aviso || ''), 'o mestre é avisado de que o dado trocado vai de 1 a 20');
+  confere(!('aviso' in await ferramenta(P2, 'toolDice', { sides: 100, count: 1 })), 'sem troca, sem aviso');
   const esquema = sistema => P2.w.eval(`(() => { const era = S.system; S.system = ${JSON.stringify(sistema)}; const t = toolsFor('turn', {}); S.system = era;
     return JSON.stringify(t.filter(x => x.name === 'roll_check' || x.name === 'roll_dice').map(x => [x.description, x.inputSchema])); })()`);
   confere(esquema('d20').includes('"difficulty"') && !esquema('d20').includes('2d6'), 'em d20 o mestre declara a Dificuldade');
@@ -260,6 +259,16 @@ const pips = P => P.$$('.pip.on').length;
   await jogar(P, 'MORTE');
   await until(() => registro(P).turns === 4, 5000, 'jogada da última chance');
   confere(P.S().hero.hp === 1 && registro(P).hpLost === perdida + 2, 'a vida perdida conta o que a última chance devolveu');
+  // Banco que não responde nem dá erro: a tela abre assim mesmo e a fila não fica presa
+  P.w.eval("window.__nunca = () => new Promise(() => {}); ctx.db.doc = p => p.includes('/registro') ? { get: window.__nunca, set: window.__nunca, collection: () => ({ doc: () => ({ set: window.__nunca }) }) } : window.__docDeSempre(p);");
+  click(P, P.$('#b-menu')); click(P, btn(P, '#menu-box', 'Como foi a sessão'));
+  await until(() => P.$('#session-report'), 15000, 'relatório com o banco travado');
+  confere(true, 'com o banco travado, "Como foi a sessão" abre');
+  click(P, btn(P, '#menu-box', 'Voltar')); click(P, btn(P, '#menu-box', 'Fechar'));
+  P.w.eval('__volta()');
+  await jogar(P, 'Eu rastejo até a porta.');
+  await until(() => registro(P).turns === 5, 15000, 'contagem depois do banco travado');
+  confere(true, 'quando o banco volta, a contagem segue');
   confere(P.erros.length === 0, 'sem erros na página' + (P.erros.length ? ': ' + P.erros.join(' | ') : ''));
   P.w.close();
   console.log(`fumaça: ${checagens} checagens, ` + (falhas ? falhas + ' falha(s)' : 'tudo certo'));
