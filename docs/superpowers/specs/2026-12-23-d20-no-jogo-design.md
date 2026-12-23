@@ -1,73 +1,59 @@
-# d20 no jogo, etapa A: trocar o dado (desenho)
+# d20 no jogo, etapa 1: trocar o dado (desenho)
 
-Situação: **esperando a aprovação do Isaac**. Nada disto está programado.
+Situação: **base aceita pelo Isaac em 23/12/2026** (Dificuldade Normal 10, tocar para rolar em todo teste, primeira
+sessão sem barra de vida do inimigo, inimigo sem dado próprio). Nada programado. As etapas seguintes e o registro de
+sessões estão em `2026-12-23-d20-planejamento-inicial.md`.
 
 ## Para que serve
 
-O Isaac jogar a primeira sessão real já em d20. O d20 é o dado que lhe dá prazer de jogar.
+O Isaac jogar a primeira sessão real já em d20.
 
-- **Dá certo se:** uma campanha nova joga uma sessão inteira em d20, sem nenhum d6 na tela.
-- **Não é agora:** combate com ficha de inimigo (etapa B), classes, companheiro, itens, Reserva nova.
+- **Dá certo se:** uma campanha nova joga uma sessão inteira em d20, sem nenhum d6 na tela, e sobra um registro dela.
+- **Não é agora:** ficha de inimigo, classes, ofícios, escala até o cósmico, itens, Reserva nova.
 - **Seria fracasso:** virar outra rodada de ajustes em simulação antes de alguém jogar.
 
 ## Caminhos considerados
 
-| Caminho | Ganha | Custa | Escolha |
-|---|---|---|---|
-| A. Só trocar o dado | d20 no jogo com pouca mudança | luta com pouca tática | **agora** |
-| B. d20 com combate | luta com mais corpo | sistema novo no jogo | depois do A, em etapas |
-| Levar o estudo inteiro | tudo | muito trabalho antes de jogar | não |
-
-Escolha do Isaac: A primeiro, como base, e o B em cima, em etapas, jogando entre elas e sem afinar decimais.
+Trocar só o dado (escolhido, primeiro); d20 com combate (depois, em etapas); levar o estudo inteiro (não: muito
+trabalho antes de jogar).
 
 ## O teste em d20
 
-- d20 + atributo contra uma Dificuldade: **Fácil 7, Normal 12, Difícil 17, Extremo 22**. O mestre declara Dificuldade,
-  risco e consequência antes do dado, e o cartão mostra tudo.
-- Atributos: os quatro de hoje. Um vale **+4**, outro **+2**, os outros 0 (melhorias levam até +5). *(proposta)*
-- Graus: falha crítica (10 ou mais abaixo), falha, sucesso, sucesso crítico (10 ou mais acima). 20 natural sobe um
-  grau; 1 natural desce um.
-- Risco arriscado ou desesperado: passar por menos de 5 é **sucesso com custo** (como na D31).
-- Determinação: só nesses dois riscos, sobe um grau, nunca acima de sucesso. Máximo 3, 2 ou 1, como hoje.
-
-**Você vai falhar mais do que hoje.** No melhor atributo, em Normal: cerca de 1 em 3, contra 1 em 6 no 2d6.
-São os números do estudo; se incomodar no jogo, a Dificuldade Normal é o botão a girar.
-
-## Inimigo é um relógio
-
-- O mestre cria o relógio do inimigo: fraco 2 partes, forte 4, chefe 6. *(proposta)*
-- **O código enche**, não o mestre: sucesso ou sucesso com custo, 1 parte; sucesso crítico, 2.
-- Relógio cheio, inimigo vencido. O descanso não mexe nesses relógios.
-- Atacar é um teste como os outros: a consequência declarada é a resposta do inimigo.
+- d20 + atributo contra uma Dificuldade: **Fácil 5, Normal 10, Difícil 15, Extremo 20**. A tabela fica num lugar só,
+  separada por nível, com só o nível 1 preenchido.
+- O mestre declara Dificuldade, risco e consequência. O cartão mostra tudo **antes** e espera o toque (ligado de
+  fábrica em campanha d20). No desesperado, o jogador pode mudar de ideia.
+- Atributos: os quatro de hoje. Um vale +4, outro +2, os outros 0; melhorias levam até +5.
+- Graus: falha crítica (10 ou mais abaixo), falha, sucesso com custo (só arriscado e desesperado, passar por menos
+  de 5), sucesso, sucesso crítico (10 ou mais acima). 20 natural sobe um grau; 1 natural desce um.
+- Falha crítica aplica a consequência e grava um fato. Sucesso crítico: o mestre dá um benefício a mais na narração.
+- Determinação: só em arriscado ou desesperado, sobe um grau, nunca acima de sucesso. Máximos como hoje.
+- Vida, dano, ferimentos (−1), poderes, progressão, missões e segredos ficam como estão.
 
 ## O que troca de dado
 
 | Hoje | Em campanha d20 |
 |---|---|
-| Última chance em 2d6 | d20 sem bônus: 17+ melhor, 9 a 16 meio, 8 ou menos pior |
+| Última chance em 2d6 | d20 sem bônus: 17+ melhor, 9 a 16 meio, 8 ou menos pior (provisório; difere da D32) |
 | Oráculo em d6 | d20: 1 a 7 não, 8 a 13 sim com complicação, 14 a 20 sim |
 | Dados soltos, d6 por padrão | d20 por padrão; o mestre não rola d6 |
 
-## O que fica como está
+## Luta
 
-Vida (6, ou 4 na brutal) e dano 1 ou 2: em proporção é quase o Tier 1 do estudo (1 golpe em 6, contra 5 em 29).
-Também ficam ferimentos *(proposta; é a decisão 7 do plano)*, poderes, progressão, missões, diário e segredos.
+Cada ataque é um teste; a consequência declarada é a resposta do inimigo. O mestre conta o progresso num relógio
+comum (provisório, até a etapa 2). O prompt deixa claro que atacar de novo não é repetir o mesmo teste.
+
+## Registro da sessão
+
+Um documento por sessão, fora da campanha. O código conta testes por risco e resultado, Determinação, vida perdida e
+erros; o jogador dá nota de 1 a 5 e uma frase opcional; um botão copia o relatório, sem história, nomes ou segredos.
 
 ## Campanhas salvas
 
 - Só campanha **nova** é d20 (marca `system: 'd20'`). Sem a marca, segue em 2d6. O save continua `v: 2`.
-- Cuidado: a página publicada hoje apaga do diário toda rolagem com um dado só e não guarda a marca dos relógios
-  de inimigo. Ao publicar, fechar as abas antigas em todos os aparelhos.
-
-## Depois do A, um passo por sessão jogada
-
-1. **B1:** um inimigo com Defesa, Vida e dano. Como no estudo, uma rolagem por ataque e dano fixo.
-2. **B2:** vários inimigos.
-3. **B3:** habilidades e Reserva.
-
-Nessas etapas o teste é jogar; simulação só para pegar quebra grande. Isso muda a D21 e a ordem da tarefa 8g.
+- A página publicada hoje apaga do diário toda rolagem com um dado só. Ao publicar, fechar as abas antigas.
 
 ## Como se prova
 
-Testes de unidade para cada regra acima, escritos antes; fumaça e e2e com o caminho d20; os testes do 2d6 seguem
-passando. Publicar só com o ok do Isaac.
+Testes de unidade para cada regra, escritos antes; fumaça e e2e com o caminho d20; os testes do 2d6 seguem passando.
+Publicar só com o ok do Isaac.

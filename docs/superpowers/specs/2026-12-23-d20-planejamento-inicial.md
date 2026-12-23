@@ -1,6 +1,6 @@
 # d20 no jogo: planejamento inicial
 
-Situação: **proposta, esperando o Isaac**. Nada programado. Junta dois estudos de subagentes (etapas e registro de
+Situação: **base aceita pelo Isaac em 23/12/2026**. Nada programado. Junta dois estudos de subagentes (etapas e registro de
 sessões) e a revisão deles. Corrige o desenho `2026-12-23-d20-no-jogo-design.md` onde os dois discordarem.
 
 ## Etapas
@@ -21,7 +21,7 @@ sessões) e a revisão deles. Corrige o desenho `2026-12-23-d20-no-jogo-design.m
 - O relatório não leva história, nomes, mundo, ações nem segredos.
 - Depois, se fizer falta: marcas sobre o mestre e tempo de resposta.
 
-## Perguntas em aberto (com recomendação)
+## Perguntas, respondidas: o Isaac aceitou as quatro recomendações
 1. Dificuldade Normal 12 (falha 35 a 55 em 100) ou 10 (25 a 45)? Hoje é 17 a 42. **Recomendado: 10** (Fácil 5,
    Difícil 15, Extremo 20).
 2. Tocar para rolar em todo teste? **Recomendado: sim.**
@@ -54,3 +54,5 @@ análise.
 
 O que isso muda: a etapa 1 pode ser enxuta, mas já precisa nascer com Tier, mesmo que só o Tier 1 apareça. Vida 6 e
 atributo até +5 não têm para onde crescer. O estudo d20 já cobre os Tiers 1 a 10; ofício não aparece em lugar nenhum.
+
+Escala até o cósmico, classes, poderes e ofícios: planejamento à parte, em outra conversa.
