@@ -1,37 +1,32 @@
 # d20 no jogo: continuar
 
-Atualizada em 2026-12-23. Branch `claude/wonderful-heisenberg-r6g79s`, commit `60cce02` (antes desta ficha). Base: `main` `a376d11`.
+Atualizada em 2026-12-23. Branch `claude/wonderful-heisenberg-r6g79s`, commit `bb73e8f` (antes desta ficha). Base: `main` `a376d11`.
 
 ## Estado conferido
-- A etapa 1 está programada (7 tarefas do plano) e revisada por um agente independente. Os 4 achados sérios foram corrigidos.
-- Rodado em `60cce02`, duas vezes seguidas: `test:unit` 84 passaram; `test:fumaca` 69 checagens; `test:e2e` 79 checagens (celular e PC, Claude simulado).
+- Etapa 1 programada e revisada por um agente independente; os 4 achados sérios corrigidos.
+- Depois da revisão, por decisão do Isaac: sem Determinação na falha crítica (D44) e três falhas pequenas corrigidas
+  (vida perdida, banco do registro travado, aviso do dado trocado). Essas mudanças não passaram por revisão independente.
+- Rodado em `bb73e8f` com `npm test`: unidade 85, fumaça 72 checagens, e2e 79 checagens (celular e PC, Claude simulado).
 - **Não publicado.** Não testado na plataforma real nem com o mestre de verdade.
-- A página publicada continua 2d6. Campanha já começada segue em 2d6.
 
 ## Ler, nesta ordem
-1. `docs/decisoes.md` (D43) e `docs/regras.md`, seção "Campanha em d20"
-2. `docs/superpowers/specs/2026-12-23-d20-no-jogo-design.md` só se precisar do porquê
+1. `docs/decisoes.md` (D43 e D44) e `docs/regras.md`, seção "Campanha em d20"
+2. `docs/superpowers/specs/2026-12-23-d20-planejamento-inicial.md`, o que o Isaac quer jogar
 
 ## Próxima tarefa
-Ouvir o Isaac sobre as pendências abaixo. Se ele mandar publicar (`/publicar`): antes, fechar abas antigas do jogo;
-depois, 5 jogadas de teste com toque no celular. Pronto: o d20 aparece no cartão com a Dificuldade, e "Como foi a
-sessão" mostra a contagem certa depois de recarregar (conferir a partir da 2ª jogada: contagem, nota e frase).
+Publicar quando o Isaac pedir (`/publicar`): antes, fechar abas antigas do jogo; depois, 5 jogadas com toque no
+celular. Pronto: o cartão mostra a Dificuldade, e "Como foi a sessão" mostra a contagem certa depois de recarregar.
 
 ## Depois
-- Primeira sessão de verdade em d20; ajustar pelo relatório.
+- Jogar uma ou duas sessões antes de mexer nos números do crítico.
 - Barra de vida do inimigo.
-- Etapas seguintes: `docs/superpowers/specs/2026-12-23-d20-planejamento-inicial.md`.
 
 ## Não tocar
 - `docs/nucleo-d20/` (outra frente).
 - O caminho 2d6: campanha sem `system` joga como antes.
-- O `CLAUDE.md`, sem o Isaac aprovar.
 
 ## Pendências com o Isaac
-- Determinação na falha crítica gasta o ponto e não muda dano nem o fato no diário (hoje só avisa). Escolher: não
-  oferecer; tirar o fato do diário; reduzir a consequência; ou deixar assim.
-- Chances que incomodam: arriscado, Normal, atributo +4 dá 25% de sucesso crítico; Extremo com +0 dá 50% de falha crítica.
-- Atualizar a linha do `CLAUDE.md` que ainda diz que o d20 no motor é a tarefa 8g, sem data.
-- O cartão rola sozinho depois de 90 s sem toque (já era assim).
-- Pendências pequenas da revisão: banco que trava sem responder congela o registro até recarregar; `roll_dice` não
-  explica ao mestre a troca de d6 por d20; cura na mesma jogada abate da "vida perdida".
+- Escala até o cósmico, classes, poderes e ofícios: conversa à parte.
+- Achado não corrigido (já existe na versão publicada): a plataforma corta uma ferramenta em 150 s, e duas esperas
+  seguidas (rolar, 90 s; Determinação, 90 s) podem passar disso se o jogador demorar nas duas.
+- A campanha exportada leva os segredos do mestre em texto aberto (C6 do `plano.md`): o Isaac deixou para depois.
