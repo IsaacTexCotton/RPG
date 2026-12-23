@@ -3,14 +3,20 @@
 Atualizada em 2026-12-23. Branch `claude/clever-rubin-ujjx6b`, criada da `main` no commit `a376d11` (merge do PR 11, plano 1).
 
 ## Estado conferido
-- O plano 2 da 8d2 está escrito e **esperando a aprovação do Isaac**: `docs/superpowers/plans/2026-12-23-d20-companheiro-dupla.md`. Nada dele foi programado, e os testes escritos nele não foram rodados (só conferi que são Python válido).
+- O plano 2 da 8d2 está escrito, mas **não aprovado**: o Isaac pediu mudanças (abaixo): `docs/superpowers/plans/2026-12-23-d20-companheiro-dupla.md`. Nada dele foi programado, e os testes escritos nele não foram rodados (só conferi que são Python válido).
 - Rodado agora: `npm run test:unit` passou; `python3 regras.py` 83/83.
 - Não rodados agora (nenhum `.py` mudou): `tarefa3.py`, `tarefa4.py`, `tarefa2.py`, `atributos.py`, `pe_altos.py`, `capangas.py` e o fluxo do GitHub.
 - Os números da dupla citados no plano vêm de um script descartável, fora do repositório (companheiro que só ataca, sem classe). Quem vale é a medição das tarefas 3 e 4 do plano.
 
 ## Próxima tarefa
-Com o plano aprovado, executar a tarefa 1 dele (dupla no motor). Pronto é: os testes novos do bloco "Dupla" passam em `regras.py` e `tarefa3.py`, `tarefa4.py` e `atributos.py` (semente 18) dão as mesmas saídas de antes.
-- Sem aprovação: ajustar o plano com o que o Isaac pedir.
+Fechar com o Isaac o "bot" (companheiro e inimigos) e reescrever o plano 2. Pronto é: o desenho atualizado e o plano novo aprovados por ele.
+Respostas dele aos 8 valores do plano (23/12/2026):
+1. A ficha do companheiro pode ser variada.
+3. Cura e escudo no aliado dependem da classe e da habilidade que a pessoa tem.
+4. Sistema simples; quanto mais inteligente, melhor o bot (não confirmado: entendi que vale para inimigos e companheiro).
+5. Cada um tem a sua iniciativa; o herói não é o foco do mundo.
+7. Os três temperamentos são simples demais (muda o desenho aprovado).
+2, 6 e 8 (2 habilidades, capanga grátis, orçamento da dupla): não entendeu; explicados na conversa, sem resposta ainda.
 
 ## Depois
 - Tarefas 2 a 5 do plano 2 (temperamentos, medição do orçamento da dupla, provas, texto da revisão 26).
@@ -25,7 +31,7 @@ Com o plano aprovado, executar a tarefa 1 dele (dupla no motor). Pronto é: os t
 - Folgas pequenas, a não piorar: Vigor no Tier 4 contra 1 elite 1 abaixo + 2 capangas (0,2 a 0,3 ponto de 95%); menor ganho da Força nos Tiers 5 a 10, +1,6 (mínimo 1,5).
 
 ## Pendências com o Isaac
-- Aprovar o plano 2, em especial os 8 valores propostos: ficha do companheiro, as 2 habilidades, cura e escudo no aliado, alvo sorteado, iniciativa, capanga grátis, temperamentos e a forma do orçamento da dupla.
+- O bot: inteligência e personalidade (ver Próxima tarefa), e os itens 2, 6 e 8 do plano.
 - Força 4 no Tier 10 ficou +6 (ele tinha aprovado +5 primeiro; com +5 o ponto somava 1,4 a 1,5). Pode voltar, se ele quiser.
 - Suposições da rev. 24 que ele pode rever: armadura e proteção não somam na Resistência a Controle; inimigos não usam a proteção; dois efeitos contra o mesmo tipo não somam.
 - O que fazer com as campanhas já começadas no 2d6 (antes da 8i). Ferimentos no d20.
