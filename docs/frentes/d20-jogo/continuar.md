@@ -32,3 +32,7 @@ e os testes de antes passando.
 - Aprovar o plano e mandar programar.
 - Escala até o cósmico, classes, poderes e ofícios: conversa à parte (notas no fim do planejamento inicial).
 - O que ele gosta e o que o irrita numa mesa, e quanto dura uma sessão: perguntas ainda não feitas.
+- Pergunta sem resposta: quando era ferreiro, o que fazia na mesa e qual era a parte boa?
+- A outra sessão ("Retomar núcleo-d20") está parada esperando: "Reescrevo o plano 2 com essa proposta?" (companheiro).
+  Recomendação daqui: não agora. As pendências dela estão em `docs/nucleo-d20/continuar.md`, na branch dela.
+- A campanha exportada leva os segredos do mestre em texto aberto (C6 do `plano.md`, ainda por fazer).
