@@ -22,10 +22,13 @@ O que é realista para o Isaac: **personalidade e vontade**, além de um **níve
 as ações do jogador com o companheiro.
 Aproveitar: o jogo 2d6 já guarda, por NPC, nota, desejo, olhar sobre o herói e lembranças (D17; `docs/regras.md`).
 
-Pergunta feita, ainda sem resposta: o que a afinidade muda? (só a história; história e atitude na luta, sem bônus de
-número, que é a sugestão; ou também bônus de número). Proposto: o número fica no código; o mestre propõe e o código aplica.
-Os dados seguem no código, e a escolha do companheiro na luta precisa poder ser simulada, senão o orçamento de encontros
-deixa de valer.
+A afinidade muda **a história e a atitude na luta**, sem bônus de número (decidido pelo Isaac).
+
+Resumo do companheiro apresentado, à espera de correção. São propostas minhas, ainda sem aprovação:
+- O código escolhe a ação (classe, personalidade, vontade e afinidade) e rola; o mestre narra e dá a voz. Dá para simular.
+- Afinidade em três níveis (baixa, neutra, alta); o mestre sugere subir ou descer, o código aplica.
+- Alta: arrisca-se pelo herói. Baixa: cuida de si primeiro e pode ir embora (entre lutas, não no meio).
+- Um companheiro por vez. Cai e pode morrer pela mesma regra de queda do herói.
 
 Proposta apresentada (classes, ainda sem aprovação):
 - Quatro classes: Atacante, Guardião, Curandeiro e Controlador (o módulo troca os nomes). O suporte é o Curandeiro.
@@ -44,7 +47,7 @@ Proposta apresentada (classes, ainda sem aprovação):
 - Não criar módulo de obra existente. Foco: mundo cósmico (Tiers 6 a 10), jogo solo.
 
 ## Pendências com o Isaac
-- A pergunta sobre a afinidade e a proposta de classes acima.
+- O resumo do companheiro e a proposta de classes acima.
 - Suposições da rev. 24 que ele pode rever: armadura e proteção não somam na Resistência a Controle; inimigos não usam a proteção; dois efeitos contra o mesmo tipo não somam.
 - O que fazer com as campanhas já começadas no 2d6 (decisão 6; antes da 8i). Ferimentos no d20 (decisão 7).
 - Herdadas, sem conferir no claude.ai: atualizar o documento "Núcleo d20 coringa" (está na revisão 17); o documento "Módulo Hunter x Hunter" foi criado por engano (perguntar se pode apagar e mover a seção "Configuração de campanha" para o núcleo).
