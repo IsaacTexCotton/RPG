@@ -46,3 +46,11 @@ dele se aproveitam regras e números, não os programas.
 ## Risco que já existe
 A campanha exportada leva os segredos do mestre em texto aberto (tarefa C6 do `plano.md`). Não usar esse arquivo para
 análise.
+
+## O que o Isaac quer jogar (em construção)
+- Começar fraco e terminar em nível cósmico, planetário (inimigos com a velocidade da luz). Escala muito boa.
+- Muitas classes, com poderes diversos, criativos e gostosos de usar.
+- Não só combate. Exemplo: já jogou de ferreiro, e o ofício tinha muita coisa dentro.
+
+O que isso muda: a etapa 1 pode ser enxuta, mas já precisa nascer com Tier, mesmo que só o Tier 1 apareça. Vida 6 e
+atributo até +5 não têm para onde crescer. O estudo d20 já cobre os Tiers 1 a 10; ofício não aparece em lugar nenhum.
