@@ -176,11 +176,20 @@ with regras(dano_automatico=True):
 - Consumes: o candidato vencedor da Task 4.
 - Produces: `REG['dano_automatico'] == True`; `pontos(...)` com a mesma assinatura de hoje.
 
+**Regras aprovadas depois da Task 4 (D38, o Isaac):**
+- `LIMITE_CAPANGA_1 = 24`: numa luta sem inimigo forte, mais de 24 capangas 1 Tier abaixo → `pontos` devolve None.
+- `CAPANGA_2_COM_FORTE = 0`. `LIMITE_CAPANGA_2` segue o da medição.
+- Se "o 1º capanga não conta" vencer, ele entra em `pontos` por um global `CAPANGA_LIVRE` (desconta o que mais soma, como `soma` em `capangas.py` faz hoje) e sai de `soma`; `capangas.py` passa a trocar o global.
+
+**Antes do Step 1, nesta ordem:**
+- [ ] **Step 0a: políticas.** Com o dano automático ligado: quando o único inimigo vivo é o capanga que vai cair, o herói só usa o ataque básico; a contagem de "3 ou mais vivos" da Área ignora o capanga que vai cair de graça. Teste em `regras.py` primeiro.
+- [ ] **Step 0b: medir de novo.** `LIMITE_CAPANGA_1`, `CAPANGA_2_COM_FORTE = 0` e `CAPANGA_LIVRE` (desligado) em `turnos.py`, `regras.py` primeiro. Rode `capangas.py` nas sementes 18, 1 e 2: a tabela dos Steps 1 a 3 é a vencedora desta rodada. Se nenhum candidato ficar sem ERRO nas três, **pare** e mostre as células.
+
 - [ ] **Step 1: Reescreva em `regras.py`** as linhas do orçamento que dependem de capanga (tabela, ¾ e ½, regras 2, 6, 7 e 8) com os valores vencedores; se "o 1º não conta" venceu, uma linha para isso.
 - [ ] **Step 2:** `python3 regras.py`. Esperado: FALHA nas linhas mudadas.
 - [ ] **Step 3: Mude `turnos.py`** (valores e `REG['dano_automatico']=True`). `python3 regras.py` passa.
 - [ ] **Step 4: Refaça as entradas do `tarefa3.py`:** `RECEITAS` e `TOPO` com composições novas para os mesmos rótulos de dificuldade (o `assert` da seção C confere os pontos). Os critérios ficam como estão.
-- [ ] **Step 5:** antes, ajuste as políticas: quando o único inimigo vivo é o capanga que vai cair, o herói não gasta energia nele (ataque básico). Depois `tarefa3.py`, `tarefa2.py`, `atributos.py`, `pe_altos.py`, `tarefa4.py`, sementes 18, 1 e 2.
+- [ ] **Step 5:** `tarefa3.py`, `tarefa2.py`, `atributos.py`, `pe_altos.py`, `tarefa4.py`, sementes 18, 1 e 2.
   Alguns critérios são contraprovas de uma regra antiga (limite sem Área, hordas, "6 capangas deixariam de ser Fácil") e podem perder o sentido. **Pare antes de trocar ou tirar qualquer um:** mostre ao Isaac o critério, o número medido e a regra que mudou.
 - [ ] **Step 6: Commit** — "Núcleo d20: orçamento refeito com dano automático"
 
