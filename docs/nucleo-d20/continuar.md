@@ -37,6 +37,8 @@ evoluções**. (O "5" foi engano dele.)
 Pergunta dele: o ideal seria uma classe por atributo? Recomendei que sim; **falta confirmar**:
 Vigor (Guerreiro), Agilidade (Batedor), Mente (Estudioso), Presença (Líder). Atacante, Guardião, Curandeiro e Controlador
 viram variantes. A Agilidade segue sem ser atributo de ataque (D29): o Batedor ataca com um dos outros três.
+Ele perguntou por que não há Força (hoje está dentro do Vigor). Opções dadas: manter (sugestão), renomear Vigor para
+Força, ou um 5º atributo com papel próprio (5 classes base; refaz as medições).
 Ordem proposta, ainda sem aprovação: primeiro a estrutura e as bases; depois variantes e evoluções, uma base por vez.
 
 ## Depois
