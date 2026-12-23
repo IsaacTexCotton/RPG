@@ -96,6 +96,16 @@ CENAS = {'Normal: 1 padrão (10 pts)': ('Normal', [('padrao', 0, 1)]),
 def monta(t, comp): return [criatura(t - a, p) for p, a, n in comp for _ in range(n)]
 def faixa_ok(v, nome):
     lo, hi = FAIXAS[nome]; return lo - TOL <= v < hi + TOL
+N_BORDA = 100000   # D39: célula a até 1 ponto de um limite é medida de novo (com 2000 lutas reprovava por sorteio)
+def mede_borda(v, ped, t, a, comp):
+    """Perto do limite, mede de novo com N_BORDA lutas e semente própria, sem mexer na sequência de sorteio do resto."""
+    if faixa_ok(v - 1, ped) == faixa_ok(v + 1, ped): return v
+    estado = random.getstate()
+    random.seed(zlib.crc32(repr((SEMENTE, 'borda', t, a, comp)).encode()))
+    novo_v = vit_grupo(lambda: heroi_ref(t, ataque=a), lambda: monta(t, comp), N_BORDA)[0]
+    random.setstate(estado)
+    print(f"      T{t}, ataque {a}: {v:.1f}% perto do limite; com {N_BORDA} lutas, {novo_v:.2f}%")
+    return novo_v
 fora = []; rods = {}
 for cena, (ped, comp) in CENAS.items():
     print(f"  {cena}")
@@ -104,6 +114,7 @@ for cena, (ped, comp) in CENAS.items():
         for t in (4, 6, 8, 10):
             v, r, s = vit_grupo(lambda: heroi_ref(t, ataque=a), lambda: monta(t, comp), 2000)
             rods[(cena, a, t)] = r
+            v = mede_borda(v, ped, t, a, comp)
             ok = faixa_ok(v, ped)
             if not ok: fora.append((cena, nome, t, v))
             cel.append(f"T{t}: {v:5.1f}% {r:4.1f}r{'' if ok else '!'}")

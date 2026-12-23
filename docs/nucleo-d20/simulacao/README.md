@@ -8,7 +8,7 @@ python3 regras.py    # confere as regras do orçamento e as garantias do motor, 
 python3 risco.py     # rev. 23: risco antes do dado e Determinação, medição exata, sem sorteio (5 critérios, menos de 1 s)
 python3 tarefa4.py   # rev. 24: lutas por descanso, itens, poções, herói atrás, começo do herói, proteção contra um tipo e última chance (7 critérios, cerca de 100 s com 4 núcleos)
 python3 atributos.py # rev. 22 e 8d2: papéis dos atributos, custo crescente e Força (14 critérios, cerca de 2 min e meio com 4 núcleos)
-python3 tarefa3.py   # rev. 21, refeito na rev. 22: criaturas, papéis, orçamento de ameaça, multidões, chefe, Controle em grupo, herói sem Área, herói com tudo no teto e hordas (19 critérios, cerca de 40 segundos com 4 núcleos)
+python3 tarefa3.py   # rev. 21, refeito na rev. 22: criaturas, papéis, orçamento de ameaça, multidões, chefe, Controle em grupo, herói sem Área, herói com tudo no teto e hordas (18 critérios, cerca de 40 segundos com 4 núcleos)
 python3 capangas.py  # 8d2: pontos do capanga com dano automático (2 critérios, cerca de 6 min com 4 núcleos)
 python3 tarefa2.py   # rev. 19: Controle, cura, Esgotamento, Assinatura, empilhamento de bônus (21 critérios, cerca de 30 s)
 python3 tarefa1.py   # rev. 18: escudo, avanço de Tier, Potência 1, calibragem (14 critérios, passa ou falha)
