@@ -16,7 +16,9 @@ Respostas dele aos 8 valores do plano (23/12/2026):
 4. Sistema simples; quanto mais inteligente, melhor o bot (não confirmado: entendi que vale para inimigos e companheiro).
 5. Cada um tem a sua iniciativa; o herói não é o foco do mundo.
 7. Os três temperamentos são simples demais (muda o desenho aprovado).
-2, 6 e 8 (2 habilidades, capanga grátis, orçamento da dupla): não entendeu; explicados na conversa, sem resposta ainda.
+2. As habilidades dependem de uma reserva do personagem (estamina, mana, poder divino...), só as necessárias. Proposta feita, sem resposta: Estamina, Mana e Vontade, pela classe, com os mesmos números de hoje.
+6. Perguntou o porquê e a origem do capanga grátis. Respondido (D36 e a tabela do desenho); falta ele dizer se mantém.
+8. Orçamento da dupla: "faça o melhor" (a forma fica com o Claude; os números saem da medição).
 
 ## Depois
 - Tarefas 2 a 5 do plano 2 (temperamentos, medição do orçamento da dupla, provas, texto da revisão 26).
@@ -31,7 +33,7 @@ Respostas dele aos 8 valores do plano (23/12/2026):
 - Folgas pequenas, a não piorar: Vigor no Tier 4 contra 1 elite 1 abaixo + 2 capangas (0,2 a 0,3 ponto de 95%); menor ganho da Força nos Tiers 5 a 10, +1,6 (mínimo 1,5).
 
 ## Pendências com o Isaac
-- O bot: inteligência e personalidade (ver Próxima tarefa), e os itens 2, 6 e 8 do plano.
+- O bot (inteligência + 3 traços), os nomes das reservas e manter ou não o capanga grátis (ver Próxima tarefa).
 - Força 4 no Tier 10 ficou +6 (ele tinha aprovado +5 primeiro; com +5 o ponto somava 1,4 a 1,5). Pode voltar, se ele quiser.
 - Suposições da rev. 24 que ele pode rever: armadura e proteção não somam na Resistência a Controle; inimigos não usam a proteção; dois efeitos contra o mesmo tipo não somam.
 - O que fazer com as campanhas já começadas no 2d6 (antes da 8i). Ferimentos no d20.
