@@ -1,5 +1,8 @@
 # Plano 2 de 3 da tarefa 8d2: companheiro, temperamento e orçamento da dupla
 
+> **Não executar: o Isaac não aprovou esta versão (23/12/2026). Vai ser reescrita.** O que ele disse está em
+> `docs/nucleo-d20/continuar.md`. O capanga grátis, usado aqui, foi retirado (D42).
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Pôr o companheiro nas simulações do d20, medir um orçamento de ameaça para a dupla e escrever a revisão 26 do núcleo.

@@ -1,6 +1,6 @@
 # Núcleo d20: Força, classes base e companheiro (tarefa 8d2), desenho
 
-Situação: **aprovado pelo Isaac em 23/12/2026**. O plano 1 de 3 (Força e dano automático) está feito; o companheiro e as classes não foram programados. Onde está **(proposta)**, a ideia foi minha e ele aprovou
+Situação: **aprovado pelo Isaac em 23/12/2026**. O plano 1 de 3 (Força) está feito; o dano automático contra capangas foi feito e depois retirado (D42); o companheiro e as classes não foram programados. Onde está **(proposta)**, a ideia foi minha e ele aprovou
 junto com o desenho.
 
 ## Para que serve
@@ -19,7 +19,7 @@ Cada jogador escolhe como joga sem ficar mais fraco por isso, anda com um compan
 5. Classes base que dão origem a variantes, com evoluções.
 6. A Força é o quinto atributo (D35), com a tabela de dano dos Tiers 6 a 10.
 7. O Líder comanda; curar é coisa de variante e de habilidade.
-8. Depois da pesquisa de sistemas (23/12/2026): dano automático contra capangas, companheiro com ficha menor e limite para
+8. Depois da pesquisa de sistemas (23/12/2026): dano automático contra capangas (retirado depois, D42), companheiro com ficha menor e limite para
    a afinidade, novo poder do Estudioso e variantes em 3 degraus. Os detalhes marcados como **(proposta)** são meus.
 
 ## Caminhos considerados
@@ -31,7 +31,7 @@ Cada jogador escolhe como joga sem ficar mais fraco por isso, anda com um compan
 | Companheiro | age sozinho; aceita ordens; o jogador controla | age sozinho (Isaac) |
 | Quem escolhe a ação dele | o mestre (mais solto, não dá para medir); o código, por regras | o código **(proposta)** |
 | Equilíbrio entre escolhas | teto por Tier com troca de dano por acerto; os tetos de hoje | os tetos de hoje |
-| Dinâmica da luta | dado que soma no ataque a cada rodada; dano automático em capangas | dano automático (Isaac) |
+| Dinâmica da luta | dado que soma no ataque a cada rodada; dano automático em capangas | nenhum dos dois (o dano automático foi retirado, D42) |
 | Herói de apoio | duas ações por turno; falha parcial no Controle; a equipe | falha parcial no Estudioso e a equipe |
 
 ## Atributos
@@ -69,22 +69,10 @@ O que a Força muda no resto:
   (decisão do Isaac em 23/12/2026, D37). É uma régua, não uma ficha que o jogador monta.
 - A regra 7 do orçamento (tudo no teto) e o custo crescente são medidos de novo.
 
-## Capangas: dano automático
+## Capangas: sem dano automático
 
-No fim do turno do herói, **1 capanga cai** sem rolagem nem custo. É um só por rodada para a dupla, e o jogador escolhe
-qual **(proposta)**. Só o lado do herói tem isso.
-
-Teste de partida (script descartável, sem companheiro, Tiers 6, 8 e 10; 1 padrão + 2 capangas, faixa de 50% a 75%):
-
-| Herói | Hoje | Com dano automático |
-|---|---|---|
-| Atacante | 64% a 66% | 76% a 77% |
-| Só defesa | 35% a 39% | 60% a 67% |
-| Só cura | 51% a 52% | 81% a 82% |
-| Só Controle | 24% a 28% | 40% a 47% |
-
-Sem Área, contra 6 capangas: de 25% para 84%. Os pontos do capanga no orçamento **têm de ser medidos de novo**, e as
-regras 6 e 8 do orçamento (limite de capangas sem Área e hordas) são revistas.
+O desenho tinha 1 capanga caindo por rodada sem rolagem. Foi medido e escrito na revisão 25 e **retirado pelo Isaac em
+23/12/2026** (D42): capanga só cai com acerto.
 
 ## Classes base
 
@@ -147,7 +135,7 @@ Em `docs/nucleo-d20/simulacao/`, com as verificações novas em `regras.py` prim
 
 1. Cada ponto de Força acima de 2 vale na luta, sem passar de +1 no ataque, nos Tiers 6 a 10, medido na média de 6 lutas
    diferentes (contra uma só ficha o ganho vem em degraus, D37); valores dos Tiers 1 a 5 achados ou relatados como sem solução.
-2. O orçamento refeito com o dano automático (pontos do capanga e regras 6 e 8), para o herói só e para a dupla: quanto
+2. O orçamento para a dupla: quanto
    o companheiro pesa, e as faixas de Fácil, Normal e Difícil com a dupla (folga de 3 pontos).
 3. Heróis de defesa, cura e Controle, com companheiro, dentro das faixas (a prova do plano).
 4. Cada classe base, como herói e como companheiro, dentro das faixas.
@@ -158,7 +146,7 @@ Antes de juntar na `main`: o fluxo "Simulações do núcleo d20", com 11 semente
 
 ## Fica com quem executar
 
-- Os números que este desenho deixa em aberto (pontos do capanga, limite do Devotado, Força nos Tiers 1 a 5).
-- A ordem dentro da tarefa: Força; depois o dano automático e a dupla no orçamento; depois as classes; depois a afinidade.
-- Texto no `nucleo-d20.md` (rev. 25), checklist anti-quebra, `README.md` das simulações, `CHANGELOG.md`, `plano.md`, `decisoes.md` e `continuar.md`.
+- Os números que este desenho deixa em aberto (limite do Devotado, Força nos Tiers 1 a 5).
+- A ordem dentro da tarefa: Força; depois a dupla no orçamento; depois as classes; depois a afinidade.
+- Texto no `nucleo-d20.md` (rev. 25 em diante), checklist anti-quebra, `README.md` das simulações, `CHANGELOG.md`, `plano.md`, `decisoes.md` e `continuar.md`.
 - `app/`, `testes/` e `docs/regras.md` não mudam.

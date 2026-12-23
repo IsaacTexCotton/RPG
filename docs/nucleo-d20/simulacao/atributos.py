@@ -91,8 +91,8 @@ random.seed(SEMENTE * 1000 + 2)
 print("\n=== B) Heróis de referência pelo atributo de ataque: vitória e rodadas (2000 lutas por célula) ===")
 CENAS = {'Normal: 1 padrão (10 pts)': ('Normal', [('padrao', 0, 1)]),
          'Difícil: 1 chefe (13 pts)': ('Difícil', [('chefe', 0, 1)]),
-         'Difícil: 1 padrão + 2 capangas (10,5 pts)': ('Difícil', [('padrao', 0, 1), ('capanga', 0, 2)]),
-         'Normal: 1 elite 1 abaixo + 2 capangas (7,5 pts)': ('Normal', [('elite', 1, 1), ('capanga', 0, 2)])}
+         'Difícil: 1 padrão + 2 capangas (11,5 pts)': ('Difícil', [('padrao', 0, 1), ('capanga', 0, 2)]),
+         'Normal: 1 elite 1 abaixo + 2 capangas (8,5 pts)': ('Normal', [('elite', 1, 1), ('capanga', 0, 2)])}
 def monta(t, comp): return [criatura(t - a, p) for p, a, n in comp for _ in range(n)]
 def faixa_ok(v, nome):
     lo, hi = FAIXAS[nome]; return lo - TOL <= v < hi + TOL

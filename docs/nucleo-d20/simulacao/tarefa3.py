@@ -29,7 +29,6 @@ N = 1500
 TOL = 3            # 2 desvios com 1500 lutas perto de 50% = 2,6 pontos
 N_PRECISO = 6000   # rev. 22: lutas por célula nas contraprovas do limite de capangas e da ação extra do chefe, e no herói com tudo no teto
 N_CHEFE_CTRL = 24000   # a ação extra de Controle fica em 48,4% no Tier 4, perto do limite de 50%: com 6000 lutas reprovava por sorteio
-N_BORDA, MARGEM = 24000, 2   # D39: no C, célula a até 2 pontos de um limite é medida de novo com mais lutas (com 1500 reprovava por sorteio)
 TIERS = (1, 2, 3, 4, 5, 6, 7, 8, 9, 10)   # rev. 22 (revisão de 22/12): todos os Tiers
 IDX = {n: i for i, n in enumerate(NOMES)}
 
@@ -138,16 +137,6 @@ def mede_ef(lista):
     with Pool(os.cpu_count() or 1) as p: res = p.map(_job_ef, jobs, chunksize=1)
     return {(t, c, v): r for (t, c, v, n), r in zip(lista, res)}
 
-def mede_borda(res, celulas):
-    """celulas = (comp, t, faixa pedida). Se o julgamento muda com MARGEM pontos para cima ou para baixo, mede a célula de
-    novo com N_BORDA lutas (semente própria, de SEMENTE e da célula) e troca o valor em res. Devolve quantas mediu."""
-    perto = []
-    for c, t, ped in celulas:
-        v = res[(c, t, (0, 0))][0]
-        if julga(v - MARGEM, ped) != julga(v + MARGEM, ped): perto.append((c, t))
-    res.update(mede_lote(perto, n=N_BORDA, bloco='borda'))
-    return len(perto)
-
 def linha(comp, res, tiers):
     """Julga cada Tier. Nos Tiers 2 e 3 a regra do núcleo aceita um degrau mais fácil."""
     out = []; st = []
@@ -206,39 +195,31 @@ if __name__ == '__main__':
     print(f"\n=== C) Encontros montados pelo orçamento: cada dificuldade com 1, 2, 3 e 6 inimigos, e combinações no topo de cada faixa ===")
     RECEITAS = {
         'Fácil':   [(('padrao', 1, 1),), (('capanga', 0, 2),), (('capanga', 0, 3),), (('capanga', 0, 6),)],
-        'Normal':  [(('padrao', 0, 1),), (('padrao', 0, 1), ('capanga', 0, 1)), (('elite', 1, 1), ('capanga', 0, 2)),
-                    (('elite', 1, 1), ('capanga', 0, 3), ('capanga', 1, 2))],
+        'Normal':  [(('padrao', 0, 1),), (('elite', 1, 1), ('capanga', 0, 1)), (('elite', 1, 1), ('capanga', 0, 2)),
+                    (('padrao', 1, 1), ('capanga', 0, 3), ('capanga', 1, 2))],
         'Difícil': [(('chefe', 0, 1),), (('padrao', 1, 2),), (('padrao', 0, 1), ('capanga', 0, 2)),
                     (('padrao', 0, 1), ('capanga', 1, 5))],
     }
-    TOPO = {   # composições mistas perto do limite de cima de cada faixa (7, 10 e 13 pontos) e logo acima do Difícil.
-        # 8d2: o capanga passou a valer menos; as composições que desceram de faixa continuam no teste, no rótulo novo.
-        # As de muitos capangas (16 ou mais) guardam o furo que a primeira grade do capangas.py não via.
+    TOPO = {   # composições mistas perto do limite de cima de cada faixa (7, 10 e 13 pontos) e logo acima do Difícil
         'Fácil':   [(('capanga', 0, 7),), (('elite', 1, 1),), (('padrao', 1, 1), ('capanga', 0, 1)), (('capanga', 0, 7), ('capanga', 2, LIMITE_HORDA_2)),
-                    (('padrao', 1, 1), ('capanga', 1, 2)), (('capanga', 1, 14),), (('padrao', 1, 1), ('capanga', 2, LIMITE_CAPANGA_2)),
-                    (('elite', 1, 1), ('capanga', 2, LIMITE_CAPANGA_2)), (('elite', 1, 1), ('capanga', 0, 1))],
+                    (('padrao', 1, 1), ('capanga', 1, 2)), (('capanga', 1, 14),), (('padrao', 1, 1), ('capanga', 2, LIMITE_CAPANGA_2))],
         'Normal':  [(('capanga', 0, 10),), (('padrao', 1, 1), ('capanga', 0, 5)), (('elite', 1, 1), ('capanga', 0, 4)),
                     (('chefe', 1, 1),), (('chefe', 1, 1), ('capanga', 0, 2)), (('elite', 1, 1), ('capanga', 0, 3), ('capanga', 1, 1)),
-                    (('capanga', 1, 20),), (('padrao', 1, 1), ('capanga', 1, 8)),
-                    (('chefe', 1, 1), ('capanga', 2, LIMITE_CAPANGA_2)), (('capanga', 0, 13),), (('padrao', 0, 1), ('capanga', 2, LIMITE_CAPANGA_2)),
-                    (('chefe', 1, 1), ('capanga', 0, 4)), (('elite', 1, 1), ('capanga', 0, 3), ('capanga', 1, 3)),
-                    (('padrao', 1, 1), ('capanga', 0, 3), ('capanga', 1, 2))],
+                    (('capanga', 1, 20),), (('padrao', 1, 1), ('capanga', 1, 8)), (('elite', 1, 1), ('capanga', 2, LIMITE_CAPANGA_2)),
+                    (('chefe', 1, 1), ('capanga', 2, LIMITE_CAPANGA_2))],
         'Difícil': [(('elite', 0, 1),), (('padrao', 0, 1), ('capanga', 0, 4)), (('elite', 1, 1), ('padrao', 1, 1)),
-                    (('padrao', 1, 2), ('capanga', 0, 1)), (('elite', 1, 1), ('capanga', 0, 8)),
-                    (('padrao', 0, 1), ('capanga', 0, 5)), (('chefe', 0, 1), ('capanga', 0, 1)),
-                    (('elite', 0, 1), ('capanga', 2, LIMITE_CAPANGA_2)), (('chefe', 0, 1), ('capanga', 2, LIMITE_CAPANGA_2)),
-                    (('elite', 1, 1), ('padrao', 1, 1), ('capanga', 2, LIMITE_CAPANGA_2)), (('elite', 1, 1), ('padrao', 1, 1), ('capanga', 2, 1)),
-                    (('capanga', 0, 19),), (('elite', 1, 1), ('capanga', 0, 8), ('capanga', 1, 8))],
-        'Mortal':  [(('elite', 1, 2),), (('padrao', 0, 1), ('padrao', 1, 1)), (('elite', 1, 1), ('chefe', 1, 1)), (('padrao', 1, 3),),
-                    (('chefe', 1, 1), ('padrao', 1, 1)), (('capanga', 0, 21),), (('padrao', 1, 1), ('capanga', 0, 16)),
-                    (('elite', 1, 1), ('capanga', 0, 25)), (('chefe', 1, 1), ('capanga', 0, 13)),
-                    (('padrao', 0, 1), ('capanga', 0, 16)), (('chefe', 0, 1), ('capanga', 0, 4))],
+                    (('padrao', 1, 2), ('capanga', 0, 1)), (('capanga', 0, 13),), (('padrao', 0, 1), ('capanga', 2, LIMITE_CAPANGA_2)),
+                    (('elite', 1, 1), ('capanga', 0, 8)), (('chefe', 1, 1), ('capanga', 0, 4)),
+                    (('elite', 1, 1), ('capanga', 0, 3), ('capanga', 1, 3))],
+        'Mortal':  [(('padrao', 0, 1), ('capanga', 0, 5)), (('chefe', 0, 1), ('capanga', 0, 1)), (('elite', 1, 2),),
+                    (('padrao', 0, 1), ('padrao', 1, 1)), (('elite', 1, 1), ('chefe', 1, 1)), (('padrao', 1, 3),),
+                    (('chefe', 1, 1), ('padrao', 1, 1)), (('elite', 0, 1), ('capanga', 2, LIMITE_CAPANGA_2)),
+                    (('chefe', 0, 1), ('capanga', 2, LIMITE_CAPANGA_2)), (('elite', 1, 1), ('padrao', 1, 1), ('capanga', 2, LIMITE_CAPANGA_2)),
+                    (('elite', 1, 1), ('padrao', 1, 1), ('capanga', 2, 1))],
     }
     todas = [c for v in RECEITAS.values() for c in v] + [c for v in TOPO.values() for c in v]
     tc = (1, 4, 5, 6, 7, 8, 9, 10)
     res = mede_lote([(c, t) for c in todas for t in tc if valida(t, c)], bloco=3)
-    nb = mede_borda(res, [(c, t, dificuldade(pts(t, c))) for c in todas for t in tc if valida(t, c)])
-    print(f"  {nb} células a até {MARGEM} pontos de um limite medidas de novo com {N_BORDA} lutas")
     erros_c = []; seg_c = 0; tot_c = 0
     for titulo, grupo in (("receitas", RECEITAS), ("topo das faixas", TOPO)):
         print(f"  -- {titulo}")
@@ -294,7 +275,7 @@ if __name__ == '__main__':
         return L
     xd = {t: vit_grupo(lambda: heroi_ref(t), lambda: sem_desv(t), N)[0] for t in (4, 10)}
     print("  contraprova: 6 capangas SEM a desvantagem (Tiers 4/10): " + " ".join(f"{v:5.1f}" for v in xd.values()) + " -> a desvantagem é parte do papel")
-    T.ok(max(xd.values()) < FAIXAS['Fácil'][0] - TOL, f"sem a desvantagem, 6 capangas deixariam de ser Fácil ({max(xd.values()):.1f}%): a ficha do capanga diz que ele ataca com desvantagem")
+    T.ok(max(xd.values()) < 75, f"sem a desvantagem, 6 capangas deixariam de ser Fácil ({max(xd.values()):.1f}%): a ficha do capanga diz que ele ataca com desvantagem")
 
     # ------------------------------------------------------------- E) chefe e ação extra
     print(f"\n=== E) Chefe: ação extra no fim da rodada que não causa dano (escudo) ===")
@@ -362,7 +343,7 @@ if __name__ == '__main__':
     for dd, x in sorted(por.items()):
         print(f"  déficit {dd}: na faixa {x['ok']}, um degrau mais fácil {x['seguro']}, erro {x['ERRO']} (de {sum(x.values())})")
     tot = sum(sum(x.values()) for x in por.values()); ok = sum(x['ok'] for x in por.values()); err = sum(x['ERRO'] for x in por.values())
-    T.ok(ok >= 0.78 * tot and err <= 0.06 * tot, f"a regra do déficit acerta a faixa em {ok} de {tot} casos ({100 * ok / tot:.0f}%) e sai mais difícil que a tabela em {err} ({100 * err / tot:.0f}%; limite 6%)")
+    T.ok(ok >= 0.85 * tot and err <= 0.06 * tot, f"a regra do déficit acerta a faixa em {ok} de {tot} casos ({100 * ok / tot:.0f}%) e sai mais difícil que a tabela em {err} ({100 * err / tot:.0f}%; limite 6%)")
 
     # ------------------------------------------------------------- H) habilidade em Área (revisão de 22/12)
     print(f"\n=== H) Habilidade em Área: o orçamento supõe que a referência tem uma, que alcança todos os inimigos ===")
@@ -384,7 +365,7 @@ if __name__ == '__main__':
     fora = {descreve(c): [res_h[(c, t, 'sem')] for t in TA] for c in CONTRA}
     for k, xs in fora.items(): print(f"  contraprova sem Área, fora do limite: {k:32s} ({pts(10, [x for x in CONTRA if descreve(x) == k][0])} pts) | " + " ".join(f"T{t}:{v:5.1f}" for t, v in zip(TA, xs)))
     seis = fora[descreve((('capanga', 0, 6),))]
-    T.ok(max(seis) < FAIXAS['Fácil'][0] - TOL, f"sem Área, 6 capangas ({pts(10, (('capanga', 0, 6),)):g} pontos, Fácil para quem tem Área) saem de Fácil: o herói fica em {min(seis):.1f}% a {max(seis):.1f}%: por isso o limite")
+    T.ok(max(seis) < 50, f"sem Área, 6 capangas (6 pontos, Fácil para quem tem Área) deixam o herói em {min(seis):.1f}% a {max(seis):.1f}%: por isso o limite")
     erros_p1 = []
     for c in AREA + CONTRA:
         ped = dificuldade(pts(10, c)); xs = [res_h[(c, t, 'p1')] for t in TA]
@@ -400,7 +381,7 @@ if __name__ == '__main__':
             (('chefe', 1, 1), ('padrao', 1, 1)), (('chefe', 0, 1), ('capanga', 0, 2)), (('elite', 0, 1), ('capanga', 0, 2)),
             (('padrao', 1, 3),), (('padrao', 1, 1), ('capanga', 0, 5)), (('elite', 1, 1), ('capanga', 0, 4))]
     TT = (6, 8, 10)
-    res_t = mede_pol([(c, t, 'tudo') for c in TUDO for t in TT], n=N_PRECISO, bloco=9)   # N_PRECISO porque há célula perto do piso (1 padrão + 1 padrão 1 abaixo: 50,5% no Tier 10, semente 18)
+    res_t = mede_pol([(c, t, 'tudo') for c in TUDO for t in TT], n=N_PRECISO, bloco=9)   # 1 chefe 1 abaixo + 1 padrão 1 abaixo fica em 49% no Tier 8, perto do piso
     cont_t = {False: {'ok': 0, 'seguro': 0, 'ERRO': 0}, True: {'ok': 0, 'seguro': 0, 'ERRO': 0}}; erros_t = []
     for c in TUDO:
         inim_ = [(p, 10 - a) for p, a, n in c for _ in range(n)]
@@ -419,9 +400,8 @@ if __name__ == '__main__':
     HORDA = (('capanga', 0, 7), ('capanga', 2, 30))
     res_j = mede_lote([(HORDA, t) for t in (4, 7, 10)], bloco=10)
     xs = [res_j[(HORDA, t, (0, 0))][0] for t in (4, 7, 10)]
-    print(f"\n=== J) Horda só de capangas: 7 capangas + 30 capangas 2 abaixo (seriam 6 pontos, Fácil, sem o limite de {LIMITE_HORDA_2}) ===")
+    print(f"\n=== J) Horda só de capangas: 7 capangas + 30 capangas 2 abaixo (seriam 7 pontos, Fácil, sem o limite de {LIMITE_HORDA_2}) ===")
     print("  " + " ".join(f"T{t}:{v:5.1f}" for t, v in zip((4, 7, 10), xs)))
-    # Só informação (D39): com o dano automático a horda já nem sempre sai mais difícil que Fácil; o limite fica.
-    print(f"  sem o limite de {LIMITE_HORDA_2} capangas 2 abaixo, o herói vence de {min(xs):.1f}% a {max(xs):.1f}% (informação, não é critério)")
+    T.ok(min(xs) < 89, f"sem o limite de {LIMITE_HORDA_2} capangas 2 abaixo, a horda sairia mais difícil que Fácil ({min(xs):.1f}% a {max(xs):.1f}%): por isso o limite")
 
     T.fim()
