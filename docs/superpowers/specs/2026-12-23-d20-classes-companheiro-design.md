@@ -1,6 +1,7 @@
 # Núcleo d20: Força, classes base e companheiro (tarefa 8d2), desenho
 
-Situação: **à espera da aprovação do Isaac**. Nada foi programado. Onde está **(proposta)**, a ideia é minha e ainda não foi aprovada.
+Situação: **aprovado pelo Isaac em 23/12/2026**. Nada foi programado. Onde está **(proposta)**, a ideia foi minha e ele aprovou
+junto com o desenho.
 
 ## Para que serve
 
