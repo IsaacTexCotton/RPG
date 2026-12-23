@@ -22,12 +22,14 @@ function confere(ok, msg) {
   if (!ok || DETALHE) console.log((ok ? 'ok   ' : 'FALHA') + ' ' + (telaAtual ? '[' + telaAtual + '] ' : '') + msg);
   if (!ok) falhas++;
 }
-// A jogada acabou quando não há botão Parar nem "pensando". Se o jogo oferecer Determinação, aceita o resultado.
+// A jogada acabou quando não há botão Parar nem "pensando". Toca para rolar e, se o jogo oferecer Determinação, aceita o resultado.
 async function esperaParar(page) {
   await page.waitForTimeout(150);
   for (let i = 0; i < 400; i++) {
-    const aceitar = page.locator('#log-col button', { hasText: 'Aceitar' });
-    if (await aceitar.count()) await aceitar.first().click();
+    for (const texto of ['Rolar d20', 'Aceitar']) {
+      const b = page.locator('#log-col button', { hasText: texto });
+      if (await b.count()) await b.first().click();
+    }
     if (await page.evaluate(() => !document.querySelector('#b-stop:not(.hidden)') && !document.querySelector('.thinking'))) break;
     await page.waitForTimeout(50);
   }
@@ -72,11 +74,18 @@ const botaoMenu = (page, texto) => page.locator('#menu-box button', { hasText: t
     confere((await page.textContent('#sheet')).includes('Poço seco de Santa Rita'), 'local definido pelo mestre aparece na ficha');
     confere((await page.textContent('#sheet')).includes('facão'), 'itens do mestre aparecem na ficha');
 
-    // Jogada com teste, oráculo e dano
-    await jogar(page, 'Eu rastejo até a porta dos fundos da casa do prefeito.');
+    // Jogada com teste, oráculo e dano. O cartão espera o toque, já com a Dificuldade.
+    await page.fill('#input', 'Eu rastejo até a porta dos fundos da casa do prefeito.');
+    await page.click('#b-send');
+    const rolar = page.locator('#log-col button', { hasText: 'Rolar d20' });
+    await rolar.waitFor();
+    confere(await page.locator('.roll .dc').textContent() === 'Dificuldade Normal (10)' && await page.locator('.roll .die').count() === 0, 'o cartão mostra a Dificuldade antes do dado');
+    confere(await rolar.isVisible() && await rolar.evaluate(b => { const r = b.getBoundingClientRect(); return r.height >= 30 && r.right <= innerWidth; }), 'o botão de rolar cabe na tela e dá para tocar');
+    await page.screenshot({ path: path.join(SAIDA, tela.nome + '-toque.png') });
+    await esperaParar(page);
     confere(await page.locator('.roll').count() === 1, 'cartão de rolagem aparece');
     const dados1 = await page.$$eval('.roll .die', n => n.map(x => Number(x.textContent)));
-    confere(dados1.length === 2 && dados1.every(v => v >= 1 && v <= 6), 'dados entre 1 e 6');
+    confere(dados1.length === 1 && dados1.every(v => v >= 1 && v <= 20), 'um d20, entre 1 e 20');
     confere(await pips(page) === 4, 'vida cai de 6 para 4');
     confere((await page.textContent('#diary')).includes('Prefeito Valdemar'), 'NPC vai para o diário');
     confere((await page.textContent('#diary')).includes('Lembra: Viu o herói entrar pela porta dos fundos.'), 'lembrança do NPC aparece no diário');
@@ -109,12 +118,12 @@ const botaoMenu = (page, texto) => page.locator('#menu-box button', { hasText: t
     confere(await page.locator('#err:not(.hidden)').count() === 1, 'erro do mestre aparece');
     confere((await page.inputValue('#input')) === 'FALHA forçar a porta', 'texto da jogada volta para a caixa');
     confere(await page.locator('.roll').count() === 1, 'a jogada que falhou sai do registro');
-    await esperaSalvar(page, 'd.diceQueue.length===2');
+    await esperaSalvar(page, 'd.diceQueue.length===1');
     const fila = (await salvo(page)).diceQueue.map(x => x.value);
     await page.fill('#input', 'Entro pela porta dos fundos.');
     await page.click('#b-send'); await esperaParar(page);
     const dados2 = await page.$$eval('.roll .die', n => n.map(x => Number(x.textContent)));
-    confere(dados2.slice(-2).join() === fila.join(), 'refazer a jogada usa os mesmos dados já rolados (sem rolar de novo para escolher)');
+    confere(dados2.slice(-1).join() === fila.join(), 'refazer a jogada usa os mesmos dados já rolados (sem rolar de novo para escolher)');
     confere(await pips(page) === 2, 'vida cai de 4 para 2 na jogada refeita');
 
     // Resposta maliciosa do mestre vira texto

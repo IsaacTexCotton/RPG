@@ -163,6 +163,7 @@ textarea.field{min-height:76px;resize:vertical;font-family:var(--serif);font-siz
 .risk.risky{border-color:#8f7a35;color:var(--gold)}
 .risk.desperate{border-color:var(--blood);color:#f0a59d}
 .roll .cq{font-size:13px;color:var(--muted);margin-top:3px}
+.roll .dc{font-size:13px;color:var(--gold);margin-top:3px}
 .roll .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .roll .note{font-size:13px;color:var(--muted);margin-top:6px}
 .endbox{text-align:center;font-family:var(--serif);font-size:17px}
@@ -228,8 +229,8 @@ textarea.field{min-height:76px;resize:vertical;font-family:var(--serif);font-siz
         <textarea class="field" id="f-concept" placeholder="Ex.: radialista que voltou à cidade natal devendo explicações"></textarea>
 
         <div class="row2">
-          <div><label for="f-top">Ponto forte (+2)</label><select class="field" id="f-top"></select></div>
-          <div><label for="f-second">Segundo ponto (+1)</label><select class="field" id="f-second"></select></div>
+          <div><label for="f-top">Ponto forte (+4)</label><select class="field" id="f-top"></select></div>
+          <div><label for="f-second">Segundo ponto (+2)</label><select class="field" id="f-second"></select></div>
         </div>
         <p class="muted" id="f-stats-note" style="font-size:13px;margin:6px 0 0">Os outros dois atributos ficam em 0.</p>
 
@@ -274,7 +275,7 @@ textarea.field{min-height:76px;resize:vertical;font-family:var(--serif);font-siz
 'use strict';
 /* ====================== util ====================== */
 const $ = (s,r=document)=>r.querySelector(s);
-const {STATS, OUT_TXT, RISKS, clone, clamp} = Engine;
+const {STATS, RISKS, clone, clamp} = Engine;
 const TONES = ['Sombrio','Misterioso','Aventureiro','Leve e bem-humorado'];
 const PRESETS = [
   {label:'Fantasia sombria', kind:'sombria', genre:'Fantasia sombria: um reino pobre, estradas perigosas e uma magia que sempre cobra um preço.', tone:'Sombrio', name:'Ísis Vaz', concept:'mercenária que perdeu a companhia inteira numa emboscada e não sabe quem avisou o inimigo'},
@@ -500,7 +501,12 @@ async function exportGame(){
 
 /* ====================== ferramentas do mestre ====================== */
 function guard(tok){ if(tok.signal.aborted||!S) throw new Error('abortado'); }
-function doRoll(e){ e.dice=[Engine.drawDie(S,6,rnd),Engine.drawDie(S,6,rnd)]; e.total=e.dice[0]+e.dice[1]+e.mod; e.out=Engine.outcomeOf(e.total); e.pending=false; }
+// Última chance: quem diz o resultado é o motor (lastChance), aqui só caem os dados.
+function doRoll(e){
+  e.pending=false;
+  if(e.sides===20){ e.dice=[Engine.drawDie(S,20,rnd)]; if(!e.last) Object.assign(e,Engine.d20Check(e.dice[0],e.mod,e.dc,e.risk)); return; }
+  e.dice=[Engine.drawDie(S,6,rnd),Engine.drawDie(S,6,rnd)]; e.total=e.dice[0]+e.dice[1]+e.mod; e.out=Engine.outcomeOf(e.total);
+}
 const taps={};
 // Espera um toque no cartão do teste. Sem toque, vale a escolha padrão (def) depois de ms.
 function waitForTap(e,tok,ms,def){
@@ -518,6 +524,7 @@ async function toolRoll(i,tok){
   const attr=STATS.includes(i.attribute)?i.attribute:null, risk=RISKS[i.risk]?i.risk:'risky', harm=Engine.HARMS.includes(i.harm)?i.harm:'complication';
   const e={id:uid(),kind:'roll',attr:attr||'Sem atributo',reason:String(i.reason||'').slice(0,160),stakes:String(i.consequence||i.stakes||'').slice(0,160),risk,harm,
     clock:i.clock,item:String(i.item||'').slice(0,80),wound:String(i.wound||'').slice(0,60),wound_stat:STATS.includes(i.wound_stat)?i.wound_stat:null,mod:attr?Engine.statOf(S,attr):0,pending:false};
+  if(Engine.isD20(S)) Object.assign(e,{sides:20,difficulty:Engine.difficultyKey(i.difficulty),dc:Engine.difficultyOf(i.difficulty)});
   // Risco desesperado: o jogo para e o jogador escolhe entre rolar e mudar de ideia.
   if(risk==='desperate'){ e.pending='choose'; pushEntry(e); const c=await waitForTap(e,tok,120000,'timeout'); guard(tok);
     if(c!=='roll'){ tok.changed=c; ac.abort(); throw new Error('abortado'); } }
@@ -527,8 +534,9 @@ async function toolRoll(i,tok){
   if(Engine.canPush(S,e)){ e.offer=true; upsert(e); const c=await waitForTap(e,tok,90000,'accept'); guard(tok); e.offer=false; if(c==='push') Engine.pushCheck(S,e); upsert(e); }
   const r=Engine.applyCheck(S,e); e.applied=r.text; upsert(e);
   if(r.visible.length) pushEntry({id:uid(),kind:'sys',text:r.visible.join(' · ')});
-  const out={dados:e.dice, modificador:e.mod, total:e.total, risco:RISKS[risk], resultado:OUT_TXT[e.out], consequencia_aplicada:r.text};
-  if(e.pushed) out.determinacao=`O jogador gastou 1 Determinação: o resultado era ${OUT_TXT[e.pushed]}.`;
+  const out={dados:e.dice, modificador:e.mod, total:e.total, risco:RISKS[risk], resultado:Engine.outLabel(e), consequencia_aplicada:r.text};
+  if(e.dc) out.dificuldade=`${Engine.DIFFICULTY_TXT[e.difficulty]} (${e.dc})`;
+  if(e.pushed) out.determinacao=`O jogador gastou 1 Determinação: o resultado era ${Engine.outLabel(Engine.gradeBefore(e))}.`;
   if(r.warnings.length) out.avisos=r.warnings;
   const ev=Engine.happened(r); if(ev) out.aconteceu=ev;
   await afterHarm(out,tok); renderSide(); return out;
@@ -536,24 +544,26 @@ async function toolRoll(i,tok){
 // Vida ou custo pessoal zerado: a última chance é rolada aqui, sem atributo e sem Determinação.
 async function afterHarm(out,tok){
   const by=Engine.downed(S); if(!by) return;
-  const e={id:uid(),kind:'roll',attr:'Última chance',last:true,reason:by==='hp'?'a vida chegou a 0':Engine.rulesOf(S).personalName+' chegou a 0',stakes:'2d6 sem atributo e sem Determinação',mod:0,pending:false};
+  const d20=Engine.isD20(S), dado=d20?'d20':'2d6';
+  const e={id:uid(),kind:'roll',attr:'Última chance',last:true,reason:by==='hp'?'a vida chegou a 0':Engine.rulesOf(S).personalName+' chegou a 0',stakes:dado+' sem atributo e sem Determinação',mod:0,pending:false};
+  if(d20) e.sides=20;
   if(S.settings.manual){ e.pending='tap'; pushEntry(e); await waitForTap(e,tok,90000,'roll'); guard(tok); }
-  doRoll(e); const r=Engine.lastChance(S,e.dice,by); e.lastText=r.text; showEntry(e);
+  doRoll(e); const r=Engine.lastChance(S,e.dice,by); e.total=r.total; e.out=r.out; e.lastText=r.text; showEntry(e);
   await keepDice();
-  out.ultima_chance=`${r.text} (2d6 = ${r.total}).`; out.aconteceu=[out.aconteceu,Engine.LAST_ORDER[r.res]].filter(Boolean).join(' ');
+  out.ultima_chance=`${r.text} (${dado} = ${r.total}).`; out.aconteceu=[out.aconteceu,Engine.LAST_ORDER[r.res]].filter(Boolean).join(' ');
 }
 async function toolDice(i,tok){
   guard(tok);
-  const count=clamp(parseInt(i.count)||1,1,10), sides=clamp(parseInt(i.sides)||6,2,100);
+  const count=clamp(parseInt(i.count)||1,1,10), sides=Engine.freeSides(S,clamp(parseInt(i.sides)||6,2,100));
   const dice=Array.from({length:count},()=>Engine.drawDie(S,sides,rnd)), sum=dice.reduce((a,b)=>a+b,0);
   pushEntry({id:uid(),kind:'dice',text:`${count}d${sides}${i.reason?' ('+String(i.reason).slice(0,100)+')':''}: [${dice.join(', ')}] = ${sum}`});
   await keepDice(); return {dados:dice, soma:sum};
 }
 async function toolOracle(i,tok){
   guard(tok);
-  const d=Engine.drawDie(S,6,rnd), r=d<=2?'não':d<=4?'sim, mas com complicação':'sim';
-  pushEntry({id:uid(),kind:'oracle',q:String(i.question||'').slice(0,200),d,r});
-  await keepDice(); return {d6:d, resposta:r};
+  const sides=Engine.oracleSides(S), d=Engine.drawDie(S,sides,rnd), r=Engine.oracleAnswer(S,d);
+  pushEntry({id:uid(),kind:'oracle',q:String(i.question||'').slice(0,200),sides,d,r});
+  await keepDice(); return {['d'+sides]:d, resposta:r};
 }
 async function toolUpdate(i,tok){
   guard(tok);
@@ -584,18 +594,23 @@ const num={type:'integer'}, txt={type:'string'}, nums=d=>({type:'array',items:nu
 const NPC={type:'object',properties:{id:{type:'integer',description:'Número de um NPC que já existe. Com name, renomeia.'},name:txt,want:{type:'string',description:'O que ele quer.'},view:{type:'string',description:'Como vê o herói.'},note:{type:'string',description:'Quem é. A nota anterior vira lembrança sozinha.'},
   remember:{type:'string',description:'O que ele viu, descobriu ou vai cobrar do herói (promessa, dívida, ofensa, favor), até 200 caracteres. Nunca é esquecido. Aparece no diário do jogador.'},
   merge_memories:{type:'array',items:{type:'integer'},description:'Números de lembranças antigas para juntar numa só, com o texto em remember. Use quando o NPC tiver 8 lembranças.'}}};
+// roll_check: o começo da descrição muda com o dado; o que o código faz com o risco é igual.
+const ROLL_RISK='Declare antes o risco e a consequência: o jogador vê os dois no cartão, e o código aplica o dano. Controlado: na falha, complicação ou 1 segmento de relógio. Arriscado: na falha, 1 de vida, ferimento leve, 2 segmentos ou perda de item; no custo, 1 segmento ou complicação. Desesperado: o jogador pode desistir antes do dado; na falha, 2 de vida, ferimento grave, 3 segmentos ou captura; no custo, 1 de vida, ferimento leve ou 2 segmentos. Chame antes de narrar o resultado e respeite o resultado final devolvido.';
+const ROLL_2D6='Rola 2d6 + atributo do herói (já com ferimentos) para uma ação arriscada. 10+ sucesso pleno, 7-9 sucesso com custo, 6 ou menos falha. '+ROLL_RISK;
+const ROLL_D20='Rola d20 + atributo do herói (já com ferimentos) contra a Dificuldade para uma ação arriscada. Alcançar a Dificuldade é sucesso; no arriscado e no desesperado, passar por menos de 5 é sucesso com custo; 10 ou mais acima é sucesso crítico, 10 ou mais abaixo é falha crítica. '+ROLL_RISK;
 const TOOL_DEFS=[
-  {name:'roll_check',run:toolRoll,description:'Rola 2d6 + atributo do herói (já com ferimentos) para uma ação arriscada. 10+ sucesso pleno, 7-9 sucesso com custo, 6 ou menos falha. Declare antes o risco e a consequência: o jogador vê os dois no cartão, e o código aplica o dano. Controlado: na falha, complicação ou 1 segmento de relógio. Arriscado: na falha, 1 de vida, ferimento leve, 2 segmentos ou perda de item; no custo, 1 segmento ou complicação. Desesperado: o jogador pode desistir antes do dado; na falha, 2 de vida, ferimento grave, 3 segmentos ou captura; no custo, 1 de vida, ferimento leve ou 2 segmentos. Chame antes de narrar o resultado e respeite o resultado final devolvido.',
-   inputSchema:{type:'object',properties:{attribute:{type:'string',enum:STATS},reason:{type:'string',description:'O que o herói tenta fazer.'},
+  {name:'roll_check',run:toolRoll,description:()=>Engine.isD20(S)?ROLL_D20:ROLL_2D6,
+   inputSchema:()=>{ const d20=Engine.isD20(S); return {type:'object',properties:{attribute:{type:'string',enum:STATS},reason:{type:'string',description:'O que o herói tenta fazer.'},
+     ...(d20?{difficulty:{type:'string',enum:Object.keys(Engine.DIFFICULTY[1]),description:'easy (Fácil 5), normal (Normal 10), hard (Difícil 15) ou extreme (Extremo 20), pela situação. O jogador vê no cartão.'}}:{}),
      risk:{type:'string',enum:Object.keys(RISKS),description:'controlled, risky ou desperate, pela situação.'},
      consequence:{type:'string',description:'O que acontece se falhar, em poucas palavras. Aparece para o jogador.'},
      harm:{type:'string',enum:Engine.HARMS,description:'Tipo de dano que o código aplica: complication, hp, wound, clock, item ou capture.'},
      clock:{type:'integer',description:'Com harm clock: número do relógio que avança.'},item:{type:'string',description:'Com harm item: item que o herói perde.'},
      wound:{type:'string',description:'Com harm wound: nome do ferimento.'},wound_stat:{type:'string',enum:STATS,description:'Com harm wound: atributo que o ferimento reduz. Padrão: o do teste.'}},
-     required:['attribute','reason','risk','consequence','harm']}},
+     required:['attribute','reason',...(d20?['difficulty']:[]),'risk','consequence','harm']}; }},
   {name:'use_power',run:toolPower,when:()=>Engine.rulesOf(S).power!=='none',description:'Usa um poder do herói e cobra o custo pelas regras desta campanha. Chame antes de narrar o efeito. Se voltar ok:false, o poder não funcionou.',
    inputSchema:{type:'object',properties:{ability:{type:'integer',description:'Número da habilidade (#).'},effect:{type:'string',description:'Só no poder livre: o efeito que o jogador descreveu.'},price:{type:'string',description:'Só no poder livre: o preço que você disse antes do teste.'}}}},
-  {name:'roll_dice',run:toolDice,description:'Rola dados soltos (dano, tabelas, quantidade).',
+  {name:'roll_dice',run:toolDice,description:()=>Engine.isD20(S)?'Rola dados soltos (tabelas, quantidade); o dano dos testes é do código. Esta campanha usa d20: pedido de d6 vira d20.':'Rola dados soltos (dano, tabelas, quantidade).',
    inputSchema:{type:'object',properties:{count:num,sides:num,reason:txt},required:['sides']}},
   {name:'ask_oracle',run:toolOracle,description:'Oráculo de sim/não para algo sobre o mundo que ainda não foi definido. Responde: não, sim mas com complicação, ou sim.',
    inputSchema:{type:'object',properties:{question:txt},required:['question']}},
@@ -625,7 +640,8 @@ const TOOL_DEFS=[
   {name:'fix_diary',ooc:true,run:toolFix,description:'Corrige o diário quando o jogador aponta um erro: renomear ou remover NPC, guardar ou remover fato, fechar fio. Não muda a história nem a ficha.',
    inputSchema:{type:'object',properties:{npc:NPC,remove_npc:num,fact:txt,remove_facts:nums('Números de fatos errados.'),close_threads:nums('Números de fios que já se resolveram.')}}}
 ];
-const toolsFor = (kind,tok)=>TOOL_DEFS.filter(t=>!!t.ooc===(kind==='ooc')&&(!t.when||t.when())).map(t=>({name:t.name,description:t.description,inputSchema:t.inputSchema,execute:i=>t.run(i||{},tok)}));
+const val = x=>typeof x==='function'?x():x;
+const toolsFor = (kind,tok)=>TOOL_DEFS.filter(t=>!!t.ooc===(kind==='ooc')&&(!t.when||t.when())).map(t=>({name:t.name,description:val(t.description),inputSchema:val(t.inputSchema),execute:i=>t.run(i||{},tok)}));
 
 /* ====================== renderização ====================== */
 function atBottom(){ const l=$('#log'); return l.scrollHeight-l.scrollTop-l.clientHeight<120; }
@@ -637,24 +653,26 @@ function buildEntry(e){
   else if(e.kind==='ooc'){ el=h('div',{class:'player ooc'},h('span',{class:'who',text:'Fora do personagem'}),e.text); }
   else if(e.kind==='oocgm'){ const body=h('div',{class:'body'}); fmtBlock(e.text,body); el=h('div',{class:'oocgm'},h('span',{class:'who',text:'Mestre, fora da história'}),body); }
   else if(e.kind==='sys'||e.kind==='dice'){ el=h('div',{class:'sys'},h('span',{text:e.text})); }
-  else if(e.kind==='oracle'){ el=h('div',{class:'oracle'},'Oráculo: ',e.q,' → ',h('b',{text:`${e.r} (d6: ${e.d})`})); }
+  else if(e.kind==='oracle'){ el=h('div',{class:'oracle'},'Oráculo: ',e.q,' → ',h('b',{text:`${e.r} (d${e.sides||6}: ${e.d})`})); }
   else if(e.kind==='roll'){
     el=h('div',{class:'roll'});
     el.append(h('div',{class:'rh'},h('b',{text:e.last?'Última chance':'Teste de '+e.attr}),e.reason?' — '+e.reason:'',RISKS[e.risk]?h('span',{class:'risk '+e.risk,text:'Risco: '+RISKS[e.risk]}):null));
     if(e.stakes) el.append(h('div',{class:'cq',text:(e.last||!e.risk?'':'Se falhar: ')+e.stakes}));
+    if(e.dc) el.append(h('div',{class:'dc',text:`Dificuldade ${Engine.DIFFICULTY_TXT[e.difficulty]||''} (${e.dc})`}));
+    const rolar=e.sides===20?'Rolar d20':'Rolar 2d6';
     if(e.pending==='choose'){
-      el.append(h('div',{class:'acts'},h('button',{class:'btn primary',onclick:()=>answer(e,'roll')},'Rolar 2d6'),h('button',{class:'btn',onclick:()=>answer(e,'change')},'Mudar de ideia')));
+      el.append(h('div',{class:'acts'},h('button',{class:'btn primary',onclick:()=>answer(e,'roll')},rolar),h('button',{class:'btn',onclick:()=>answer(e,'change')},'Mudar de ideia')));
     } else if(e.pending){
-      el.append(h('div',{class:'dice'},h('button',{class:'btn primary',onclick:()=>answer(e,'roll')},'Rolar 2d6')));
+      el.append(h('div',{class:'dice'},h('button',{class:'btn primary',onclick:()=>answer(e,'roll')},rolar)));
     } else {
       el.append(h('div',{class:'dice'},
-        h('span',{class:'die',text:e.dice[0]}),h('span',{class:'op',text:'+'}),h('span',{class:'die',text:e.dice[1]}),
+        e.dice.map((d,k)=>[k?h('span',{class:'op',text:'+'}):null,h('span',{class:'die',text:d})]).flat(),
         h('span',{class:'op',text:(e.mod>=0?'+':'−')+Math.abs(e.mod)}),h('span',{class:'op',text:'='}),h('span',{class:'total',text:e.total})));
-      el.append(h('span',{class:'out '+e.out,text:OUT_TXT[e.out]}));
+      el.append(h('span',{class:'out '+e.out,text:Engine.outLabel(e)}));
       if(e.offer) el.append(h('div',{class:'acts'},
-        h('button',{class:'btn primary',onclick:()=>answer(e,'push')},'Gastar 1 Determinação: '+OUT_TXT[e.out==='fail'?'cost':'full'].toLowerCase()),
+        h('button',{class:'btn primary',onclick:()=>answer(e,'push')},'Gastar 1 Determinação: '+Engine.outLabel(Engine.pushedGrade(e)).toLowerCase()),
         h('button',{class:'btn',onclick:()=>answer(e,'accept')},'Aceitar')));
-      if(e.pushed) el.append(h('div',{class:'note',text:'1 Determinação gasta. O resultado era '+OUT_TXT[e.pushed].toLowerCase()+'.'}));
+      if(e.pushed) el.append(h('div',{class:'note',text:'1 Determinação gasta. O resultado era '+Engine.outLabel(Engine.gradeBefore(e)).toLowerCase()+'.'}));
       if(e.lastText) el.append(h('div',{class:'note',text:e.lastText+'.'}));
     }
   }
@@ -865,11 +883,12 @@ function fillSetup(d){
 }
 async function startCampaign(){
   const f=collectSetup(), err=$('#setup-err'); err.classList.add('hidden');
-  const bad = !f.genre.trim()?'Descreva o mundo em uma frase.':!f.name.trim()?'Dê um nome ao personagem.':!f.concept.trim()?'Diga quem é o seu personagem.':f.top===f.second?'Escolha dois atributos diferentes para +2 e +1.':'';
+  const bad = !f.genre.trim()?'Descreva o mundo em uma frase.':!f.name.trim()?'Dê um nome ao personagem.':!f.concept.trim()?'Diga quem é o seu personagem.':f.top===f.second?'Escolha dois atributos diferentes para +4 e +2.':'';
   if(bad){ err.textContent=bad; err.classList.remove('hidden'); return; }
   if(locked()) return;
   if(!ctx.sample){ err.textContent='O mestre não está disponível aqui. Abra o jogo pelo claude.ai.'; err.classList.remove('hidden'); return; }
-  S=Engine.newCampaign({...f,genre:f.genre.trim(),name:f.name.trim(),concept:f.concept.trim(),title:f.title.trim(),limits:f.limits.trim(),rules:setupRules(),created:Date.now(),rev:highRev});
+  S=Engine.newCampaign({...f,genre:f.genre.trim(),name:f.name.trim(),concept:f.concept.trim(),title:f.title.trim(),limits:f.limits.trim(),rules:setupRules(),created:Date.now(),rev:highRev,system:'d20'});
+  S.settings.manual=true;   // em d20 o jogador toca para rolar, depois de ver Dificuldade, risco e consequência
   clearUndo(); showGame(); scheduleSave();
   await playTurn('open');
 }
@@ -890,8 +909,8 @@ function openAdvance(){
   const pick=h('div'), msg=h('p',{class:'muted small',role:'status'});
   let choice='stat';
   const radio=(v,label,extra)=>h('label',{class:'adv-pick'},h('input',{type:'radio',name:'adv',value:v,checked:v==='stat',onchange:()=>{ choice=v; }}),h('div',null,h('b',{text:label}),extra||null));
-  const st=statSelect(null,n=>hr.stats[n]<Engine.MOD_LIMITS.statMax);
-  pick.append(radio('stat','+1 em um atributo (máximo +3)',st));
+  const max=Engine.statMax(S), st=statSelect(null,n=>hr.stats[n]<max);
+  pick.append(radio('stat',`+1 em um atributo (máximo +${max})`,st));
   const nm=h('input',{class:'field',placeholder:'Nome'}), ef=h('input',{class:'field',placeholder:'O que ela faz',style:'margin-top:6px'}), co=h('select',{class:'field',style:'margin-top:6px'},[1,2,3].map(n=>h('option',{value:n},`Custo ${n}`)));
   const sug=h('div');
   const ask=h('button',{class:'btn',style:'margin-top:6px',disabled:!ctx.sample,onclick:async()=>{
@@ -952,9 +971,9 @@ function openNewHero(){
   const b=$('#dlg-box'); b.textContent='';
   const nm=h('input',{class:'field',autocomplete:'off'}), cc=h('textarea',{class:'field'}), top=statSelect(STATS[0]), sec=statSelect(STATS[1]);
   const q=['Quem ainda importa para ele?','O que ele teme perder?','O que ele quer no fim?'].map(p=>h('input',{class:'field',placeholder:p,style:'margin-top:6px'}));
-  const msg=h('p',{style:'color:#f0a59d;font-size:14px'});
+  const msg=h('p',{style:'color:#f0a59d;font-size:14px'}), [forte,outro]=Engine.isD20(S)?[4,2]:[2,1];
   b.append(h('h2',{id:'dlg-h',text:'Outro herói neste mundo'}),h('p',{class:'muted',text:'O diário, as pessoas, os relógios e os segredos continuam.'}),
-    ...field('Nome',nm),...field('Quem é',cc),h('div',{class:'row2'},h('div',null,...field('Ponto forte (+2)',top)),h('div',null,...field('Segundo ponto (+1)',sec))),
+    ...field('Nome',nm),...field('Quem é',cc),h('div',{class:'row2'},h('div',null,...field(`Ponto forte (+${forte})`,top)),h('div',null,...field(`Segundo ponto (+${outro})`,sec))),
     h('label',{text:'Por dentro (opcional)'}),...q,msg,
     h('div',{class:'stack'},h('button',{class:'btn primary',onclick:async()=>{
       if(!nm.value.trim()||!cc.value.trim()){ msg.textContent='Dê nome e diga quem é o herói.'; return; }
