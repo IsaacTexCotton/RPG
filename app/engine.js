@@ -48,6 +48,9 @@ const Engine = (() => {
     const hit = tests.find(([, re]) => re.test(t)); return hit ? hit[0] : 'heroica';
   }
   const statOf = (S, n) => S.hero.stats[n] - arr(S.hero.wounds).filter(w => w.stat === n).length;
+  // A marca system: 'd20' escolhe o dado da campanha. Sem ela, 2d6 (D43).
+  const isD20 = S => S.system === 'd20';
+  const statMax = S => isD20(S) ? 5 : MOD_LIMITS.statMax;
 
   const clone = o => JSON.parse(JSON.stringify(o));
   const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
@@ -70,6 +73,7 @@ const Engine = (() => {
   function migrate(raw) {
     const S = clone(raw), old = S.v !== 2;
     S.v = 2; S.rev = int(S.rev, 0); S.turn = int(S.turn, 0);
+    if (!isD20(S)) delete S.system;
     for (const k of ['title', 'genre', 'tone', 'limits', 'location', 'secrets']) S[k] = S[k] == null ? '' : String(S[k]);
     const h = S.hero = isObj(S.hero) ? S.hero : {};
     h.name = String(h.name ?? ''); h.concept = String(h.concept ?? ''); h.bond = String(h.bond ?? '');
@@ -86,7 +90,7 @@ const Engine = (() => {
     S.diary = { summary: String(d.summary ?? ''), facts: texts(d.facts), threads: texts(d.threads),
       npcs: arr(d.npcs).filter(n => isObj(n) && n.name).map(n => ({ id: id(n), name: String(n.name), want: String(n.want ?? ''), view: String(n.view ?? ''), note: String(n.note ?? ''),
       memory: arr(n.memory).filter(m => isObj(m) && m.text != null).map(m => ({ id: id(m), t: int(m.t, 0), text: String(m.text) })) })) };
-    S.log = arr(S.log).filter(e => isObj(e) && KINDS.includes(e.kind) && (e.kind !== 'roll' || (arr(e.dice).length === 2 && OUT_TXT[e.out]))).map((e, i) => {
+    S.log = arr(S.log).filter(e => isObj(e) && KINDS.includes(e.kind) && (e.kind !== 'roll' || (arr(e.dice).length === (e.sides === 20 ? 1 : 2) && OUT_TXT[e.out]))).map((e, i) => {
       if (!e.id) e.id = 'm' + i; else e.id = String(e.id);
       if (['gm', 'player', 'dice', 'sys', 'ooc', 'oocgm'].includes(e.kind)) e.text = String(e.text ?? '');
       return e; });
@@ -120,8 +124,8 @@ const Engine = (() => {
     h.debtClock = Number.isInteger(h.debtClock) ? h.debtClock : null;
     for (const k of ['dead', 'pendingSequel', 'pendingLoss']) h[k] = !!h[k];
   }
-  function heroFrom(f, rules) {
-    const stats = {}; stats[f.top] = 2; stats[f.second] = 1;
+  function heroFrom(f, rules, system) {
+    const d20 = system === 'd20', stats = {}; stats[f.top] = d20 ? 4 : 2; stats[f.second] = d20 ? 2 : 1;
     const L = LETHALITY[(rules || LEGACY).lethality];
     return { name: f.name, concept: f.concept, stats, hp: L.hp, hpMax: L.hp, items: [], bond: '' };
   }
@@ -129,13 +133,13 @@ const Engine = (() => {
   function newCampaign(f) {
     const rules = normRules(f.rules) || rulesFor('heroica');
     return migrate({ v: 2, rev: f.rev || 0, created: f.created || 0, title: f.title || 'Campanha sem nome', genre: f.genre, tone: f.tone, limits: f.limits,
-      veils: str(f.veils).slice(0, 300), inner: innerFrom(f), rules, hero: heroFrom(f, rules) });
+      veils: str(f.veils).slice(0, 300), inner: innerFrom(f), rules, hero: heroFrom(f, rules, f.system), system: f.system });
   }
   // Herói morto: outro herói no mesmo mundo, com diário, NPCs, relógios e segredos mantidos.
   function newHero(S, f) {
     const old = S.hero, N = clone(S);
     engineFact(N, `${old.name} morreu`);
-    N.hero = heroFrom(f, N.rules); N.inner = innerFrom(f); N.sceneTurns = 0;
+    N.hero = heroFrom(f, N.rules, N.system); N.inner = innerFrom(f); N.sceneTurns = 0;
     return migrate(N);
   }
   // Campanha antiga ganha módulos. A cópia de antes fica guardada pela página.
@@ -419,7 +423,7 @@ const Engine = (() => {
     const h = S.hero, R = rulesOf(S);
     if (h.advances < 1) return { ok: false, erro: 'Não há melhoria para escolher agora.' };
     if (c.type === 'stat') { if (!STATS.includes(c.stat)) return { ok: false, erro: 'Escolha um atributo.' };
-      if (h.stats[c.stat] >= MOD_LIMITS.statMax) return { ok: false, erro: `${c.stat} já está no máximo (+${MOD_LIMITS.statMax}).` }; h.stats[c.stat]++; }
+      if (h.stats[c.stat] >= statMax(S)) return { ok: false, erro: `${c.stat} já está no máximo (+${statMax(S)}).` }; h.stats[c.stat]++; }
     else if (c.type === 'ability') { const nm = str(c.name).slice(0, 60);
       if (R.power === 'none') return { ok: false, erro: 'Esta campanha não tem poderes.' };
       if (!nm || !str(c.effect)) return { ok: false, erro: 'Dê nome e efeito à habilidade.' };
@@ -719,7 +723,7 @@ ${S.log.map(fmtEntry).filter(Boolean).join('\n\n')}`;
   return { STATS, LIMITS, MOD_LIMITS, OUT_TXT, RISKS, HARMS, LETHALITY, POWER, PROGRESSION, GENRES, LAST_TXT, LAST_ORDER,
     clone, clamp, normName, outcomeOf, migrate, newCampaign, applyUpdate, applySecrets, beginTurn, keepBefore, drawDie, rollback, afterTurn, parseInput,
     buildPrompt, narrationHints, compactPlan, applySummary, saveDecision, exportSave, importSave, codeReview, parseReview, reviewPrompt, applyReview,
-    normRules, rulesFor, rulesOf, guessGenre, hasEnergy, hasPersonal, statOf, newHero, convertRules, consequenceOf, canPush, pushCheck, applyCheck,
+    isD20, statMax, normRules, rulesFor, rulesOf, guessGenre, hasEnergy, hasPersonal, statOf, newHero, convertRules, consequenceOf, canPush, pushCheck, applyCheck,
     downed, lastChance, usePower, happened, applyAdvance, conversionPrompt, parseConversion, abilityPrompt, parseAbilities, moduleRules };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;
