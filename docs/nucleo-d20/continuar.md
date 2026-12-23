@@ -13,6 +13,13 @@ Situação: **desenho escrito e enviado ao Isaac, à espera de aprovação**:
 `docs/superpowers/specs/2026-12-23-d20-classes-companheiro-design.md`. Ele tem as decisões, o que é proposta minha e as
 provas. Nada foi programado. Com a aprovação: skill `writing-plans` e nenhuma outra de implementação antes.
 
+O Isaac trouxe uma pesquisa de 11 sistemas (anexo da sessão, não está no repositório). Recomendei mudar no desenho,
+**ainda sem aprovação**: dano automático (1 capanga cai por rodada); companheiro com ficha menor e limite de diferença
+entre afinidades; poder do Estudioso vira "Controle que falha por pouco deixa Lento"; variantes em 3 degraus com opções
+de mesmo custo (desenho seguinte). Não adotar: troca ataque por dano, dado de escalada, duas ações por turno.
+Teste do dano automático (Tiers 6, 8, 10; 1 padrão + 2 capangas, faixa 50% a 75%): atacante 65→77, só defesa 36→62,
+só cura 51→82, só Controle 25→43. Sem Área contra 6 capangas: 25→84. O valor do capanga no orçamento teria de mudar.
+
 Os scripts que acharam a tabela da Força (D35) eram descartáveis e não estão no repositório.
 
 ## Depois
