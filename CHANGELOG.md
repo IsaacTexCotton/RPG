@@ -1,6 +1,7 @@
 # Mudanças
 
 ## Não publicado
+- **Demora no toque não derruba mais a jogada.** As esperas de um mesmo teste (rolar, Determinação, última chance) somam no máximo 130 s.
 - **Campanha nova em d20 (D43).** d20 + atributo (+4 e +2, até +5) contra a Dificuldade 5, 10, 15 ou 20, mostrada no cartão antes do toque em "Rolar d20". Sucesso e falha críticos, última chance, oráculo e dados soltos em d20. Numa falha crítica não há oferta de Determinação (D44). Campanhas já começadas seguem em 2d6.
 - **Registro da sessão.** Menu "Como foi a sessão": nota, frase e um relatório para copiar, sem história, nomes ou segredos.
 - **Núcleo d20, revisão 25 (Força e dano automático contra capangas; só estudo, o motor e a página não mudaram).** A Força é o quinto atributo e ataca no lugar do Vigor, com dano a mais por Tier; a criação passa a 10 pontos de atributo. No fim do turno do herói cai 1 capanga sem rolagem. Orçamento de ameaça refeito: capanga vale 1 ou ½ numa luta só de capangas e ½ ou ¼ ao lado de inimigo forte, o 1º da luta não conta e há no máximo 24 capangas 1 Tier abaixo; herói com tudo no teto tira 3 pontos; herói com equipamento pior soma 3 ou 5. Medição em `simulacao/` (`capangas.py` é novo). Companheiro e classes ainda não entraram (D35 a D40).

@@ -269,6 +269,13 @@ const pips = P => P.$$('.pip.on').length;
   await jogar(P, 'Eu rastejo até a porta.');
   await until(() => registro(P).turns === 5, 15000, 'contagem depois do banco travado');
   confere(true, 'quando o banco volta, a contagem segue');
+  // Demora para rolar e de novo na Determinação: as duas esperas cabem no que a plataforma dá a uma ferramenta (150 s)
+  P.w.eval(`Object.assign(S.hero, { hp: 5, det: 1, dead: false }); S.diceQueue = [{ sides: 20, value: 3 }];
+    window.__esperas = []; const espera = waitForTap, agora = Date.now.bind(Date); let pulo = 0; Date.now = () => agora() + pulo;
+    waitForTap = (e, tok, ms, def) => { window.__esperas.push(ms); pulo += ms; return espera(e, tok, ms, def); };`);
+  await jogar(P, 'Eu rastejo até a porta.');
+  const [toque, oferta] = P.w.__esperas;
+  confere(toque === 90000 && oferta > 0 && toque + oferta <= 130000, 'as esperas de um teste somam no máximo 130 s (' + P.w.__esperas.join(' + ') + ')');
   confere(P.erros.length === 0, 'sem erros na página' + (P.erros.length ? ': ' + P.erros.join(' | ') : ''));
   P.w.close();
   console.log(`fumaça: ${checagens} checagens, ` + (falhas ? falhas + ' falha(s)' : 'tudo certo'));

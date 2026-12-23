@@ -519,21 +519,23 @@ function waitForTap(e,tok,ms,def){
   });
 }
 const answer=(e,c)=>{ if(taps[e.id]) taps[e.id](c); };
+// A plataforma corta uma ferramenta em 150 s: todas as esperas de uma chamada cabem em 130 s.
+const janela=()=>{ const fim=Date.now()+130000; return ms=>Math.max(0,Math.min(ms,fim-Date.now())); };
 const showEntry=e=>{ if(els[e.id]) upsert(e); else pushEntry(e); };
 async function toolRoll(i,tok){
   guard(tok);
   if(S.hero.dead) return {ok:false,avisos:['O herói está morto. Escreva o epílogo, sem testes.']};
-  const attr=STATS.includes(i.attribute)?i.attribute:null, risk=RISKS[i.risk]?i.risk:'risky', harm=Engine.HARMS.includes(i.harm)?i.harm:'complication';
+  const cabe=janela(), attr=STATS.includes(i.attribute)?i.attribute:null, risk=RISKS[i.risk]?i.risk:'risky', harm=Engine.HARMS.includes(i.harm)?i.harm:'complication';
   const e={id:uid(),kind:'roll',attr:attr||'Sem atributo',reason:String(i.reason||'').slice(0,160),stakes:String(i.consequence||i.stakes||'').slice(0,160),risk,harm,
     clock:i.clock,item:String(i.item||'').slice(0,80),wound:String(i.wound||'').slice(0,60),wound_stat:STATS.includes(i.wound_stat)?i.wound_stat:null,mod:attr?Engine.statOf(S,attr):0,pending:false};
   if(Engine.isD20(S)) Object.assign(e,{sides:20,difficulty:Engine.difficultyKey(i.difficulty),dc:Engine.difficultyOf(i.difficulty)});
   // Risco desesperado: o jogo para e o jogador escolhe entre rolar e mudar de ideia.
-  if(risk==='desperate'){ e.pending='choose'; pushEntry(e); const c=await waitForTap(e,tok,120000,'timeout'); guard(tok);
+  if(risk==='desperate'){ e.pending='choose'; pushEntry(e); const c=await waitForTap(e,tok,cabe(120000),'timeout'); guard(tok);
     if(c!=='roll'){ tok.changed=c; ac.abort(); throw new Error('abortado'); } }
-  else if(S.settings.manual){ e.pending='tap'; pushEntry(e); await waitForTap(e,tok,90000,'roll'); guard(tok); }
+  else if(S.settings.manual){ e.pending='tap'; pushEntry(e); await waitForTap(e,tok,cabe(90000),'roll'); guard(tok); }
   doRoll(e); showEntry(e);
   await keepDice();
-  if(Engine.canPush(S,e)){ e.offer=true; upsert(e); const c=await waitForTap(e,tok,90000,'accept'); guard(tok); e.offer=false; if(c==='push') Engine.pushCheck(S,e); upsert(e); }
+  if(Engine.canPush(S,e)){ e.offer=true; upsert(e); const c=await waitForTap(e,tok,cabe(90000),'accept'); guard(tok); e.offer=false; if(c==='push') Engine.pushCheck(S,e); upsert(e); }
   const r=Engine.applyCheck(S,e); e.applied=r.text; tok.hurt+=r.hurt; upsert(e);
   if(r.visible.length) pushEntry({id:uid(),kind:'sys',text:r.visible.join(' · ')});
   const out={dados:e.dice, modificador:e.mod, total:e.total, risco:RISKS[risk], resultado:Engine.outLabel(e), consequencia_aplicada:r.text};
@@ -541,15 +543,15 @@ async function toolRoll(i,tok){
   if(e.pushed) out.determinacao=`O jogador gastou 1 Determinação: o resultado era ${Engine.outLabel(Engine.gradeBefore(e))}.`;
   if(r.warnings.length) out.avisos=r.warnings;
   const ev=Engine.happened(r); if(ev) out.aconteceu=ev;
-  await afterHarm(out,tok); renderSide(); return out;
+  await afterHarm(out,tok,cabe); renderSide(); return out;
 }
 // Vida ou custo pessoal zerado: a última chance é rolada aqui, sem atributo e sem Determinação.
-async function afterHarm(out,tok){
+async function afterHarm(out,tok,cabe){
   const by=Engine.downed(S); if(!by) return;
   const d20=Engine.isD20(S), dado=d20?'d20':'2d6';
   const e={id:uid(),kind:'roll',attr:'Última chance',last:true,reason:by==='hp'?'a vida chegou a 0':Engine.rulesOf(S).personalName+' chegou a 0',stakes:dado+' sem atributo e sem Determinação',mod:0,pending:false};
   if(d20) e.sides=20;
-  if(S.settings.manual){ e.pending='tap'; pushEntry(e); await waitForTap(e,tok,90000,'roll'); guard(tok); }
+  if(S.settings.manual){ e.pending='tap'; pushEntry(e); await waitForTap(e,tok,cabe(90000),'roll'); guard(tok); }
   doRoll(e); const r=Engine.lastChance(S,e.dice,by); e.total=r.total; e.out=r.out; e.lastText=r.text; showEntry(e);
   await keepDice();
   out.ultima_chance=`${r.text} (${dado} = ${r.total}).`; out.aconteceu=[out.aconteceu,Engine.LAST_ORDER[r.res]].filter(Boolean).join(' ');
@@ -569,6 +571,7 @@ async function toolOracle(i,tok){
 }
 async function toolUpdate(i,tok){
   guard(tok);
+  const cabe=janela();
   const hero=S.hero, r=Engine.applyUpdate(S,i,{setup:tok.setup}); tok.scene=tok.scene||r.sceneChanged; tok.hurt+=r.hurt;
   if(r.visible.length) pushEntry({id:uid(),kind:'sys',text:r.visible.join(' · ')});
   const out={ok:!r.warnings.length, vida:hero.hp, itens:hero.items, local:S.location, relogios:S.clocks.map(c=>`#${c.id} ${c.name} ${c.value}/${c.max}`)};
@@ -576,14 +579,15 @@ async function toolUpdate(i,tok){
   if(r.warnings.length) out.avisos=r.warnings;
   const ev=Engine.happened(r); if(ev) out.aconteceu=ev;
   if(i.rest===true) out.descanso='Enquanto o herói descansava, cada relógio avançou 1. Escolha uma facção e narre o que ela fez nesse tempo.';
-  await afterHarm(out,tok); renderSide(); return out;
+  await afterHarm(out,tok,cabe); renderSide(); return out;
 }
 async function toolPower(i,tok){
   guard(tok);
+  const cabe=janela();
   const r=Engine.usePower(S,i); if(r.visible.length) pushEntry({id:uid(),kind:'sys',text:r.visible.join(' · ')});
   const out={ok:r.ok}; if(r.text) out.resultado=r.text; if(r.warnings.length) out.avisos=r.warnings;
   const ev=[r.completed.length?'A dívida do poder se completou: cobre agora um preço maior, que mude a história.':'',...r.orders].filter(Boolean).join(' '); if(ev) out.aconteceu=ev;
-  await afterHarm(out,tok); renderSide(); return out;
+  await afterHarm(out,tok,cabe); renderSide(); return out;
 }
 async function toolFix(i,tok){
   guard(tok); const was=JSON.stringify(S.diary), pick={};

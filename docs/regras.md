@@ -19,7 +19,7 @@ Role 2d6 e some o atributo.
 | 6 ou menos | Falha, e o mundo avança |
 
 O mestre só pede teste quando a falha muda alguma coisa. Uma tentativa, um teste: repetir o mesmo objetivo na cena exige que algo tenha mudado.
-Com "Eu mesmo toco para rolar os dados" ligado, a rolagem espera o toque do jogador (ou 90 s).
+Com "Eu mesmo toco para rolar os dados" ligado, a rolagem espera o toque do jogador (ou 90 s). As esperas de um mesmo teste (rolar, Determinação, última chance) somam no máximo 130 s, porque a plataforma corta a ferramenta em 150 s.
 
 ### Risco antes do dado (núcleo, igual em toda campanha)
 1. O mestre declara o risco e a consequência antes do dado. Os dois aparecem no cartão do teste.
