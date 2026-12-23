@@ -254,7 +254,8 @@ const pips = P => P.$$('.pip.on').length;
   await sleep(200);
   confere(registro(P).turns === 3, 'a jogada feita com o banco fora entra quando ele volta');
   // Vida 2 -> 0 -> 1 na última chance: perdeu 2, não 1
-  P.w.eval("S.hero.hp = 2; S.diceQueue = [{ sides: 20, value: 20 }]");
+  // As jogadas de cima tiram vida e a última chance delas é sorteada: fixa o estado para não depender do dado
+  P.w.eval("Object.assign(S.hero, { hp: 2, dead: false, pendingSequel: false, pendingLoss: false }); S.rules.lethality = 'dramatic'; S.diceQueue = [{ sides: 20, value: 20 }]");
   const perdida = registro(P).hpLost;
   await jogar(P, 'MORTE');
   await until(() => registro(P).turns === 4, 5000, 'jogada da última chance');
