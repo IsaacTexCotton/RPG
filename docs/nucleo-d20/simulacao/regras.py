@@ -155,6 +155,21 @@ T.ok([efeitos(2, 2), efeitos(1, 5), efeitos(2, 1), efeitos(3, 1)] == [1, 0, 0, 0
 T.ok([(numeros_lendario(f), efeitos(3, 2, f)) for f in (0, 1, 2)] == [(2, 1), (3, 2), (3, 3)],
      "lendário: adormecido (números de raro, 1 efeito), desperto (2) e exaltado (3)")
 
+print("\n=== Força (8d2) ===")
+T.ok([DANO_FORCA[t] for t in range(1, 11)] == [(1, 1, 1)] * 4 + [(1, 2, 3), (1, 2, 3), (1, 2, 4), (2, 4, 8), (2, 4, 10), (3, 5, 12)],
+     "tabela do dano da Força (3, 4 e 5 pontos)")
+T.ok([bonus_forca(7, f) for f in (1, 2, 3, 4, 5)] == [0, 0, 1, 2, 4] and bonus_forca(1, 5) == 1,
+     "só os pontos acima de 2 contam, até o teto do Tier")
+f = heroi_ref(7, ataque='F')
+T.ok(f['forca'] == 4 and f['hpmax'] == heroi_ref(7, ataque='M')['hpmax'], "o herói de Força ganha dano, não Vida")
+T.ok((dano_no_alvo(f), dano_no_alvo(f, True)) == (63, 32), "a Força entra no Dano base: cresce com a Potência e vale metade na Área")
+T.ok(dano_no_alvo(equipar(f, arma=2)) == 75, "arma e Força somam no Dano base")
+T.ok(all(usa(f, x) == usa(dict(f, forca=0), x) for x in ('escudo', 'cura')), "Força não aumenta cura nem escudo")
+T.ok([(c['hpmax'], c['atk'], c['dfn'], c['base'], c.get('forca', 0)) for c in (criatura(t) for t in range(1, 11))]
+     == [(31, 5, 13, 5, 0), (43, 8, 16, 6, 0), (56, 11, 19, 7, 0), (79, 12, 20, 9, 0), (100, 13, 21, 12, 0),
+         (142, 14, 22, 17, 0), (196, 15, 23, 24, 0), (270, 16, 24, 33, 0), (372, 17, 25, 46, 0), (524, 18, 26, 65, 0)],
+     "a criatura padrão não muda de números")
+
 print("\n=== Proteção contra um tipo de dano (rev. 24) ===")
 at = novo(7); at['tipo_dano'] = 'fogo'; alvo = novo(7); prot = equipar(alvo, protege=('fogo',))
 alvo['dfn'] = prot['dfn'] = at['atk'] + 9

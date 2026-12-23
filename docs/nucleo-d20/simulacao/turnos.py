@@ -122,7 +122,7 @@ def executar(me, ot, a):
     else:
         nat, gr = rolar_ataque(me, ot, extra=a.get('precisao', 0) * REG['precisao_bonus'], truque=a.get('truque', 0))
         if gr >= 2 and ot['t'] - me['t'] < 3:              # diferença de 3 Tiers ou mais: o ataque não causa dano
-            d = dano_dif(me, ot, golpe(me['base'] + me.get('arma', 0), P) * (2 if gr == 3 else 1))
+            d = dano_dif(me, ot, golpe(me['base'] + me.get('arma', 0) + me.get('forca', 0), P) * (2 if gr == 3 else 1))
             ab = min(ot['sh'], d); ot['sh'] -= ab; ot['hp'] -= d - ab
             if a.get('leve') and 'Lento' not in ot['imune']:      # efeito extra: condição leve, sem teste
                 ot['cond'].setdefault('Lento', 1)
@@ -207,7 +207,7 @@ def area(me, alvos, P, extra_custo=0):
         if ot['hp'] <= 0: continue
         nat, gr = rolar_ataque(me, ot)
         if gr >= 2 and ot['t'] - me['t'] < 3:
-            d = dano_dif(me, ot, math.ceil(golpe(me['base'] + me.get('arma', 0), P) / 2 - 1e-9) * (2 if gr == 3 else 1))
+            d = dano_dif(me, ot, math.ceil(golpe(me['base'] + me.get('arma', 0) + me.get('forca', 0), P) / 2 - 1e-9) * (2 if gr == 3 else 1))
             ab = min(ot['sh'], d); ot['sh'] -= ab; ot['hp'] -= d - ab
             caidos += ot['hp'] <= 0
     return caidos
@@ -283,7 +283,7 @@ def heroi_grupo(me, vivos):
     def ameaca(c):
         dif = me['t'] - c['t']
         f = 0 if dif >= 3 else 0.25 if dif == 2 else 1
-        meu = golpe(me['base'] + me.get('arma', 0), me['P'] if me['en'] - custo(me['P']) >= 1 else 0)
+        meu = golpe(me['base'] + me.get('arma', 0) + me.get('forca', 0), me['P'] if me['en'] - custo(me['P']) >= 1 else 0)
         meu = max(1, math.ceil(meu / 2)) if c['t'] - me['t'] == 2 else meu
         arma = c.get('arma', 0)
         forte = c['base'] + arma if c.get('papel') == 'capanga' else golpe(c['base'] + arma, c['P'])
@@ -300,7 +300,7 @@ def heroi_sem_area(me, vivos):
     def ameaca(c):
         dif = me['t'] - c['t']
         f = 0 if dif >= 3 else 0.25 if dif == 2 else 1
-        meu = golpe(me['base'] + me.get('arma', 0), me['P'] if me['en'] - custo(me['P']) >= 1 else 0)
+        meu = golpe(me['base'] + me.get('arma', 0) + me.get('forca', 0), me['P'] if me['en'] - custo(me['P']) >= 1 else 0)
         meu = max(1, math.ceil(meu / 2)) if c['t'] - me['t'] == 2 else meu
         arma = c.get('arma', 0)
         forte = c['base'] + arma if c.get('papel') == 'capanga' else golpe(c['base'] + arma, c['P'])
@@ -344,8 +344,10 @@ def vit_grupo(heroi_fn, inimigos_fn, n=3000, pol_h=heroi_grupo, pol_i=None):
 def teto_ap(t): return min(5, 2 + t)
 
 # ---------- atributos (rev. 22): papéis na luta e custo crescente ----------
-# Vigor, Agilidade, Mente e Presença. O ataque usa o atributo da habilidade (Vigor, Mente ou Presença); a Defesa passiva
-# e a iniciativa usam a Agilidade. Só os pontos acima de 2 dão papel (2 ou menos = como antes da rev. 22):
+# Força, Vigor, Agilidade, Mente e Presença. O ataque usa o atributo da habilidade (Força, Mente ou Presença; 'V' continua
+# existindo porque a criatura é montada sobre ele); a Defesa passiva e a iniciativa usam a Agilidade.
+# Só os pontos acima de 2 dão papel (2 ou menos = como antes da rev. 22):
+#   Força:    Dano base + DANO_FORCA do Tier (8d2): entra antes do multiplicador, só no dano (não na cura nem no escudo)
 #   Vigor:    Vida    + (Vigor - 2) x Bônus de Vigor do Tier (ceil(kv x Dano base))
 #   Mente:    Reserva + (Mente - 2) x km x Potência máxima
 #   Presença: Esforço = Presença - 2 (+1, +2 ou +3), somado 1 vez por luta a um ataque que falhou
@@ -353,9 +355,20 @@ REG.update(atributos=True, iniciativa_agi=True, kv=0.25, km=1.0, ataque_ref='V')
 
 def bonus_vigor(t): return math.ceil(REG['kv'] * DANO[t] - 1e-9)
 
-def aplica_atributos(c, t, V=2, M=2, P=2, esforco=True):
-    """Soma à ficha c os papéis de Vigor, Mente e Presença (só o que passa de 2, limitado ao teto do Tier)."""
+DANO_FORCA = {       # Tier: quanto a Força 3, 4 ou 5 soma ao Dano base
+    1: (1, 1, 1), 2: (1, 1, 1), 3: (1, 1, 1), 4: (1, 1, 1),   # até o Tier 4 só o 1º ponto vale
+    5: (1, 2, 3), 6: (1, 2, 3), 7: (1, 2, 4), 8: (2, 4, 8), 9: (2, 4, 10), 10: (3, 5, 12),
+}
+
+def bonus_forca(t, forca):
+    """Dano da Força no Tier t: só o que passa de 2 conta, limitado ao teto do Tier."""
+    n = min(forca, teto_ap(t)) - 2
+    return DANO_FORCA[t][n - 1] if n > 0 else 0
+
+def aplica_atributos(c, t, F=2, V=2, M=2, P=2, esforco=True):
+    """Soma à ficha c os papéis de Força, Vigor, Mente e Presença (só o que passa de 2, limitado ao teto do Tier)."""
     if not REG['atributos']: return c
+    if F > 2: c['forca'] = bonus_forca(t, F)          # só grava acima de 2: outra chamada com o padrão não apaga
     cap = teto_ap(t); V, M, P = (max(0, min(x, cap) - 2) for x in (V, M, P))
     c['hp'] = c['hpmax'] = c['hpmax'] + V * bonus_vigor(t)
     c['en'] += round(M * REG['km'] * pmax(t))
@@ -364,17 +377,18 @@ def aplica_atributos(c, t, V=2, M=2, P=2, esforco=True):
 
 def heroi_ref(t, deficit_atk=0, deficit_dfn=0, ataque=None):
     """Herói de referência do Tier t: Atributo e Perícia de ataque e de defesa (Agilidade) no teto do Tier; os outros
-    atributos em 2 ou menos (não contam). ataque = 'V', 'M' ou 'P': o atributo da habilidade de ataque, que também dá
+    atributos em 2 ou menos (não contam). ataque = 'F', 'V', 'M' ou 'P': o atributo da habilidade de ataque, que também dá
     o papel dele (sem ataque: REG['ataque_ref'], 'V' por padrão). deficit_*: pontos a menos que a referência.
     Rev. 22 (revisão de 22/12): o déficit sai do atributo (o caso mais duro e o mais comum, porque o atributo custa o
-    triplo da Perícia), então o herói abaixo do teto perde junto o papel dele: Vida, Reserva ou Esforço, e a iniciativa."""
+    triplo da Perícia), então o herói abaixo do teto perde junto o papel dele: dano, Vida, Reserva ou Esforço, e a iniciativa."""
     ataque = ataque or REG['ataque_ref']
     c = novo(t); ev = min(4, t - 1); cap = teto_ap(t)
     c['atk'] += 2 * cap - (4 + ev) - deficit_atk      # o típico tem Atributo + Perícia de ataque = 4 + evolução
     c['dfn'] += 2 * cap - (3 + ev) - deficit_dfn      # e Atributo + Perícia de defesa = 3 + evolução
     c['agi'] = cap - deficit_dfn
     a = cap - deficit_atk
-    return aplica_atributos(c, t, V=a if ataque == 'V' else 2, M=a if ataque == 'M' else 2, P=a if ataque == 'P' else 2)
+    return aplica_atributos(c, t, F=a if ataque == 'F' else 2, V=a if ataque == 'V' else 2,
+                            M=a if ataque == 'M' else 2, P=a if ataque == 'P' else 2)
 
 def ataque_basico(me, ot): return dict(tipo='atq', P=0)
 def acao_nada(me, ot): return dict(tipo='nada')
