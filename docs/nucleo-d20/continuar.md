@@ -23,21 +23,18 @@ Proposto, mostrado e não contestado (confirmar no desenho): o código escolhe a
 pela regra do herói; primeiro a estrutura e as bases, depois variantes e evoluções, uma base por vez.
 O jogo 2d6 já guarda nota, desejo, olhar e lembranças por NPC (D17): aproveitar.
 
-Aberto agora: **Força como 5º atributo?** O Isaac quer comparar: Vigor = vida e resistência; Força = testes de força e
-mais dano. Sugestão dada: criar, com Força no lugar do Vigor como atributo de ataque (atacam: Força, Mente, Presença;
-defendem: Vigor, Agilidade) e uma classe base por atributo (Guerreiro, Guardião, Batedor, Estudioso, Líder).
-Medição (scripts descartáveis fora do repositório; o Isaac pediu mais fórmulas):
-- % do Dano base, só no crítico, 1x por luta, na falha, sorteado e números x5: nenhuma passou em todos os Tiers.
-  Números x5 não resolve, então não é só arredondamento (leitura minha: o que conta é mudar os golpes para derrubar).
-- **Tabela por Tier passa nos Tiers 6 a 10** (bônus de dano em todo acerto, Força 3/4/5): T6 +1/+2/+3, T7 +1/+2/+4,
-  T8 +2/+4/+8, T9 +2/+4/+10, T10 +3/+5/+12. Vale +2 a +3, +7 a +10,5 e +11,5 a +13 pontos (sementes 7, 18, 99).
-- Nas lutas (5 encontros, Tiers 6 a 10, 3 sementes), herói só de Força fica nas faixas. Força e Vigor no teto passam
-  da folga em 1 célula (2 padrões 1 abaixo, T6: 79,3%); o chefe fica em 72% a 75,5%.
-- **Tiers 1 a 5 sem solução:** +1 de dano já vale +5 a +11. Falta medir o orçamento completo.
-Pesquisa: 13th Age multiplica o atributo no dano por faixa de nível; Pathfinder 2e e Daggerheart crescem o dano por dados.
+**Força é o 5º atributo (D35, aprovado):** ataca no lugar do Vigor (atacam: Força, Mente, Presença; defendem: Vigor,
+Agilidade). Dano a mais por acerto, Força 3/4/5: T6 +1/+2/+3, T7 +1/+2/+4, T8 +2/+4/+8, T9 +2/+4/+10, T10 +3/+5/+12.
+Medido com script descartável (sementes 7, 18, 99; 5 encontros): herói de Força nas faixas; Força e Vigor no teto passam
+da folga em 1 célula. Falta levar à `simulacao/` (verificação em `regras.py` primeiro) e ao `nucleo-d20.md`.
+Tiers 1 a 5: sem valores (+1 de dano já vale +5 a +11 pontos); decidir na medição completa.
 
-Falta desenhar os poderes de cada base (ideias: o escudo do Guardião cobre o companheiro; curar o outro e atacar no mesmo
-turno; mais dano do aliado em alvo sob Controle). Agilidade segue sem ser atributo de ataque (D29).
+Aberto agora: confirmar as 5 classes base, uma por atributo, e o poder de cada uma (proposta, a medir): Guerreiro
+(Força) ataca de novo ao derrubar; Guardião (Vigor) cobre o companheiro com o escudo; Batedor (Agilidade) tem vantagem
+contra quem ainda não agiu; Estudioso (Mente) faz o alvo sob Controle levar mais dano do companheiro; Líder
+(Presença) cura o companheiro e ainda ataca no mesmo turno.
+
+Agilidade segue sem ser atributo de ataque (D29).
 
 ## Depois
 - 8e: módulo cósmico completo, sem obra existente, e uma cena de exemplo.
@@ -48,7 +45,7 @@ turno; mais dano do aliado em alvo sob Controle). Agilidade segue sem ser atribu
 - Não criar módulo de obra existente. Foco: mundo cósmico (Tiers 6 a 10), jogo solo.
 
 ## Pendências com o Isaac
-- Aprovar a Força com a tabela acima. Criar o atributo muda a D29: registrar em `decisoes.md` se ele aprovar.
+- As 5 classes base e os poderes, acima.
 - Suposições da rev. 24 que ele pode rever: armadura e proteção não somam na Resistência a Controle; inimigos não usam a proteção; dois efeitos contra o mesmo tipo não somam.
 - O que fazer com as campanhas já começadas no 2d6 (antes da 8i). Ferimentos no d20.
 - Herdadas, sem conferir no claude.ai: atualizar o documento "Núcleo d20 coringa" (está na revisão 17); o documento "Módulo Hunter x Hunter" foi criado por engano (perguntar se pode apagar e mover a seção "Configuração de campanha" para o núcleo).
