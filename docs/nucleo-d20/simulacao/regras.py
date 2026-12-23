@@ -109,4 +109,87 @@ T.ok([[R.dano(x, r, 4) for x in (R.FC, R.F, R.CUSTO, R.S, R.CRIT)] for r in R.RI
 T.ok(R.DET_MAX == {'leve': 3, 'normal': 2, 'brutal': 1} and R.descanso_longo(0, 2) == 1
      and R.descanso_longo(2, 2) == 2, "Determinação máxima e o que o descanso longo devolve")
 
+def com_d20(n, f):
+    """Roda f() com todo d20 do motor saindo n."""
+    antigo = turnos.d20; turnos.d20 = lambda: n
+    try: return f()
+    finally: turnos.d20 = antigo
+
+print("\n=== Descanso (rev. 24) ===")
+ficha = heroi_ref(7); h = dict(ficha); h.update(hp=1, en=0); respiro(h, ficha)
+T.ok((LUTAS_POR_DESCANSO, RESPIROS) == (4, 3) and h['hp'] == 1 + math.ceil(0.75 * ficha['hpmax']) and h['en'] == ficha['en'],
+     "4 lutas e 3 respiros por descanso longo; o respiro devolve 75% da Vida máxima e a Reserva inteira")
+h['hp'] = ficha['hpmax'] - 1; respiro(h, ficha)
+T.ok(h['hp'] == ficha['hpmax'], "o respiro não passa da Vida máxima")
+
+print("\n=== Arma e armadura (rev. 24) ===")
+T.ok([[dano_arma(t, g) for g in range(4)] for t in (1, 7, 10)] == [[0, 1, 1, 2], [0, 3, 5, 8], [0, 7, 13, 20]],
+     "arma: 10%, 20% ou 30% do Dano base de quem usa, para cima")
+T.ok(dano_arma(7, 2, 'V', 'M') == 0 and dano_arma(7, 2, 'M', 'M') == 5, "arma só soma em ataque com o atributo dela")
+nu = heroi_ref(7); armado = equipar(nu, arma=2)
+def dano_no_alvo(atacante, em_area=False):
+    ot = criatura(7); ot['dfn'] = atacante['atk'] + 8; a = dict(atacante, usos=set()); antes = ot['hp']
+    com_d20(10, lambda: area(a, [ot], a['P']) if em_area else executar(a, ot, dict(tipo='atq', P=a['P'])))
+    return antes - ot['hp']
+T.ok((dano_no_alvo(nu), dano_no_alvo(armado), dano_no_alvo(armado, True)) == (54, 66, 33),
+     "o dano da arma entra antes do multiplicador, também na Área")
+def usa(c, tipo):
+    a = dict(c, hp=1, usos=set()); executar(a, a, dict(tipo=tipo, P=a['P'])); return (a['sh'], a['hp'])
+T.ok(all(usa(nu, x) == usa(armado, x) for x in ('escudo', 'cura')), "arma não aumenta cura nem escudo")
+cap = equipar(criatura(7, 'capanga'), arma=2)
+T.ok(cap['base'] + cap['arma'] == golpe(DANO[7] + 5, pmax(7)), "arma no capanga: a porcentagem é do Dano base, antes do multiplicador")
+
+def acerta(atacante, alvo): return com_d20(10, lambda: rolar_ataque(atacante, alvo))[1] >= 2
+at = novo(7); alvo = novo(7); alvo['dfn'] = at['atk'] + 9
+T.ok(acerta(at, alvo) and not acerta(at, equipar(alvo, armadura=2))
+     and [equipar(alvo, armadura=g)['armadura'] for g in range(4)] == [0, 1, 2, 3], "armadura: Defesa +1, +2 ou +3")
+at['cond'] = {'Lento': 3}; alvo['dfn'] = at['atk'] + 6
+T.ok(acerta(at, equipar(alvo, armadura=3)), "a Defesa da armadura entra no teto de ±4")
+at = novo(1); alvo = equipar(novo(1), armadura=3); alvo['dfn'] = 10        # Controle P1 no Tier 1: dificuldade 14
+com_d20(13, lambda: executar(at, alvo, dict(tipo='controle', P=1, cond='Lento')))
+T.ok('Lento' in alvo['cond'], "a Defesa da armadura não soma na Resistência a Controle")
+
+T.ok([grau_valendo(g, p) for g, p in ((0, 0), (1, 0), (2, 1), (2, 2), (3, 1), (3, 2))] == [0, 1, 1, 2, 1, 3],
+     "sem a Perícia pedida (2 em raro e lendário) o item vale os números de comum")
+T.ok([efeitos(2, 2), efeitos(1, 5), efeitos(2, 1), efeitos(3, 1)] == [1, 0, 0, 0], "efeitos: raro 1, comum 0; sem a Perícia, nenhum")
+T.ok([(numeros_lendario(f), efeitos(3, 2, f)) for f in (0, 1, 2)] == [(2, 1), (3, 2), (3, 3)],
+     "lendário: adormecido (números de raro, 1 efeito), desperto (2) e exaltado (3)")
+
+print("\n=== Proteção contra um tipo de dano (rev. 24) ===")
+at = novo(7); at['tipo_dano'] = 'fogo'; alvo = novo(7); prot = equipar(alvo, protege=('fogo',))
+alvo['dfn'] = prot['dfn'] = at['atk'] + 9
+T.ok(acerta(at, alvo) and not acerta(at, prot) and acerta(dict(at, tipo_dano='cortante'), prot),
+     "o efeito dá Defesa só contra o tipo dele")
+prot['dfn'] = at['atk'] + 8
+T.ok(acerta(at, prot) and acerta(at, dict(prot, protege=('fogo', 'fogo'))), "são +2, e dois efeitos do mesmo tipo não somam")
+forte = equipar(alvo, armadura=3, protege=('fogo',)); forte['dfn'] = at['atk'] + 6
+T.ok(acerta(at, forte), "proteção e armadura juntas param no teto de ±4")
+at = novo(1); at['tipo_dano'] = 'fogo'; alvo = equipar(novo(1), protege=('fogo',)); alvo['dfn'] = 10
+com_d20(13, lambda: executar(at, alvo, dict(tipo='controle', P=1, cond='Lento')))
+T.ok('Lento' in alvo['cond'], "a proteção não soma na Resistência a Controle")
+
+print("\n=== Consumíveis e inimigos equipados (rev. 24) ===")
+h = equipar(heroi_ref(7), pocoes=2); h['hp'] = 10; alvo = criatura(7); antes = alvo['hp']
+executar(h, alvo, dict(tipo='pocao'))
+T.ok((h['hp'], h['pocoes'], h['casts'], alvo['hp']) == (10 + math.ceil(0.5 * h['hpmax']), 1, 0, antes),
+     "poção de cura: 50% da Vida máxima, gasta a Ação e some; não é habilidade")
+T.ok(equipar(heroi_ref(7), pocoes=5)['pocoes'] == MOCHILA == 3, "a mochila tem 3 lugares")
+pol = com_pocao(lambda me, x: 'atacar')
+T.ok([pol(dict(pocoes=n, hp=v, hpmax=100), None) != 'atacar' for n, v in ((1, 39), (1, 40), (0, 1))] == [True, False, False],
+     "nas simulações a poção é usada com menos de 40% da Vida")
+T.ok([[grau_inimigo(t, p) for p in ('capanga', 'padrao', 'elite', 'chefe')] for t in (1, 3, 4, 6, 7, 10)]
+     == [[1, 1, 1, 1]] * 2 + [[1, 1, 2, 2]] * 2 + [[2, 2, 2, 2]] * 2
+     and grau_inimigo(7, 'chefe', nome=True) == 3 and grau_inimigo(6, 'chefe', nome=True) == 2,
+     "tabela do equipamento dos inimigos por Tier e papel")
+T.ok([pontos(7, [('padrao', 7)], pocoes=n) for n in (0, 1, 2)] == [10, 13, 16], "cada inimigo com poção soma 3 pontos")
+T.ok(all([pontos(t, [('padrao', t)], atras=n) for n in (0, 1, 2, 3)] == [10, 12, 12, 14] for t in (1, 3, 4, 10)),
+     "herói atrás: +2 (1 ou 2 graus) ou +4 (3 graus), em todos os Tiers")
+T.ok([graus_atras((1, 2), 3, 1), graus_atras((3,), 0, 3), graus_atras((1,), 2, 2)] == [1, 3, 0],
+     "herói atrás: o grau mais alto dos inimigos contra o mais baixo entre a arma e a armadura do herói")
+
+print("\n=== Última chance (rev. 24) ===")
+T.ok(ultima_chance(0, 1) == [35, 45, 15, 5] and ultima_chance(personagem(1)['atk'], 1) == [15, 45, 35, 5],
+     "d20 contra a dificuldade Difícil do Tier: morte, sequela permanente, passageira ou nenhuma")
+T.ok(AREAS_SEQUELA == ('corpo', 'sentidos', 'mente', 'laços'), "a sequela cai em corpo, sentidos, mente ou laços")
+
 T.fim()

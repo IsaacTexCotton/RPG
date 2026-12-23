@@ -1,29 +1,28 @@
 # Núcleo d20: continuar
 
-Atualizada em 2026-12-22. Branch `claude/tender-thompson-b07qq2`, commit `309226d`.
+Atualizada em 2026-12-23. A revisão 24 entra na `main` pelo PR 10, a partir da branch `claude/tender-thompson-b07qq2`; o trabalho novo parte da `main`.
 
 ## Estado conferido
-- Núcleo na **revisão 23** (`nucleo-d20.md`). Tarefas 1, 2, 3, 3b e 3c feitas. Nada entrou no motor.
-- Rodado agora, semente 18: `regras.py` 31/31, `risco.py` 5/5, `tarefa1.py` 14/14, `tarefa2.py` 21/21, `tarefa3.py` 19/19, `atributos.py` 12/12; `npm run test:unit` passa.
-- Não conferido: a rodada completa do GitHub (11 sementes) neste commit. A branch não está na `main`.
+- Núcleo na **revisão 24** (`nucleo-d20.md`): tarefa 4 (8d) com código e texto feitos, incluindo a proteção contra um tipo de dano (D34). Nada entrou no motor do app.
+- Fluxo "Simulações do núcleo d20" do GitHub (11 sementes) e testes verdes no commit `7d73c79`, o último antes desta ficha. O commit desta ficha só muda texto; o fluxo é disparado à mão nele antes de juntar.
+- Não houve revisão independente da revisão 24 (a do Codex não rodou: limite de uso).
+- Critérios com menos folga: herói atrás, Tiers 4 a 10 (4,4% a 5,2%; limite 6%) e habilidades por luta (máximo 4,0).
+- Achado relatado, sem critério: contra chefe e grupo, o par raro com proteção transforma luta Difícil em quase Normal (melhor caso).
 
 ## Próxima tarefa
-**4 (8d no plano): encontros por descanso e itens.** Declarar quantas lutas há por descanso e medir também heróis que não vencem atacando (defesa, cura, Controle).
-Prova: simular 1, 3 e 6 lutas por descanso; a Reserva continua cobrindo 2 a 4 habilidades por cena.
-Antes de começar, leia a seção "Para a tarefa 4" no fim de `auditoria-2026-12-21.md`.
+8d2: classes completas com poderes próprios, equipe com curandeiro e os heróis que não vencem atacando (achado aberto). Primeiro o desenho, para o Isaac aprovar; só depois o código.
+Prova: desenho aprovado pelo Isaac; heróis de defesa, cura e Controle medidos contra as faixas do orçamento.
 
 ## Depois
-- 5 (8e): módulo cósmico completo, sem obra existente, e uma cena de exemplo; o checklist anti-quebra passa item por item.
-- 6 (8g, 8h, 8i): levar o d20 ao app, só quando o Isaac mandar; o 2d6 sai depois de 3 sessões aprovadas (D28, D30).
+- 8e: módulo cósmico completo, sem obra existente, e uma cena de exemplo.
+- 8g, 8h, 8i: levar o d20 ao app, só quando o Isaac mandar (D28, D30).
 
 ## Não tocar
 - `app/`, `testes/` e `docs/regras.md` (o jogo atual é 2d6).
-- Não criar módulo de obra existente; os cenários que o Isaac citou eram só exemplos.
-- Foco: mundo cósmico (Tiers 6 a 10), jogo solo. Núcleo primeiro, módulos depois.
-- Regra nova: texto em `nucleo-d20.md`, verificação em `regras.py`, simulação (ver `.claude/rules/nucleo-d20.md`), auditoria, CHANGELOG e plano.
+- Não criar módulo de obra existente. Foco: mundo cósmico (Tiers 6 a 10), jogo solo.
 
 ## Pendências com o Isaac
-- Se ferimentos e última chance vão para o d20 (decisão 7 do plano; antes da 8g).
-- O que fazer com as campanhas já começadas no 2d6 (decisão 6; antes da 8i).
-- O documento "Núcleo d20 coringa" do claude.ai está na revisão 17; atualizar (o link fica com ele).
-- Documento "Módulo Hunter x Hunter" criado por engano: perguntar se pode apagar e mover só a seção genérica "Configuração de campanha" para o núcleo.
+- A revisão 24 entrou na `main` por ordem do Isaac. Suposições que ele pode rever: armadura e proteção não somam na Resistência a Controle (o Isaac não contestou); inimigos não usam a proteção; dois efeitos contra o mesmo tipo não somam.
+- Mudei também a tabela de `.claude/rules/nucleo-d20.md` para incluir o `tarefa4.py`.
+- O que fazer com as campanhas já começadas no 2d6 (decisão 6; antes da 8i). Ferimentos no d20 (decisão 7).
+- Herdadas, sem conferir no claude.ai: o documento "Núcleo d20 coringa" está na revisão 17 (atualizar); o documento "Módulo Hunter x Hunter" foi criado por engano (perguntar se pode apagar e mover a seção genérica "Configuração de campanha" para o núcleo).

@@ -1,6 +1,6 @@
 # Núcleo d20 coringa
 
-> Exportado do documento "Núcleo d20 coringa" do claude.ai (revisão 17) em 21/12/2026 e corrigido aqui nas **revisões 18 a 23** (ver "Registro de revisões" no fim). A versão deste arquivo vale como referência no repositório; o documento ao vivo do claude.ai ainda está na revisão 17 e precisa ser atualizado pelo Isaac. Os números vêm de `simulacao/` (`base.py`, `turnos.py`, `tarefa1.py`, `tarefa2.py`, `tarefa3.py`, `atributos.py`, `risco.py`).
+> Exportado do documento "Núcleo d20 coringa" do claude.ai (revisão 17) em 21/12/2026 e corrigido aqui nas **revisões 18 a 24** (ver "Registro de revisões" no fim). A versão deste arquivo vale como referência no repositório; o documento ao vivo do claude.ai ainda está na revisão 17 e precisa ser atualizado pelo Isaac. Os números vêm de `simulacao/` (`base.py`, `turnos.py`, `tarefa1.py`, `tarefa2.py`, `tarefa3.py`, `atributos.py`, `risco.py`, `tarefa4.py`).
 
 ## Visão geral e princípios
 
@@ -121,7 +121,7 @@ Revisão 23 (D30 e D31). Vale em todo teste que **não é ataque nem resistênci
 | Desesperado | 2 × Dano base, 3 segmentos ou captura | 1 × Dano base ou 2 segmentos |
 
 - **Falha crítica:** a consequência da falha e um registro no Livro de consequências. O registro fica mesmo que a Determinação suba o grau.
-- Ferimentos e última chance não fazem parte do núcleo (em aberto). O que acontece com 0 de Vida segue o módulo.
+- Com 0 de Vida vale a regra de Queda e última chance. Ferimentos não fazem parte do núcleo (em aberto).
 
 **Determinação.** Só em risco arriscado ou desesperado. Depois do dado, 1 ponto sobe um degrau: no máximo um por teste, e nunca acima de sucesso. O máximo vem da linha "Quanto a morte e a falha doem" da ficha de módulo: **leve 3, normal 2 (o padrão), brutal 1**. Um descanso longo devolve 1 ponto; o respiro não devolve.
 
@@ -144,7 +144,7 @@ Vida perdida por teste, em % da Vida cheia, sem e com 1 ponto de Determinação:
 
 Nenhum teste do próprio Tier leva o herói de Vida cheia a 0. Um ponto de Determinação corta mais da metade da perda no teste Normal, então é forte: os máximos (3, 2, 1) são ponto de partida, a ajustar no jogo.
 
-Suposições: herói típico (tudo em 2, como na tarefa 2); o ponto é gasto só quando evita Vida ou custo; relógios, itens e captura não entram na conta. Não foi medido: desafio de Tier diferente do herói, várias tentativas seguidas e quantos testes há por descanso (tarefa 4).
+Suposições: herói típico (tudo em 2, como na tarefa 2); o ponto é gasto só quando evita Vida ou custo; relógios, itens e captura não entram na conta. Com 2 testes arriscados antes de cada uma das 4 lutas de um descanso (`tarefa4.py`), o herói fica de pé no fim em 39% a 44% dos casos começando com 2 de Determinação (34% a 41% com 1; 30% a 36% sem nenhuma; 46% a 49% sem os testes). Não foi medido: desafio de Tier diferente do herói e várias tentativas seguidas.
 
 ## Tiers de poder
 
@@ -174,7 +174,7 @@ O Tier (1 a 10) mede a escala do que um personagem consegue afetar, e uma regra 
 | 2 | Desvantagem nos ataques e dano pela metade (mínimo 1) | 0% sem Truque; 0% a 1% com 1; até 6% com 2 Truques |
 | 3 ou mais | Ataques e testes opostos falham sozinhos e não causam dano | 0%; só se vence mudando a situação |
 
-**Truques.** Cada Truque dá +5 no teste do lado de Tier menor e reduz em 1 a diferença usada na tabela acima (só para desvantagem, dano pela metade e bloqueio). O mestre aceita como Truque: usar o terreno, um plano preparado, uma regra do mundo do módulo, ou um sacrifício real (gastar toda a Reserva de energia ou perder metade da Vida). O máximo é 2 Truques por confronto, e cada Truque só vale uma vez.
+**Truques.** Cada Truque dá +5 no teste do lado de Tier menor e reduz em 1 a diferença usada na tabela acima (só para desvantagem, dano pela metade e bloqueio). O mestre aceita como Truque: usar o terreno, um plano preparado, uma regra do mundo do módulo, ou um sacrifício real (gastar toda a Reserva de energia ou perder metade da Vida, que só voltam no descanso longo). O máximo é 2 Truques por confronto, e cada Truque só vale uma vez.
 
 **Exemplo.** Um Tier 1 contra um Tier 2 vence 3% das vezes sem Truques, 24% com um Truque e 48% com dois. Contra um Tier 4 (diferença 3), nem dois Truques resolvem no combate direto. A vitória exige mudar a situação: fugir, selar o inimigo, convencê-lo ou usar uma regra do mundo definida no módulo.
 
@@ -190,10 +190,18 @@ Todo poder especial gasta de uma única reserva, que cada módulo renomeia e des
 
 | Descanso | Recupera |
 |---|---|
-| Respiro (alguns minutos, uma vez por cena) | 25% da Reserva máxima |
-| Descanso longo (noite ou equivalente) | Reserva e Vida por inteiro |
+| Respiro (alguns minutos, entre uma luta e a seguinte; no máximo 3 entre dois descansos longos) | 75% da Vida máxima e a Reserva inteira |
+| Descanso longo (noite ou equivalente) | Reserva e Vida por inteiro, e 1 de Determinação |
 
 O módulo pode trocar essa tabela (por exemplo, a energia só volta com uma condição do mundo), desde que a recuperação continue limitada.
+
+**Lutas por descanso** (revisão 24). O mestre planeja até **4 lutas Normais** por descanso longo, com um respiro entre uma e a seguinte. O descanso longo cobra: cada relógio de perigo avança 1 e uma facção age. Reserva ou Vida sacrificada num Truque só volta no descanso longo.
+
+| Lutas Normais seguidas (1 criatura padrão), sem item | 1 | 3 | 4 | 6 |
+|---|---|---|---|---|
+| Herói de referência de pé no fim | 84% a 85% | 55% a 59% | 46% a 49% | até 1% |
+
+O herói que ataca usa de 2,9 a 4,0 habilidades por luta (`tarefa4.py`, lutas Normais e Difíceis), e o que só usa Controle chega a 5,2. **A meta de 2 a 4 vale para quem ataca** (decisão do Isaac, 22/12/2026); o herói de Controle fica para as classes.
 
 **Esgotamento.** Com a Reserva em 0, o personagem tem desvantagem em todos os testes de ataque e de habilidade (a Defesa passiva não muda). Quem não gasta o último ponto de energia nunca cai nisso.
 
@@ -281,7 +289,7 @@ Nenhuma passa de 55% (o maior valor em 8 sementes foi 53,1%), e nenhuma Potênci
 
 ### Cura
 
-- **Cura = ⌈Dano base × Potência ÷ 3⌉**, gasta a Ação, não passa da Vida máxima e não levanta quem chegou a 0 (isso é regra do módulo). Diferente do ataque, a cura não tem um "básico grátis" para comparar; por isso ela é proporcional à Potência (mesmo rendimento por ponto de energia em qualquer Potência) e não ao Multiplicador. Com o Multiplicador, a cura de Potência 1 rendia demais (74% a 78% de vitória nos Tiers 4 e 10; `tarefa2.py` refaz essa conta).
+- **Cura = ⌈Dano base × Potência ÷ 3⌉**, gasta a Ação, não passa da Vida máxima e não levanta quem chegou a 0 (ver Queda e última chance). Diferente do ataque, a cura não tem um "básico grátis" para comparar; por isso ela é proporcional à Potência (mesmo rendimento por ponto de energia em qualquer Potência) e não ao Multiplicador. Com o Multiplicador, a cura de Potência 1 rendia demais (74% a 78% de vitória nos Tiers 4 e 10; `tarefa2.py` refaz essa conta).
 - A cura de Potência máxima é menor que o golpe forte do inimigo em todos os Tiers (por exemplo, 15 contra 21 no Tier 4 e 109 contra 147 no Tier 10).
 - Quem cura (a melhor de três políticas) contra quem só ataca: Potência máxima 41,8% (Tier 1), 43,0% (Tier 2), 51,0% (Tier 4), 51,6% (Tier 7) e 49,8% (Tier 10); o maior valor em 8 sementes foi 51,9%. Cura de Potência 1 rende só 16% a 27%: vale a Potência máxima. Nos Tiers 1 e 2 a cura é mais fraca por causa do arredondamento do Dano base 5 e 6.
 
@@ -295,6 +303,8 @@ O personagem melhora em dois ritmos: um ganho pequeno a cada sessão e um salto 
 - **Perícias:** a lista vem do módulo. Distribua 6 pontos, com no máximo +2 em cada.
 - **Habilidades:** 3 habilidades de Potência até 2, montadas pelas regras de blocos.
 - **Tier inicial:** o que o módulo definir (normalmente 1).
+- **Equipamento:** arma e armadura do grau do padrão do Tier (comum até o Tier 6, raro do 7 em diante; ver Itens) e **1 poção de cura**.
+- **Primeiras lutas:** não há inimigo de Tier 0, e as primeiras lutas de um herói novo são de capangas.
 
 **Criação em Tier superior.** Se a campanha começa no Tier N maior que 1, o personagem recebe 30 × (N − 1) PE para gastar na criação. Valem os tetos de Atributo e Perícia, os Espaços de habilidade e a Potência máxima do Tier; Vida e Reserva saem das tabelas.
 
@@ -329,6 +339,97 @@ O personagem sobe de Tier quando cumpre as três condições:
   - O personagem tem **uma por vez**: ao avançar, ele a refaz (a nova substitui a anterior, com a Potência máxima do novo Tier).
   - Ela **não ocupa Espaço de habilidade** e não custa PE; a limitação obrigatória é o preço disso e **não dá desconto de custo**.
   - Medição (Potência máxima, Uso único, sem desconto, contra quem não a tem): 50,5% a 51,2% nos Tiers 1, 2, 4 e 10. Com o desconto de −1 no custo, o Tier 1 sobe para 55% (55,0% a 55,8% em 8 sementes), no limite.
+
+## Itens e consumíveis
+
+Revisão 24. Arma dá dano, armadura dá Defesa, poções têm efeitos, e qualquer objeto pode ter efeitos. Item comum e item raro se trocam; o lendário é único e cresce. **O equipamento do herói é prêmio: os encontros não sobem por causa dele.**
+
+| Grau | Arma: soma ao Dano base | Armadura: Defesa passiva | Efeitos | Perícia pedida |
+|---|---|---|---|---|
+| Comum | 10% | +1 | 0 | nenhuma |
+| Raro | 20% | +2 | 1 | 2 |
+| Lendário | 30% | +3 | até 3 | 2 |
+
+- A porcentagem é do Dano base de quem usa, arredondada para cima e somada **antes dos multiplicadores**. No Tier 1, comum e raro dão o mesmo +1.
+- Só a arma dá dano e só a armadura dá Defesa (a exceção é o efeito de proteção contra um tipo de dano, abaixo). A arma não aumenta cura nem escudo. A Defesa da armadura entra no teto de ±4, não reduz o déficit do orçamento e não soma na Resistência a Controle.
+- A arma é de Vigor, Mente ou Presença, e o dano extra só vale em ataques com esse atributo.
+- **O custo da arma e da armadura é a limitação:** uma de cada, presa a um atributo, com Perícia pedida.
+- A Perícia pedida é a de ataque (arma), a de defesa (armadura) ou a do tema do item. Sem ela, o item vale os números de comum e não tem efeitos.
+- Ativos ao mesmo tempo: a arma, a armadura e **3 itens de efeito** (os efeitos da arma e da armadura não contam entre os 3). A troca é no descanso.
+
+**Efeitos**
+
+- Efeito que mexe na luta é montado com os blocos de habilidade e custa Reserva (2 × Potência, até a Potência máxima do Tier). Usar é a habilidade do turno. Não ocupa Espaço.
+- Efeito só de história não tem custo nem número, e **não vale como Truque**.
+- Efeito fora dos blocos (um turno extra, por exemplo) só entra num módulo depois de medido.
+- Famílias de exemplo: mover, perceber, controlar, proteger e curar, dobrar uma regra, social.
+
+**Tipos de dano e proteção.** Todo ataque tem um tipo (cortante, contundente, fogo, por exemplo), e a lista vem do módulo. O ataque básico usa o tipo da arma; o tipo de uma habilidade de ataque é escolhido quando ela é montada.
+
+- Uma armadura ou outro item de efeito pode ter **proteção contra um tipo: +2 de Defesa** contra ataques daquele tipo.
+- Conta como um dos efeitos do item (raro 1, lendário até 3), pede a mesma Perícia e não gasta Reserva.
+- Entra no teto de ±4 junto com a armadura, não soma na Resistência a Controle, e dois efeitos contra o mesmo tipo não somam.
+- Inimigos não usam este efeito (ainda não foi medido nos pontos do encontro).
+
+Medição (`tarefa4.py`, o melhor caso: todo golpe do inimigo é do tipo; herói e inimigo com o mesmo par; Tiers 1 a 10):
+
+| Luta | Par raro: sem / com proteção | Par lendário: sem / com proteção |
+|---|---|---|
+| 1 padrão | 77% a 80% / 86% a 88% | 74% a 75% / 79% a 83% |
+| 1 chefe | 56% a 67% / 74% a 81% | 57% a 66% / 63% a 74% |
+| 1 padrão + 2 capangas | 56% a 63% / 74% a 79% | 53% a 60% / 62% a 68% |
+
+Contra 1 padrão a luta continua Normal. Contra chefe e grupo, o par raro com proteção transforma uma luta Difícil em quase Normal; como o equipamento do herói é prêmio, o encontro não sobe. No lendário o ganho é menor, porque o teto de ±4 corta um ponto. Metade do dano, em vez da Defesa, foi medida num rascunho e descartada: o herói vencia 95% a 99%.
+
+**Lendário.** Tem nome e é único. **Um teste falho nunca o tira do herói.** A Perícia pedida é 2 nos três estados, e os feitos ficam no Livro de consequências.
+
+| Estado | Números | Efeitos | Como chega |
+|---|---|---|---|
+| Adormecido | de raro | 1 | ao ser achado |
+| Desperto | de lendário | 2 | um feito próprio dele, que o jogador conhece |
+| Exaltado | de lendário | 3 | um segundo feito, maior |
+
+**Consumíveis.** A mochila tem **3 lugares**, um consumível em cada. Usar gasta a Ação e o item some. A poção de cura devolve **50% da Vida máxima**. Outros efeitos seguem os blocos, na Potência máxima do Tier, sem custo de Reserva.
+
+**Medição** (`tarefa4.py`, herói de pé depois de 4 lutas contra 1 padrão, Tiers 1 a 10; sem item: 46% a 49%):
+
+| Situação | De pé após 4 lutas |
+|---|---|
+| Só o herói com par comum / raro / lendário | 62% a 69% / 73% a 81% / 86% a 89% |
+| Sem arma e armadura, 1 / 2 / 3 poções | 63% a 67% / 77% a 81% / 87% a 89% |
+| Os dois lados com o par do padrão do Tier | 34% a 43% |
+| Idem, herói com 1 poção | 48% a 64% |
+| Inimigo com o par, herói sem item | 7% a 24% |
+
+O começo é duro. Contra um padrão equipado, o herói recém-criado (par comum e 1 poção, Tier 1) vence 83% da primeira luta e 21% de 4 seguidas; sem nada, 47% e 4%. No Tier 7: 91% e 50%; sem nada, 56% e 8%.
+
+Suposições: herói de referência com a arma do atributo dele e a Perícia pedida, arma e armadura do mesmo grau; poção usada com menos de 40% da Vida; no "começo" do Tier 1, o herói tem 1 ponto de ataque e 1 de Defesa a menos. **Não medido:** efeitos de item, consumíveis que não curam, arma e armadura de graus diferentes, Perícia e atributo como requisito.
+
+## Queda e última chance
+
+Revisão 24. Com 0 de Vida o herói cai. Nada é rolado durante o combate; sozinho, o combate acaba ali.
+
+- **Último ato:** no momento da queda, o jogador pode escolher uma ação que sai como sucesso crítico. Depois dela, o herói morre.
+- **Resistir:** sem último ato, depois do combate o jogador rola d20 + **Vigor ou Presença** (à escolha) + Perícia + Bônus de Tier, contra a dificuldade Difícil do Tier. Sem Determinação.
+- O código sorteia onde pegou: **corpo, sentidos, mente ou laços**. O mestre narra a sequela dentro disso.
+- Quem sobrevive acorda com 1 de Vida.
+
+| Resultado | O que acontece |
+|---|---|
+| Falha crítica | Morte |
+| Falha | Sequela permanente: −1 num atributo ligado à área, com um motivo na história |
+| Sucesso | Sequela passageira: sai no próximo descanso longo |
+| Sucesso crítico | Sem sequela |
+
+Conta exata, Tiers 1 a 10 (`tarefa4.py`), em %:
+
+| Herói | Morte | Permanente | Passageira | Sem sequela |
+|---|---|---|---|---|
+| Sem atributo nem perícia | 35 a 55 | 40 a 45 | 0 a 15 | 0 a 5 |
+| Típico | 15 a 20 | 45 | 30 a 35 | 5 |
+| No teto | 5 | 40 a 45 | 45 a 50 | 5 |
+
+Não medido: o último ato e as sequelas acumuladas em muitas lutas.
 
 ## Criaturas e encontros (jogo solo)
 
@@ -413,6 +514,19 @@ Por que o capanga vale diferente sozinho e acompanhado: sozinhos, os capangas ca
 7. **Herói com tudo no teto.** Se Vigor, Mente e Presença também estão no teto (além da Agilidade), **tire 2 pontos** do encontro, menos numa luta só de capangas. Sem o desconto, esse herói acha 20 de 54 lutas um degrau mais fáceis (1 padrão: 92% a 94%; 1 padrão + 2 capangas: 79% a 80%); com ele, 54 de 54 caem na faixa (6000 lutas por célula). A luta mais apertada é 1 chefe 1 abaixo + 1 padrão 1 abaixo, que com o desconto fica Difícil: 49% no Tier 8, na divisa do Mortal. Com um só atributo a mais no teto, nada muda.
 8. **Hordas só de capangas.** Numa luta só de capangas, do 9º capanga do mesmo Tier em diante cada um vale ½ (12 capangas: 10 pontos, Normal, 79% a 82%; antes 12 pontos, Difícil). **Se falta Defesa ao herói** (Defesa abaixo da referência), todos valem 1: com o ½, 12 capangas contra um herói com 3 pontos a menos de Defesa davam 41% a 47%, abaixo do Difícil (segunda rodada da revisão de 22/12). Capangas 2 Tiers abaixo junto de capangas mais fortes ficam no máximo 4: 7 capangas + 4 deles vencem 94% a 95% com quem ataca pelo Vigor e 90% a 93% com quem ataca pela Mente (Fácil); com 10, quem ataca pela Mente cai para 87% a 90%, e com 30, quem ataca pelo Vigor cai para 85% a 91%, mais difícil que o Fácil que a tabela daria.
 
+9. **Poção no inimigo** (revisão 24). Cada inimigo com poção de cura **soma 3 pontos**. Capanga não leva poção. Com 1 inimigo com poção (Tiers 1 a 10), a vitória cai na faixa dos pontos: padrão 65% a 68% (Difícil), chefe 35% a 43%, elite 23% a 29% e padrão + 2 capangas 43% a 49% (Mortal). Com poção em mais de um inimigo a soma erra para o lado fácil: 2 padrões 1 abaixo com poção (Mortal pela tabela), o herói ainda vence 36% a 76%.
+10. **Herói atrás** (revisão 24). Se o equipamento dos inimigos é 1 ou 2 graus melhor que o do herói, **some 2 pontos**; 3 graus, 4 pontos. Vale o grau mais alto entre os inimigos e o mais baixo entre a arma e a armadura do herói. Do Tier 4 ao 10, de 4,4% a 5,2% das lutas medidas saem mais duras que a tabela, nas 11 sementes (limite 6%), quase todas com 1 elite 1 abaixo, que leva item raro, mais capangas (lutas Normais que saem em 55% a 69%, ou Difíceis em 40% a 44%); nos Tiers 1 a 3, nenhuma de 29. Somar só 1 ponto nos Tiers 1 a 3, como o primeiro desenho, deixava 1 padrão + 2 capangas contra herói sem item em 43% (Tier 3); o Isaac escolheu 2 pontos em todos os Tiers (22/12/2026).
+
+**Inimigos equipados** (revisão 24). Todo inimigo capaz de usar item usa arma, armadura e poção (bicho sem mãos não usa). Arma e armadura do inimigo **não** entram nos pontos. O que ele carregava pode ser do herói, inclusive a poção que não bebeu: o código rola o que aparece.
+
+| Tiers | Capanga e padrão | Elite | Chefe |
+|---|---|---|---|
+| 1 a 3 | comum | comum | comum |
+| 4 a 6 | comum | raro | raro |
+| 7 a 10 | raro | raro | lendário se tiver nome; senão, raro |
+
+Com os dois lados no mesmo grau, as 171 lutas medidas (6 encontros, 3 graus, Tiers 1 a 10) ficam na faixa da tabela, com a folga de sempre nos Tiers 2 e 3.
+
 **Controle em grupo** (no duelo: 45% a 53%). No jogo solo, a Ação do herói é o recurso mais caro:
 
 - O herói que abre com Controle ganha no máximo 3,6 pontos (Desorientado no chefe; em 11 sementes o maior ganho varia de 2 a 8). Contra elite e capangas ele perde até 17 pontos, porque a Ação valia mais derrubando capangas.
@@ -456,6 +570,7 @@ Um módulo é esta ficha preenchida; ela cobre um cenário e não pode alterar a
 | Faixa de Tiers (mínimo, inicial e teto) |  |
 | Lista de Perícias |  |
 | Efeitos e habilidades permitidos |  |
+| Tipos de dano (de ataques, armas e proteções) |  |
 | Efeitos proibidos |  |
 | Limitações extras do mundo |  |
 | Marco de avanço de cada Tier |  |
@@ -476,11 +591,16 @@ Antes de usar um módulo, o mestre confere cada item; qualquer “não” obriga
 - O Controle usa só as condições da lista, com o teto de duração e a Potência mínima do núcleo.
 - Bônus circunstanciais ficam entre −4 e +4 por teste (o Truque fica de fora).
 - Todo ganho de poder cobra um custo (energia, Vida, espaço ou limitação).
-- A Reserva de energia cobre 2 a 4 habilidades por cena, nem 1, nem 10.
+- A Reserva de energia cobre 2 a 4 habilidades por cena, nem 1, nem 10 (medido no herói que ataca).
 - Toda luta é montada pelo orçamento de ameaça; criatura acima do Tier do herói só com Truque ou mudança de situação.
 - Criatura 2 Tiers ou mais abaixo do herói é capanga; a ação extra do chefe não causa dano nem impõe condição.
 - Atributos: só os pontos acima de 2 dão papel, a Agilidade nunca é atributo de ataque, e o custo crescente vale (ninguém compra tudo o que existe; o herói com tudo da luta no teto usa o desconto do orçamento).
 - O herói tem uma habilidade em Área que alcança todos os inimigos; senão, a luta respeita o limite de capangas do herói sem Área.
+- Entre dois descansos longos há no máximo 3 respiros e 4 lutas Normais.
+- Cada herói usa 1 arma, 1 armadura e até 3 itens de efeito; arma e armadura presas a um atributo e a uma Perícia.
+- Efeito de item que mexe na luta usa os blocos e paga Reserva (a exceção medida é a proteção contra um tipo); efeito fora dos blocos só depois de medido.
+- O módulo lista os tipos de dano, e todo ataque tem um.
+- Inimigo com poção soma 3 pontos, e equipamento melhor que o do herói soma 2 ou 4.
 - Cada Tier tem um Marco de avanço claro, que o jogador conhece.
 - Existem de 3 a 5 regras especiais do mundo, e nenhuma muda as fórmulas do núcleo.
 - A lista de efeitos proibidos está preenchida.
@@ -626,3 +746,16 @@ Suposições: as da seção "Criaturas e encontros"; o valor de um ponto de Ment
 Limites conhecidos: (1) Controle e cura (tarefa 2) foram medidos com o personagem típico, que tem tudo em 2; com os papéis, um herói de Vigor alto aguenta mais Controle e cura menos em proporção, e isso não foi medido. (2) O Esforço em testes de Perícia fora da luta não foi simulado. (3) Nos Tiers 1 a 3 o custo crescente deixa o herói real abaixo da referência por mais tempo, e a regra do déficit cobre isso.
 
 **Revisão 23 (22/12/2026, risco antes do dado e Determinação; tarefa 3c).** Decisões do Isaac (D30, D31): Determinação e Esforço separados por tipo de teste; Determinação e sucesso com custo só nos riscos arriscado e desesperado. Regra na seção "Risco antes do dado e Determinação"; o Esforço passa a valer nos ataques e nos testes de risco controlado. O motor de lutas não muda, porque os ataques não mudam. Verificações: 8 critérios novos em `regras.py` e 5 em `risco.py`.
+
+**Revisão 24 (22/12/2026, descanso, itens e queda; tarefa 4).** Desenho aprovado pelo Isaac (`../superpowers/specs/2026-12-22-d20-descanso-itens-design.md`), com duas decisões depois da simulação: a meta de 2 a 4 habilidades vale para quem ataca, e o herói atrás soma 2 pontos em todos os Tiers. Uma terceira decisão veio na revisão do texto: efeito de proteção contra um tipo de dano. Prova: `python3 tarefa4.py` em `simulacao/` (7 critérios) e 26 verificações novas em `regras.py`. Sem item, o motor dá as mesmas saídas de antes (`tarefa1.py`, `tarefa2.py`, `tarefa3.py`, `atributos.py`, `pe_altos.py`).
+
+| Regra nova | Decisão |
+|---|---|
+| Descanso | 3 respiros de 75% da Vida e a Reserva inteira (antes: 25% da Reserva, um por cena); o descanso longo cobra relógios e uma facção; 4 lutas Normais |
+| Itens | Comum, raro e lendário; arma dá dano, armadura dá Defesa; efeitos pelos blocos; lendário que desperta |
+| Tipos de dano | Todo ataque tem um tipo, listado no módulo; um efeito de item dá +2 de Defesa contra um tipo |
+| Consumíveis | Mochila de 3 lugares; poção de cura de 50% da Vida |
+| Inimigos | Usam arma, armadura e poção; poção soma 3 pontos; herói atrás soma 2 ou 4 |
+| Queda | Último ato ou resistir com Vigor ou Presença; sequela em corpo, sentidos, mente ou laços |
+
+Achado aberto: o herói que só ataca com o golpe básico e gasta a Reserva em defesa, cura ou Controle vence duelos contra 1 padrão (52% a 92%), mas vence menos grupos do que a tabela promete (1 padrão + 2 capangas, faixa de 50% a 75%: 32% a 43% só com defesa, 31% a 56% só com cura, 22% a 32% só com Controle). O robô do teste é simples (nunca usa habilidade de ataque), então é o pior caso. Fica para a tarefa das classes.

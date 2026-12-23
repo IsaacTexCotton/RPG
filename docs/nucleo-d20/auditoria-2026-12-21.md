@@ -53,9 +53,9 @@ Observação sobre o item 3: o jogo do repositório é solo (um herói), então 
 - ~~**Controle e condições** (9)~~ **escrito na rev. 19**: 4 condições com números, teste do alvo, teto de duração (3 turnos; 2 para a que tira a Ação) e imunidade na cena. Vitória de quem usa Controle: 45% a 53% (maior em 8 sementes: 53,1%). O atordoamento de 5 rodadas da auditoria não existe mais.
 - ~~**Cura**~~ **escrita na rev. 19**: ⌈Dano base × Potência ÷ 3⌉, menor que o golpe forte do inimigo em todos os Tiers. Simulada: Potência máxima vence 42% a 52%. A fórmula antiga (× Multiplicador) dava 74% a 78% para a Potência 1.
 - ~~**Criaturas e grupo, orçamento de ameaça, chefes**~~ **escrito na rev. 21**: herói de referência, criatura padrão por Tier, papéis, ação extra do chefe, orçamento em pontos, multidões, herói abaixo do teto, Controle em grupo (+3,6 pontos no máximo para o herói na rev. 22, semente 18; +5,5 na rev. 21). A revisão independente achou 7 problemas na primeira versão (2 graves); todos conferidos e corrigidos (ver o registro da revisão 21 no núcleo).
-- **Encontros por descanso** (10): não declarado. (tarefa 4)
+- ~~**Encontros por descanso** (10)~~ **escrito na rev. 24**: até 4 lutas Normais, com 3 respiros.
 - ~~**Empilhamento de bônus** (16)~~ **escrito na rev. 19**: teto de ±4 nos bônus circunstanciais, Truque de fora, vantagem separada. A Precisão da rev. 17 (+2 por +1 de custo, até 2 vezes) vencia 63% sozinha e foi trocada por +2 por +2 de custo, uma vez (51% a 53%).
-- **Itens e tesouro** (13): não existem. (tarefa 4)
+- ~~**Itens e tesouro** (13)~~ **escrito na rev. 24**: arma, armadura, efeitos, lendário e consumíveis.
 - ~~**Esgotamento**~~ **escrito na rev. 19**: cada ponto de energia faltante custa ⌈10% do Dano base⌉ de Vida (14% a 22% da Vida por habilidade de Potência máxima); quem paga com Vida vence 34% a 37%.
 - ~~**Habilidade de Assinatura**~~ **escrita na rev. 19**: uma por vez, não ocupa Espaço, a limitação não dá desconto de custo (50,5% a 51,2%).
 
@@ -77,8 +77,8 @@ Observação sobre o item 3: o jogo do repositório é solo (um herói), então 
 | Nenhum efeito encerra luta com um teste | sim (rev. 19 em duelo: nada passa de 55%; rev. 21 em grupo: o Controle de nenhum lado muda a vitória em 25 pontos; o herói ganha no máximo +3,6 na rev. 22) |
 | Orçamento de ameaça e papéis de inimigo | sim (rev. 21) |
 | Chefes com ações extras ou lacaios | sim (rev. 21: ação extra sem dano; capangas entram no orçamento) |
-| Encontros por descanso declarados | não |
-| Riqueza por nível e limites de itens | não |
+| Encontros por descanso declarados | sim (rev. 24) |
+| Riqueza por nível e limites de itens | em parte (rev. 24: limites de itens e grau dos inimigos por Tier; sem tabela de riqueza) |
 | Simulação por Tier-chave | sim (Tiers 1, 4, 6, 8, 10) |
 | Playtest em 3 mesas | não |
 | Errata datada | não |
@@ -98,3 +98,4 @@ Resumo após a tarefa 3: 8 cumprem (simulação por Tier-chave, valor de +1, emp
 - Efeito extra (até 54,3%) e Controle acima da Potência mínima (até 54,1%) estão a cerca de 1 ponto do limite de 55%.
 - Risco e Determinação (rev. 23): não medidos com desafio de outro Tier, tentativas seguidas e testes por descanso.
 
+**Depois da tarefa 4 (rev. 24).** Feito: as lutas seguidas sem descanso longo foram medidas (`tarefa4.py`) e o herói sem habilidade de ataque foi medido contra grupos (fica abaixo da faixa: achado aberto para a tarefa das classes). Os outros itens desta lista continuam abertos. Novos: efeitos de item, consumíveis que não curam, arma e armadura de graus diferentes, poção em mais de um inimigo (a soma erra para o lado fácil), último ato e sequelas acumuladas não foram medidos a fundo.
