@@ -13,8 +13,8 @@ ruído de sorteio: com 1500 lutas, 2 desvios dão 2,6 pontos perto de 50%.
 Uma célula "erra para o lado seguro" quando a luta sai um degrau mais fácil que a tabela (o mestre esperava pior).
 O que nunca pode acontecer é a luta sair mais difícil que a tabela.
 
-Rodar de dentro de simulacao/:  python3 tarefa3.py [semente] [V|M|P]     (cerca de 70 a 90 segundos com 4 núcleos; usa todos os que houver)
-Com M ou P, tudo roda com a referência que ataca pela Mente ou pela Presença (as criaturas continuam as mesmas).
+Rodar de dentro de simulacao/:  python3 tarefa3.py [semente] [F|V|M|P]     (cerca de 70 a 90 segundos com 4 núcleos; usa todos os que houver)
+Com F, M ou P, tudo roda com a referência que ataca pela Força, pela Mente ou pela Presença (as criaturas continuam as mesmas).
 """
 import random, statistics, sys, os, zlib
 from multiprocessing import Pool
@@ -22,7 +22,7 @@ from turnos import *
 
 confere_tabelas()
 SEMENTE = int(sys.argv[1]) if len(sys.argv) > 1 else 18
-REG['ataque_ref'] = sys.argv[2] if len(sys.argv) > 2 else 'V'   # rev. 22: 'M' ou 'P' roda tudo com a referência que ataca pela Mente ou pela Presença
+REG['ataque_ref'] = sys.argv[2] if len(sys.argv) > 2 else 'V'   # rev. 22 e 25: 'F', 'M' ou 'P' roda tudo com a referência que ataca pela Força, Mente ou Presença
 random.seed(SEMENTE)
 T = Teste()
 N = 1500

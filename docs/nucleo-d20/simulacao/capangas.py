@@ -163,4 +163,5 @@ if __name__ == '__main__':
         print(f"  Tier {t:2d} {'sem Área ' if m == 'sem' else ''}{descreve(c)}: {v:.1f}% (tabela: {d}, {pts_} pts; "
               f"{'mais difícil' if mais_dificil(v, d) else 'dois degraus ou mais fácil'})")
     T.ok(not erros, "o melhor candidato não tem célula com ERRO")
+    T.ok(contagem(hoje)[0] == 0, "a tabela de hoje (a adotada em turnos.py) não tem célula com ERRO")
     T.fim()

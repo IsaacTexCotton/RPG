@@ -1,6 +1,6 @@
 # Núcleo d20: Força, classes base e companheiro (tarefa 8d2), desenho
 
-Situação: **aprovado pelo Isaac em 23/12/2026**. Nada foi programado. Onde está **(proposta)**, a ideia foi minha e ele aprovou
+Situação: **aprovado pelo Isaac em 23/12/2026**. O plano 1 de 3 (Força e dano automático) está feito; o companheiro e as classes não foram programados. Onde está **(proposta)**, a ideia foi minha e ele aprovou
 junto com o desenho.
 
 ## Para que serve
