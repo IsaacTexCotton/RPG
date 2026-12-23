@@ -13,19 +13,21 @@ Prova: desenho aprovado pelo Isaac; heróis de defesa, cura e Controle medidos c
 
 Situação: o desenho começou (skill `brainstorming`). **Nada foi aprovado nem escrito em `superpowers/specs/`.**
 
-Pergunta feita ao Isaac, ainda sem resposta: o herói de defesa, cura ou Controle precisa vencer sozinho, ou pode contar com a equipe? (Sugestão: sozinho, porque o jogo é solo.)
+Decidido pelo Isaac: os heróis de defesa, cura e Controle **podem contar com a equipe** (não precisam vencer sozinhos).
+Com isso, classes e equipe vão no mesmo desenho, e os heróis de suporte são medidos com companheiro.
 
-Proposta apresentada:
-- Quatro classes: Atacante, Guardião, Curandeiro e Controlador (o módulo troca os nomes).
+Pergunta feita, ainda sem resposta: quem decide o que o companheiro faz na luta? (o jogador; ele sozinho; ou ele sozinho
+com ordem do jogador, que é a sugestão).
+
+Proposta apresentada (classes, ainda sem aprovação):
+- Quatro classes: Atacante, Guardião, Curandeiro e Controlador (o módulo troca os nomes). O suporte é o Curandeiro.
 - Cada classe: 1 poder próprio (regra que os blocos não compram), habilidades iniciais e um uso fora da luta.
-- Guardião: o escudo devolve parte do dano absorvido. Curandeiro: curar e fazer o ataque básico no mesmo turno.
-  Controlador: mais dano em alvo com a condição dele. Atacante: poder pequeno, porque o orçamento foi medido nele.
-- Alternativas: classe só como pacote de habilidades (barata, não resolve o achado aberto); ajuste no núcleo
-  para todos (resolve o achado, mas não cria classes).
-- Equipe num segundo desenho, depois das classes: muda o orçamento de lutas inteiro.
+- Poderes pensados quando a meta era vencer sozinho (rever com equipe): o escudo do Guardião devolve parte do dano;
+  o Curandeiro cura e ataca no mesmo turno; o Controlador causa mais dano em alvo com a condição dele.
+  O poder do Atacante é pequeno, porque o orçamento foi medido nele.
+- O núcleo não tem efeito que fortaleça um aliado; se houver classe assim, entra no desenho da equipe.
 
 ## Depois
-- Segundo desenho: equipe com curandeiro (quem decide as ações do companheiro ainda não foi discutido).
 - 8e: módulo cósmico completo, sem obra existente, e uma cena de exemplo.
 - 8g, 8h, 8i: levar o d20 ao app, só quando o Isaac mandar (D28, D30).
 
@@ -34,7 +36,7 @@ Proposta apresentada:
 - Não criar módulo de obra existente. Foco: mundo cósmico (Tiers 6 a 10), jogo solo.
 
 ## Pendências com o Isaac
-- A pergunta e a proposta acima.
+- A pergunta sobre o companheiro e a proposta de classes acima.
 - Suposições da rev. 24 que ele pode rever: armadura e proteção não somam na Resistência a Controle; inimigos não usam a proteção; dois efeitos contra o mesmo tipo não somam.
 - O que fazer com as campanhas já começadas no 2d6 (decisão 6; antes da 8i). Ferimentos no d20 (decisão 7).
 - Herdadas, sem conferir no claude.ai: atualizar o documento "Núcleo d20 coringa" (está na revisão 17); o documento "Módulo Hunter x Hunter" foi criado por engano (perguntar se pode apagar e mover a seção "Configuração de campanha" para o núcleo).
