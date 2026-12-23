@@ -39,8 +39,8 @@ T.ok(pontos(7, C(7, 3), area=False) == 3 and pontos(7, C(7, 4), area=False) is N
      "regra 6: sem Área, no máximo 3 capangas numa luta só de capangas")
 T.ok(pontos(7, [('padrao', 7)] + C(7, 2), area=False) == 11.5 and pontos(7, [('padrao', 7)] + C(7, 3), area=False) is None,
      "regra 6: sem Área, no máximo 2 capangas ao lado de outro inimigo")
-T.ok(pontos(8, [('padrao', 8)], tudo_no_teto=True) == 8 and pontos(8, C(8, 7), tudo_no_teto=True) == 7,
-     "regra 7: tudo no teto tira 2 pontos, menos numa luta só de capangas")
+T.ok(pontos(8, [('padrao', 8)], tudo_no_teto=True) == 7 and pontos(8, C(8, 7), tudo_no_teto=True) == 7,
+     "regra 7: tudo no teto tira 3 pontos, menos numa luta só de capangas")
 T.ok(pontos(10, C(10, 12)) == 10 and pontos(10, C(10, 8)) == 8,
      "regra 8: do 9º capanga do mesmo Tier em diante cada um vale ½")
 T.ok(pontos(10, C(10, 12), 3, falta_defesa=True) == 15,
@@ -53,6 +53,7 @@ T.ok(heroi_ref(6, 2, 0)['hpmax'] == heroi_ref(6)['hpmax'] - 2 * bonus_vigor(6),
      "o déficit de ataque sai do atributo: o herói de Vigor perde a Vida junto")
 T.ok(heroi_ref(6, 2, 0, ataque='M')['en'] < heroi_ref(6, ataque='M')['en'], "o herói de Mente com déficit perde a Reserva junto")
 T.ok(heroi_ref(6, 2, 0, ataque='P')['esforco'] == heroi_ref(6, ataque='P')['esforco'] - 2, "o herói de Presença com déficit perde o Esforço junto")
+T.ok((heroi_ref(6, 0, 0, 'F')['forca'], heroi_ref(6, 2, 0, 'F')['forca']) == (3, 1), "o herói de Força com déficit perde o dano junto")
 T.ok(heroi_ref(6, 0, 2)['agi'] == teto_ap(6) - 2, "o déficit de Defesa sai da Agilidade (iniciativa junto)")
 
 print("\n=== Garantias do motor ===")
@@ -156,7 +157,7 @@ T.ok([(numeros_lendario(f), efeitos(3, 2, f)) for f in (0, 1, 2)] == [(2, 1), (3
      "lendário: adormecido (números de raro, 1 efeito), desperto (2) e exaltado (3)")
 
 print("\n=== Força (8d2) ===")
-T.ok([DANO_FORCA[t] for t in range(1, 11)] == [(1, 1, 1)] * 4 + [(1, 2, 3), (1, 2, 3), (1, 2, 4), (2, 4, 8), (2, 4, 10), (3, 5, 12)],
+T.ok([DANO_FORCA[t] for t in range(1, 11)] == [(1, 1, 1)] * 4 + [(1, 2, 3), (1, 2, 3), (1, 2, 4), (2, 4, 8), (2, 4, 10), (3, 6, 12)],
      "tabela do dano da Força (3, 4 e 5 pontos)")
 T.ok([bonus_forca(7, f) for f in (1, 2, 3, 4, 5)] == [0, 0, 1, 2, 4] and bonus_forca(1, 5) == 1,
      "só os pontos acima de 2 contam, até o teto do Tier")

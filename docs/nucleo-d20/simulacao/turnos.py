@@ -377,7 +377,7 @@ def bonus_vigor(t): return math.ceil(REG['kv'] * DANO[t] - 1e-9)
 
 DANO_FORCA = {       # Tier: quanto a Força 3, 4 ou 5 soma ao Dano base
     1: (1, 1, 1), 2: (1, 1, 1), 3: (1, 1, 1), 4: (1, 1, 1),   # até o Tier 4 só o 1º ponto vale
-    5: (1, 2, 3), 6: (1, 2, 3), 7: (1, 2, 4), 8: (2, 4, 8), 9: (2, 4, 10), 10: (3, 5, 12),
+    5: (1, 2, 3), 6: (1, 2, 3), 7: (1, 2, 4), 8: (2, 4, 8), 9: (2, 4, 10), 10: (3, 6, 12),
 }
 
 def bonus_forca(t, forca):
@@ -460,14 +460,14 @@ LIMITE_SEM_AREA = (3, 2)  # rev. 22 (revisão de 22/12): herói sem Área: no m�
 CAPANGA_CHEIOS = 8        # rev. 22 (revisão de 22/12): numa luta só de capangas, os 8 primeiros do mesmo Tier valem 1; os outros, ½
 LIMITE_HORDA_2 = 4        # rev. 22 (revisão de 22/12): luta só de capangas: no máximo 4 capangas 2 abaixo junto de capangas mais fortes
                           # (com 10, o herói que ataca pela Mente vencia 87% a 90% de 7 capangas + 10, abaixo do Fácil)
-REG.update(deficit_inteiro=True, tier5_mais1=True, desconto_tudo_no_teto=2)
+REG.update(deficit_inteiro=True, tier5_mais1=True, desconto_tudo_no_teto=3)
 
 def pontos(t_heroi, inimigos, deficit=0, area=True, tudo_no_teto=False, falta_defesa=False, pocoes=0, atras=0):
     """Soma do orçamento. inimigos = [(papel, Tier), ...].
     Devolve None se alguma criatura está acima do herói (fora do orçamento) ou se a luta passa de um limite de capangas.
     deficit: pontos de ataque + Defesa que o herói tem a menos que a referência.
     area: o herói tem habilidade em Área que alcança todos os inimigos (a referência tem). Sem ela, valem LIMITE_SEM_AREA.
-    tudo_no_teto: Vigor, Mente e Presença também no teto (além da Agilidade): tira REG['desconto_tudo_no_teto'] pontos,
+    tudo_no_teto: Força, Vigor, Mente e Presença também no teto (além da Agilidade): tira REG['desconto_tudo_no_teto'] pontos,
     menos numa luta só de capangas.
     falta_defesa: o herói tem Defesa abaixo da referência; então todo capanga do mesmo Tier vale 1 (sem o ½ do 9º).
     pocoes: inimigos que levam poção de cura (rev. 24). atras: graus que o equipamento dos inimigos está à frente

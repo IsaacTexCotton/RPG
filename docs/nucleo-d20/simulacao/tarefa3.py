@@ -75,15 +75,15 @@ def _job_pol(args):
     comp, t, modo, n, semente = args
     random.seed(semente)
     if modo == 'tudo':
-        cap = teto_ap(t); ref = REG['ataque_ref']; extra = dict(P=cap)   # o atributo de ataque já está no teto
+        cap = teto_ap(t); ref = REG['ataque_ref']; extra = dict(F=cap, P=cap)   # o atributo de ataque já está no teto
         if ref != 'V': extra['V'] = cap
         if ref != 'M': extra['M'] = cap
         return vit_grupo(lambda: aplica_atributos(heroi_ref(t), t, **extra), lambda: monta(t, comp), n)[0]
     return vit_grupo(lambda: heroi_ref(t), lambda: monta(t, comp), n, pol_h=POLS[modo])[0]
 
 def mede_pol(lista, n=N, bloco=0):
-    """lista de (comp, t, modo): 'sem' = herói sem Área; 'p1' = só uma Área na Potência 1; 'tudo' = Vigor, Mente e
-    Presença também no teto. Devolve {(comp, t, modo): % de vitória}."""
+    """lista de (comp, t, modo): 'sem' = herói sem Área; 'p1' = só uma Área na Potência 1; 'tudo' = Força, Vigor, Mente
+    e Presença também no teto. Devolve {(comp, t, modo): % de vitória}."""
     jobs = [(c, t, m, n, zlib.crc32(repr((SEMENTE, bloco, c, t, m)).encode())) for c, t, m in lista]
     with Pool(os.cpu_count() or 1) as p: res = p.map(_job_pol, jobs, chunksize=2)
     return {(c, t, m): r for (c, t, m), r in zip(lista, res)}
@@ -374,14 +374,14 @@ if __name__ == '__main__':
     T.ok(not erros_p1, f"uma habilidade em Área na Potência 1 basta: com só ela, nenhuma de {len(AREA + CONTRA) * len(TA)} células sai mais difícil que a tabela")
 
     # ------------------------------------------------------------- I) herói com tudo no teto (revisão de 22/12)
-    print(f"\n=== I) Herói com Vigor, Mente e Presença também no teto: tire {REG['desconto_tudo_no_teto']} pontos do encontro ({N_PRECISO} lutas por célula) ===")
+    print(f"\n=== I) Herói com Força, Vigor, Mente e Presença também no teto: tire {REG['desconto_tudo_no_teto']} pontos do encontro ({N_PRECISO} lutas por célula) ===")
     TUDO = [(('padrao', 0, 1),), (('elite', 1, 1), ('capanga', 0, 2)), (('padrao', 1, 2),), (('padrao', 0, 1), ('capanga', 0, 2)),
             (('padrao', 0, 1), ('capanga', 0, 4)), (('elite', 0, 1),), (('chefe', 0, 1),), (('elite', 1, 1), ('padrao', 1, 1)),
             (('capanga', 0, 10),), (('padrao', 0, 1), ('capanga', 0, 5)), (('padrao', 0, 1), ('padrao', 1, 1)), (('elite', 1, 2),),
             (('chefe', 1, 1), ('padrao', 1, 1)), (('chefe', 0, 1), ('capanga', 0, 2)), (('elite', 0, 1), ('capanga', 0, 2)),
             (('padrao', 1, 3),), (('padrao', 1, 1), ('capanga', 0, 5)), (('elite', 1, 1), ('capanga', 0, 4))]
     TT = (6, 8, 10)
-    res_t = mede_pol([(c, t, 'tudo') for c in TUDO for t in TT], n=N_PRECISO, bloco=9)   # 1 chefe 1 abaixo + 1 padrão 1 abaixo fica em 49% no Tier 8, perto do piso
+    res_t = mede_pol([(c, t, 'tudo') for c in TUDO for t in TT], n=N_PRECISO, bloco=9)   # antes da Força, 1 chefe 1 abaixo + 1 padrão 1 abaixo ficava em 49% no Tier 8, perto do piso
     cont_t = {False: {'ok': 0, 'seguro': 0, 'ERRO': 0}, True: {'ok': 0, 'seguro': 0, 'ERRO': 0}}; erros_t = []
     for c in TUDO:
         inim_ = [(p, 10 - a) for p, a, n in c for _ in range(n)]
@@ -394,7 +394,7 @@ if __name__ == '__main__':
     tot_t = len(TUDO) * len(TT)
     print(f"  sem o desconto: na faixa {cont_t[False]['ok']}, um degrau mais fácil {cont_t[False]['seguro']}, erro {cont_t[False]['ERRO']} (de {tot_t})")
     print(f"  com o desconto: na faixa {cont_t[True]['ok']}, um degrau mais fácil {cont_t[True]['seguro']}, erro {cont_t[True]['ERRO']} (de {tot_t})")
-    T.ok(not erros_t and cont_t[True]['ok'] >= 0.85 * tot_t, f"com Vigor, Mente e Presença no teto e {REG['desconto_tudo_no_teto']} pontos a menos, {cont_t[True]['ok']} de {tot_t} células caem na faixa e nenhuma sai mais difícil (sem o desconto: {cont_t[False]['ok']} na faixa)")
+    T.ok(not erros_t and cont_t[True]['ok'] >= 0.85 * tot_t, f"com Força, Vigor, Mente e Presença no teto e {REG['desconto_tudo_no_teto']} pontos a menos, {cont_t[True]['ok']} de {tot_t} células caem na faixa e nenhuma sai mais difícil (sem o desconto: {cont_t[False]['ok']} na faixa)")
 
     # ------------------------------------------------------------- J) horda só de capangas (revisão de 22/12)
     HORDA = (('capanga', 0, 7), ('capanga', 2, 30))
