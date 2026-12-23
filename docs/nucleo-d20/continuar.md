@@ -1,34 +1,31 @@
 # Núcleo d20: continuar
 
-Atualizada em 2026-12-23. Branch `claude/quirky-edison-6a9ga1`, último commit que mudou `.py`: `634a024`; depois dele só texto.
+Atualizada em 2026-12-23. Branch `claude/clever-rubin-ujjx6b`, criada da `main` no commit `a376d11` (merge do PR 11, plano 1).
 
 ## Estado conferido
-- O plano 1 de 3 da tarefa 8d2 (Força e dano automático) está feito: `docs/superpowers/plans/2026-12-23-d20-forca-dano-automatico.md`. O núcleo está na rev. 25 (D35 a D41).
-- **A tarefa 8d2 não está completa:** faltam o companheiro e as classes (planos 2 e 3).
-- A revisão final do plano 1 foi feita, e os ajustes dela foram aplicados e reconferidos (textos e uma verificação a mais no `capangas.py`; nenhuma regra mudou).
-- Rodado no `634a024`: `python3 regras.py` 83/83; `python3 tarefa3.py` (semente 18) 18/18; `python3 capangas.py 18` 3/3; `python3 atributos.py` (semente 18) 14/14; `npm run test:unit` passou.
-- Não rodados aqui no `634a024` (o motor não mudou): `tarefa4.py`, `tarefa2.py`, `pe_altos.py`.
-- Fluxo "Simulações do núcleo d20": 12 de 12 em `success` no `634a024`.
+- O plano 2 da 8d2 está escrito e **esperando a aprovação do Isaac**: `docs/superpowers/plans/2026-12-23-d20-companheiro-dupla.md`. Nada dele foi programado, e os testes escritos nele não foram rodados (só conferi que são Python válido).
+- Rodado agora: `npm run test:unit` passou; `python3 regras.py` 83/83.
+- Não rodados agora (nenhum `.py` mudou): `tarefa3.py`, `tarefa4.py`, `tarefa2.py`, `atributos.py`, `pe_altos.py`, `capangas.py` e o fluxo do GitHub.
+- Os números da dupla citados no plano vêm de um script descartável, fora do repositório (companheiro que só ataca, sem classe). Quem vale é a medição das tarefas 3 e 4 do plano.
 
 ## Próxima tarefa
-Escrever o plano 2 da 8d2 (companheiro, dupla no orçamento, temperamento) e levar ao Isaac. Pronto é: o plano salvo em `docs/superpowers/plans/`, com o teste de cada passo, e aprovado por ele.
-- Base: `docs/superpowers/specs/2026-12-23-d20-classes-companheiro-design.md`, partes "Companheiro" e "Prova".
-- Recomendação: no plano 2, conferir o orçamento também com heróis de Força, Mente e Presença, não só com o de Vigor.
+Com o plano aprovado, executar a tarefa 1 dele (dupla no motor). Pronto é: os testes novos do bloco "Dupla" passam em `regras.py` e `tarefa3.py`, `tarefa4.py` e `atributos.py` (semente 18) dão as mesmas saídas de antes.
+- Sem aprovação: ajustar o plano com o que o Isaac pedir.
 
 ## Depois
-- Juntar na `main`: só quando o Isaac pedir, e com o fluxo do GitHub verde no commit que vai ser juntado (commit só de texto: disparar à mão em Actions, "Run workflow").
-- Executar o plano 2; depois escrever e aprovar o plano 3 (cinco classes, afinidade). Nele se decide se a Força soma em ataques de outro atributo.
+- Tarefas 2 a 5 do plano 2 (temperamentos, medição do orçamento da dupla, provas, texto da revisão 26).
+- Plano 3 da 8d2: cinco classes e afinidade. Nele se decide se a Força soma em ataques de outro atributo.
 - 8e: módulo cósmico completo, sem obra existente, e uma cena de exemplo.
 - 8g, 8h, 8i: levar o d20 ao app, só quando o Isaac mandar (D28, D30).
 
 ## Não tocar
-- `app/`, `testes/` e `docs/regras.md` (o jogo atual é 2d6). O plano 1 não mexeu neles.
+- `app/`, `testes/` e `docs/regras.md` (o jogo atual é 2d6).
 - Não criar módulo de obra existente. Foco: mundo cósmico (Tiers 6 a 10), jogo solo.
-- Decidido pelo Isaac (D41), sem mudar regra nem código: o limite conhecido de Mente e Presença (43% a 48% numa luta Difícil) fica; "a Força soma em ataques de outro atributo?" espera as classes (hoje as simulações somam).
+- D41, sem mudar regra nem código: o limite conhecido de Mente e Presença (43% a 48% numa luta Difícil) fica.
 - Folgas pequenas, a não piorar: Vigor no Tier 4 contra 1 elite 1 abaixo + 2 capangas (0,2 a 0,3 ponto de 95%); menor ganho da Força nos Tiers 5 a 10, +1,6 (mínimo 1,5).
 
 ## Pendências com o Isaac
-- Sugestão esperando o OK: pôr o `capangas.py` na tabela "Mudou / Rode" de `.claude/rules/nucleo-d20.md`.
+- Aprovar o plano 2, em especial os 8 valores propostos: ficha do companheiro, as 2 habilidades, cura e escudo no aliado, alvo sorteado, iniciativa, capanga grátis, temperamentos e a forma do orçamento da dupla.
 - Força 4 no Tier 10 ficou +6 (ele tinha aprovado +5 primeiro; com +5 o ponto somava 1,4 a 1,5). Pode voltar, se ele quiser.
 - Suposições da rev. 24 que ele pode rever: armadura e proteção não somam na Resistência a Controle; inimigos não usam a proteção; dois efeitos contra o mesmo tipo não somam.
 - O que fazer com as campanhas já começadas no 2d6 (antes da 8i). Ferimentos no d20.
