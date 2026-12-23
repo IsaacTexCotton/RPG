@@ -58,14 +58,15 @@ cura nem escudo.
 | 7 | +1 | +2 | +4 |
 | 8 | +2 | +4 | +8 |
 | 9 | +2 | +4 | +10 |
-| 10 | +3 | +5 | +12 |
+| 10 | +3 | +6 | +12 |
 
 Tiers 1 a 5: sem valores. +1 de dano ali já vale +5 a +11 pontos de vitória; saem da medição completa.
 
 O que a Força muda no resto:
 - A criação passa de 8 para **10 pontos** de atributo, para o personagem típico continuar com 2 em tudo **(proposta)**.
 - A criatura padrão **não muda de números** **(proposta)**.
-- O herói de referência passa a atacar pela Força, se a medição completa confirmar **(proposta)**.
+- O herói de referência (a régua do orçamento) **continua o de hoje**: a medição completa não confirmou a troca para a Força
+  (decisão do Isaac em 23/12/2026, D37). É uma régua, não uma ficha que o jogador monta.
 - A regra 7 do orçamento (tudo no teto) e o custo crescente são medidos de novo.
 
 ## Capangas: dano automático
@@ -144,7 +145,8 @@ sem só somar números. Começa com 2 variantes por classe **(proposta)**.
 
 Em `docs/nucleo-d20/simulacao/`, com as verificações novas em `regras.py` primeiro (veja falhar):
 
-1. Cada ponto de Força acima de 2 vale na luta, sem passar de +1 no ataque, nos Tiers 6 a 10; valores dos Tiers 1 a 5 achados ou relatados como sem solução.
+1. Cada ponto de Força acima de 2 vale na luta, sem passar de +1 no ataque, nos Tiers 6 a 10, medido na média de 6 lutas
+   diferentes (contra uma só ficha o ganho vem em degraus, D37); valores dos Tiers 1 a 5 achados ou relatados como sem solução.
 2. O orçamento refeito com o dano automático (pontos do capanga e regras 6 e 8), para o herói só e para a dupla: quanto
    o companheiro pesa, e as faixas de Fácil, Normal e Difícil com a dupla (folga de 3 pontos).
 3. Heróis de defesa, cura e Controle, com companheiro, dentro das faixas (a prova do plano).

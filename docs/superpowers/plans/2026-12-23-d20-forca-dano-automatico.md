@@ -18,7 +18,7 @@ Plano 2 (depois): companheiro, dupla no orçamento, temperamento. Plano 3: class
 - Scripts rodam de dentro de `docs/nucleo-d20/simulacao/`. Regra nova: primeiro a linha em `regras.py` (veja falhar).
 - Reprovou: leia a célula. Não troque a semente, não mude `TOL` nem `FAIXAS`. Não apague nem afrouxe critério sem o Isaac aprovar.
 - Só os pontos acima de 2 dão papel. Ataque usa Força, Mente ou Presença. Vigor dá Vida; Agilidade dá Defesa e iniciativa.
-- Dano da Força entra no Dano base, antes do multiplicador. Tiers 6 a 10 (Força 3/4/5): +1/+2/+3, +1/+2/+4, +2/+4/+8, +2/+4/+10, +3/+5/+12.
+- Dano da Força entra no Dano base, antes do multiplicador. Tiers 6 a 10 (Força 3/4/5): +1/+2/+3, +1/+2/+4, +2/+4/+8, +2/+4/+10, +3/+6/+12.
 - A criatura padrão não muda de números.
 - Dano automático: no fim do turno do herói cai 1 capanga, sem rolagem nem custo; só o lado do herói.
 - O repositório é público: só exemplos inventados.
@@ -81,31 +81,35 @@ T.ok([(c['hpmax'], c['atk'], c['dfn'], c['base'], c.get('forca', 0)) for c in (c
 - [ ] **Step 5:** `python3 regras.py` (esperado: 64/64) e repita o laço do Step 1 para `/tmp/depois`; `diff -r /tmp/antes /tmp/depois` não mostra nada, a não ser linhas de tempo de execução.
 - [ ] **Step 6: Commit** — "Núcleo d20: Força no motor das simulações"
 
-### Task 2: O herói de referência passa a atacar pela Força
+### Task 2: Prova da Força (o herói de medida não muda)
+
+Revisada em 23/12/2026 (D37): a troca do herói de medida reprovou e o Isaac escolheu mantê-lo.
 
 **Files:**
-- Modify: `turnos.py` (`REG['ataque_ref']`, padrões de `dano_arma`), `tarefa3.py` (linha 25 e docstring: `[F|M|P]`), `tarefa4.py` (linha 39 e docstring), `atributos.py`, `regras.py`, `README.md`
+- Modify: `turnos.py` (`DANO_FORCA[10]`, docstring da regra 7), `regras.py`, `atributos.py`, `tarefa3.py` (modo `'tudo'`), `README.md`
 
 **Interfaces:**
 - Consumes: Task 1.
-- Produces: `REG['ataque_ref'] == 'F'`; `dano_arma(t, grau, de='F', ataque='F')`.
+- Produces: `DANO_FORCA[10] == (3, 6, 12)`; `REG['ataque_ref']` continua `'V'`; `dano_arma` não muda.
 
-- [ ] **Step 1: Ajuste `regras.py`.** Na seção "Herói abaixo do teto", a linha do Vigor passa a pedir `ataque='V'` explícito e entra:
+- [ ] **Step 1: Ajuste `regras.py`.** A linha da tabela passa a esperar `(3, 6, 12)` no Tier 10, e entra em "Herói abaixo do teto":
 
 ```python
-T.ok((heroi_ref(6, 0, 0)['forca'], heroi_ref(6, 2, 0)['forca']) == (3, 1), "o herói de Força com déficit perde o dano junto")
+T.ok((heroi_ref(6, 0, 0, 'F')['forca'], heroi_ref(6, 2, 0, 'F')['forca']) == (3, 1), "o herói de Força com déficit perde o dano junto")
 ```
 
-- [ ] **Step 2:** `python3 regras.py`. Esperado: FALHA na linha nova (`KeyError: 'forca'`).
-- [ ] **Step 3: Troque o padrão para `'F'`.** Em `atributos.py`: seções B, D percorrem `'FMP'`; a seção A usa a base `'F'` onde hoje usa `'V'`; a seção E usa `CRIA_A = (3, 3, 2, 1, 1)` (10 pontos de atributo na criação) e o texto diz 10.
-- [ ] **Step 4: Meça a Força.** Seção nova `G` em `atributos.py`, com semente própria (`SEMENTE * 1000 + 5`), `N_PASSO` lutas, `espelho(t, 'M', dict(F=p))` para p em 3, 4, 5 e `ataque +1` do mesmo Tier. Dois critérios:
-  - Tiers 5 a 10: cada ponto soma pelo menos 1,5 e no máximo `ataque +1` + `TOL`.
-  - Tiers 1 a 4: o 1º ponto soma pelo menos 1,5 e no máximo `ataque +1` + `TOL`.
-  - Contraprova impressa: com `forca=0` os três pontos dão 0 (dentro do sorteio).
-- [ ] **Step 5:** `python3 regras.py`, depois `tarefa3.py`, `tarefa2.py`, `atributos.py`, `pe_altos.py`, `tarefa4.py`, sementes 18, 1 e 2.
-  Se só o critério do "tudo no teto" reprovar, o herói agora tem um papel a mais: mude primeiro a linha da regra 7 em `regras.py` para 3 pontos (veja falhar), depois `REG['desconto_tudo_no_teto']=3`.
-  **Qualquer outra reprovação: pare** e mostre ao Isaac as células que falharam (o desenho diz "se a medição completa confirmar").
-- [ ] **Step 6: Commit** — "Núcleo d20: herói de referência ataca pela Força"
+- [ ] **Step 2:** `python3 regras.py`. Esperado: FALHA só na linha da tabela.
+- [ ] **Step 3: Mude `DANO_FORCA[10]`.** `regras.py` passa.
+- [ ] **Step 4: `atributos.py`.**
+  - Seção B: o critério das faixas passa a incluir o herói de Força (`ataque='F'`) junto de Vigor, Mente e Presença. O critério "jogam diferente" continua só com Vigor, Mente e Presença (D37).
+  - Seção E: `CRIA_A = (3, 3, 2, 1, 1)` (10 pontos de atributo na criação) e o texto diz 10.
+  - Seção nova `G`, no fim: ganho de cada ponto de Força na **média** de 6 lutas: 1 padrão; 1 chefe; 1 elite; 2 padrões 1 abaixo; 1 padrão + 2 capangas; 1 elite 1 abaixo + 2 capangas (pule a luta que pede Tier abaixo de 1). Herói: `heroi_ref(t)` com `c['forca'] = bonus_forca(t, p)`, p de 2 até o teto; "+1 no ataque" é o mesmo herói com `atk + 1` e Força 2. A semente de cada luta é a mesma para todos os valores de p: `zlib.crc32(repr((SEMENTE, 'G', t, cena)).encode())`. 24000 lutas por luta nos Tiers 5 a 10 e 8000 nos Tiers 1 a 4, em paralelo (`multiprocessing.get_context('fork')`, porque o script roda no nível do módulo).
+  - Dois critérios: Tiers 5 a 10, cada ponto soma pelo menos 1,5 e no máximo `+1 no ataque` + `TOL`; Tiers 1 a 4, o mesmo só para o 1º ponto.
+- [ ] **Step 5: `tarefa3.py`, modo `'tudo'`:** o herói com tudo no teto leva também `F` no teto, e o texto da seção I diz Força, Vigor, Mente e Presença.
+- [ ] **Step 6:** `python3 regras.py`, depois `tarefa3.py`, `tarefa2.py`, `atributos.py`, `pe_altos.py`, `tarefa4.py`, sementes 18, 1 e 2.
+  Se só o critério do "tudo no teto" reprovar: mude primeiro a linha da regra 7 em `regras.py` para 3 pontos (veja falhar), depois `REG['desconto_tudo_no_teto']=3`.
+  **Qualquer outra reprovação, ou se 3 pontos não bastarem: pare** e mostre ao Isaac as células que falharam.
+- [ ] **Step 7: Commit** — "Núcleo d20: prova da Força pela média de lutas"
 
 ### Task 3: Dano automático no motor, desligado
 
@@ -176,7 +180,7 @@ with regras(dano_automatico=True):
 - [ ] **Step 2:** `python3 regras.py`. Esperado: FALHA nas linhas mudadas.
 - [ ] **Step 3: Mude `turnos.py`** (valores e `REG['dano_automatico']=True`). `python3 regras.py` passa.
 - [ ] **Step 4: Refaça as entradas do `tarefa3.py`:** `RECEITAS` e `TOPO` com composições novas para os mesmos rótulos de dificuldade (o `assert` da seção C confere os pontos). Os critérios ficam como estão.
-- [ ] **Step 5:** `tarefa3.py`, `tarefa2.py`, `atributos.py`, `pe_altos.py`, `tarefa4.py`, sementes 18, 1 e 2.
+- [ ] **Step 5:** antes, ajuste as políticas: quando o único inimigo vivo é o capanga que vai cair, o herói não gasta energia nele (ataque básico). Depois `tarefa3.py`, `tarefa2.py`, `atributos.py`, `pe_altos.py`, `tarefa4.py`, sementes 18, 1 e 2.
   Alguns critérios são contraprovas de uma regra antiga (limite sem Área, hordas, "6 capangas deixariam de ser Fácil") e podem perder o sentido. **Pare antes de trocar ou tirar qualquer um:** mostre ao Isaac o critério, o número medido e a regra que mudou.
 - [ ] **Step 6: Commit** — "Núcleo d20: orçamento refeito com dano automático"
 
