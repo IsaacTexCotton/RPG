@@ -1,10 +1,10 @@
 # d20 no jogo: continuar
 
-Atualizada em 2026-12-23. Branch `claude/wonderful-heisenberg-r6g79s`, commit `ea32b23` (antes desta ficha). Base: `main` `a376d11`.
+Atualizada em 2026-12-23. Branch `claude/wonderful-heisenberg-r6g79s`, commit `60cce02` (antes desta ficha). Base: `main` `a376d11`.
 
 ## Estado conferido
 - A etapa 1 está programada (7 tarefas do plano) e revisada por um agente independente. Os 4 achados sérios foram corrigidos.
-- Rodado em `ea32b23`: `test:unit` 84 passaram; `test:fumaca` 69 checagens; `test:e2e` 79 checagens (celular e PC, Claude simulado).
+- Rodado em `60cce02`, duas vezes seguidas: `test:unit` 84 passaram; `test:fumaca` 69 checagens; `test:e2e` 79 checagens (celular e PC, Claude simulado).
 - **Não publicado.** Não testado na plataforma real nem com o mestre de verdade.
 - A página publicada continua 2d6. Campanha já começada segue em 2d6.
 
