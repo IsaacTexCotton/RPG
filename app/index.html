@@ -78,6 +78,9 @@ ul.plain li{padding:5px 0;border-bottom:1px dashed var(--line);font-size:15px}
 .seg.on{background:var(--ember);border-color:var(--ember)}
 .diary-text{font-family:var(--serif);font-size:16px;white-space:pre-wrap}
 .npc{margin:6px 0;font-size:15px}.npc b{color:var(--gold)}
+#diary summary{cursor:pointer;min-height:40px;display:flex;align-items:center;gap:6px;margin-top:12px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+#diary summary::before{content:'▸'}#diary details[open]>summary::before{content:'▾'}
+.arqv{padding:8px 0;border-bottom:1px dashed var(--line);font-size:15px;overflow-wrap:anywhere}.arqv small{display:block;color:var(--muted);font-size:13px}.arqv .btn{display:block;margin-top:6px}
 
 /* log */
 #log{flex:1;overflow-y:auto;padding:16px 14px 8px;scroll-behavior:smooth}
@@ -359,11 +362,15 @@ function flush(){
   clearTimeout(saveTimer); dirty=false; setSync('saving'); let again=700;
   savingP=(async()=>{
     try{
+      arq.harvest(S); await arq.write(); if(!S) return;
       const snap=sure(await ctx.docRef.get()); if(!S) return;
       const remote=snap.exists?snap.data():null;
       if(Engine.saveDecision({rev:baseRev,by:me},remote)==='reload'){ adoptRemote(remote); return; }
-      const next=Math.max(baseRev,highRev,remote&&remote.rev||0)+1, body=bodyToSave(); body.rev=S.rev=next;
-      await ctx.docRef.set(body); baseRev=highRev=next; setSync('ok');
+      const body=bodyToSave();
+      // Entrada nova desde a gravação do arquivo: a campanha espera a próxima volta.
+      if((body.diary.archive||[]).some(arq.unsaved)){ dirty=true; return; }
+      const next=Math.max(baseRev,highRev,remote&&remote.rev||0)+1; body.rev=S.rev=next;
+      await ctx.docRef.set(arq.strip(body)); baseRev=highRev=next; setSync('ok');
     }catch(e){ dirty=true; again=4000; setSync('err',e); }
   })().finally(()=>{ savingP=null; if(dirty&&!swapping){ clearTimeout(saveTimer); saveTimer=setTimeout(flush,again); } });
   return savingP;
@@ -371,10 +378,10 @@ function flush(){
 // Os dados já rolados vão para o banco antes de o mestre narrar. Banco lento não trava a jogada.
 async function keepDice(){ await Promise.race([(async()=>{ dirty=true; if(savingP) await savingP; dirty=true; await flush(); })(),wait(5000)]); }
 // Cópia da campanha convertida, usada se uma página antiga gravar por cima.
-function saveMirror(){ if(canSave()&&S) ref('espelho').set(clone(S)).catch(()=>{}); }
+function saveMirror(){ if(canSave()&&S) ref('espelho').set(arq.strip(clone(S))).catch(()=>{}); }
 function adoptRemote(d){
   if(busy){ adopt=d; ac&&ac.abort(); return; }
-  const mine=S; if(mine&&canSave()&&(mine.created!==d.created||dirty||saveFails)) stash(clone(mine),true).then(loadStash).catch(()=>{});
+  const mine=S; if(mine&&canSave()&&(mine.created!==d.created||dirty||savingP||saveFails)) stash(clone(mine),true).then(loadStash).catch(()=>{});
   S=Engine.migrate(d); baseRev=S.rev; highRev=Math.max(highRev,S.rev); undo=null; dirty=false; setSync('ok'); closeReview(); hideErr(); showGame(); loadUndo();
   showNotice('Esta campanha avançou em outro aparelho. Abri a versão mais nova.'+(mine&&mine.turn>0?' Se algo daqui faltar, veja Campanhas guardadas no menu.':''));
 }
@@ -406,14 +413,61 @@ function attachDoc(){
   ctx.docRef=ref('campanha'); listen(); loadStash(); return true;
 }
 
+/* ====================== arquivo do diário ====================== */
+// O que saiu do diário fica em documentos próprios, que só crescem; a campanha salva só a lista (S.archive).
+// Cada página aberta escreve só nos dela (<me>-<n>), então dois aparelhos não apagam o que o outro gravou.
+const arq={
+  cache:new Map(), saved:new Set(),   // entradas conhecidas e quais já estão no banco
+  page:[], n:0, queue:Promise.resolve(),
+  shelf:()=>ref('campanha').collection('arquivo'),
+  harvest(c){ for(const e of c&&c.diary&&c.diary.archive||[]) arq.cache.set(e.uid,e); },
+  // Quantos itens da lista desta campanha ainda estão sem conteúdo nesta página.
+  missing(c){ arq.harvest(c); return (c&&c.archive||[]).filter(u=>!arq.cache.has(u)).length; },
+  unsaved:e=>!arq.saved.has(e.uid),
+  // false: a leitura falhou ou veio só da cópia do aparelho.
+  async load(){
+    if(!ctx.docRef) return false;
+    try{
+      const q=await arq.shelf().get(), certo=!(q.metadata&&q.metadata.fromCache);
+      for(const d of q.docs) for(const e of (d.data()||{}).itens||[]) if(e&&e.uid&&typeof e.text==='string'){ arq.cache.set(e.uid,e); if(certo) arq.saved.add(e.uid); }
+      if(S){ Engine.fillArchive(S,arq.cache); renderSide(); }
+      return certo;
+    }catch(_){ return false; }
+  },
+  // Uma gravação por vez. Cada entrada fica para sempre no documento em que foi gravada.
+  write(){
+    const run=async()=>{
+      const falta=[...arq.cache.values()].filter(arq.unsaved); if(!falta.length) return;
+      const docs=Engine.archivePages([...arq.page,...falta]), base=arq.n;
+      for(let k=0;k<docs.length;k++){
+        if(!k&&docs.length>1&&docs[0].length===arq.page.length) continue;   // o documento atual já está cheio
+        await arq.shelf().doc(me+'-'+(base+k)).set({itens:docs[k]});
+        arq.n=base+k; arq.page=docs[k]; docs[k].forEach(e=>arq.saved.add(e.uid));
+      }
+    };
+    return arq.queue=arq.queue.then(run,run);
+  },
+  // Cópia para gravar no banco, sem o conteúdo (ou só com o que 'fica').
+  strip(c,fica=()=>false){
+    if(!c||!c.diary||!c.diary.archive) return c;
+    const diary={...c.diary, archive:c.diary.archive.filter(fica)}; if(!diary.archive.length) delete diary.archive;
+    return {...c,diary};
+  },
+  // Depois de trocar de campanha ou de versão: põe o conteúdo conhecido e busca o que faltar.
+  sync(){ if(!S) return; const falta=arq.missing(S); Engine.fillArchive(S,arq.cache); if(falta) arq.load(); }
+};
+
 /* ====================== campanhas guardadas ====================== */
 const shelf = ()=>ref('campanha').collection('guardadas');
 // Cada campanha guardada tem um documento próprio: guardar uma nunca apaga outra.
 async function stash(c,fork,name){
+  arq.harvest(c);
   if(!c.log||!c.log.length) return;
   let id=name||'c'+(c.created||0);
   if(!name){ const had=sure(await shelf().doc(id).get()); if(had.exists&&(fork||c.v!==2||had.data().turno>c.turn)) id+='-'+uid(); }
-  await shelf().doc(id).set({em:Date.now(),titulo:String(c.title||'Campanha sem nome'),heroi:String(c.hero&&c.hero.name||''),turno:c.turn||0,rev:c.rev||0,created:c.created||0,S:c});
+  // O conteúdo do arquivo vai para os documentos dele; se não der, a cópia leva o que ainda não foi gravado.
+  let copia; try{ await arq.write(); copia=arq.strip(c); }catch(_){ copia=arq.strip(c,arq.unsaved); }
+  await shelf().doc(id).set({em:Date.now(),titulo:String(c.title||'Campanha sem nome'),heroi:String(c.hero&&c.hero.name||''),turno:c.turn||0,rev:c.rev||0,created:c.created||0,S:copia});
 }
 async function loadStash(){
   try{
@@ -489,15 +543,22 @@ const newGame = ()=>swap(async()=>{
   S=null; undo=null; dirty=false; baseRev=0;
   return ()=>{ clearUndo(); loadStash(); $('#log-col').textContent=''; $('#brand').textContent='Mesa de RPG'; renderHP(); showSetup(); };
 });
+const avisoFalta=n=>n===1?'1 item do arquivo não foi encontrado.':n+' itens do arquivo não foram encontrados.';
 async function exportGame(){
-  const {by,...body}=bodyToSave(), data=Engine.exportSave(body), d=new Date(), p=n=>String(n).padStart(2,'0');
-  const filename='mesa-de-rpg-'+(Engine.normName(S.title).replace(/[^a-z0-9]+/g,'-').slice(0,40)||'campanha')+`-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.json`;
   closeMenu();
+  // O que falta do arquivo é buscado antes. Sem conseguir ler, melhor não exportar pela metade.
+  let certo=true; if(arq.missing(S)) certo=await comLimite(arq.load())===true;
+  const {by,...body}=bodyToSave(); Engine.fillArchive(body,arq.cache);
+  const falta=arq.missing(body);
+  if(falta&&!certo){ showErr('Não consegui carregar o arquivo. Tente exportar de novo.'); return; }
+  const aviso=falta?' '+avisoFalta(falta):'';
+  const data=Engine.exportSave(body), d=new Date(), p=n=>String(n).padStart(2,'0');
+  const filename='mesa-de-rpg-'+(Engine.normName(S.title).replace(/[^a-z0-9]+/g,'-').slice(0,40)||'campanha')+`-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.json`;
   if(ctx.downloads){
-    try{ await ctx.downloads.save({filename,data}); showNotice('Campanha exportada.'); return; }
+    try{ await ctx.downloads.save({filename,data}); showNotice('Campanha exportada.'+aviso); return; }
     catch(e){ if(code(e)==='declined') return; if(code(e)==='rate_limited'){ showErr('Já há um arquivo esperando a sua confirmação. Tente de novo em instantes.'); return; } }
   }
-  try{ await navigator.clipboard.writeText(data); showNotice('Não dá para baixar arquivos aqui. Copiei a campanha: cole num arquivo de texto com final .json.'); }
+  try{ await navigator.clipboard.writeText(data); showNotice('Não dá para baixar arquivos aqui. Copiei a campanha: cole num arquivo de texto com final .json.'+aviso); }
   catch(_){ showErr('Não consegui baixar nem copiar a campanha aqui. Tente pelo navegador do computador.'); }
 }
 
@@ -643,8 +704,8 @@ const TOOL_DEFS=[
      add_abilities:{type:'array',description:'Só na abertura: habilidades iniciais.',items:{type:'object',properties:{name:txt,effect:txt,cost:num},required:['name','effect']}}}}},
   {name:'write_secrets',run:toolSecrets,description:'Guarda as anotações secretas do mestre (resposta do mistério, planos de facções, segredos de NPCs). O jogador NUNCA vê isso na tela. Até 9000 caracteres no total.',
    inputSchema:{type:'object',properties:{text:txt,mode:{type:'string',enum:['replace','append']}},required:['text']}},
-  {name:'fix_diary',ooc:true,run:toolFix,description:'Corrige o diário quando o jogador aponta um erro: renomear ou remover NPC, guardar ou remover fato, fechar fio. Não muda a história nem a ficha.',
-   inputSchema:{type:'object',properties:{npc:NPC,remove_npc:num,fact:txt,remove_facts:nums('Números de fatos errados.'),close_threads:nums('Números de fios que já se resolveram.')}}}
+  {name:'fix_diary',ooc:true,run:toolFix,description:'Corrige o diário quando o jogador aponta um erro: renomear ou remover NPC, guardar ou remover fato, fechar fio. Não muda a história nem a ficha. O que sair por aqui conta como erro e não volta à sua memória.',
+   inputSchema:{type:'object',properties:{npc:NPC,remove_npc:num,fact:txt,remove_facts:nums('Números de fatos errados.'),close_threads:nums('Números de fios abertos por engano. Um fio que se resolveu na história se fecha na próxima jogada.')}}}
 ];
 const val = x=>typeof x==='function'?x():x;
 const toolsFor = (kind,tok)=>TOOL_DEFS.filter(t=>!!t.ooc===(kind==='ooc')&&(!t.when||t.when())).map(t=>({name:t.name,description:val(t.description),inputSchema:val(t.inputSchema),execute:i=>t.run(i||{},tok)}));
@@ -750,7 +811,7 @@ function renderSide(){
     const segs=h('div',{class:'segs'}); for(let i=0;i<c.max;i++) segs.append(h('span',{class:'seg'+(i<c.value?' on':'')}));
     sh.append(h('div',{class:'clock'},h('div',{class:'nm'},h('span',{text:c.name}),h('span',{class:'muted',text:c.value+'/'+c.max})),segs));
   });
-  const dy=$('#diary'); dy.textContent='';
+  const dy=$('#diary'), arqAberto=!!(dy.querySelector('details')||{}).open; dy.textContent='';
   dy.append(h('button',{class:'btn close only-small',onclick:closePanels,'aria-label':'Fechar diário'},'Fechar'));
   dy.append(h('h2',{text:'Diário'}));
   dy.append(h('h3',{text:'Resumo'}),h('div',{class:'diary-text',text:S.diary.summary||'A história está começando.'}));
@@ -761,8 +822,25 @@ function renderSide(){
   S.diary.npcs.forEach(n=>dy.append(h('div',{class:'npc'},h('b',{text:n.name}),n.note?': '+n.note:'',n.want?h('div',{class:'muted small',text:'Quer: '+n.want}):null,n.view?h('div',{class:'muted small',text:'Vê você assim: '+n.view}):null,(n.memory||[]).map(m=>h('div',{class:'muted small',text:`Lembra: ${m.text} (turno ${m.t})`})))));
   dy.append(h('h3',{text:'Fios abertos'}));
   const tu=h('ul',{class:'plain'}); (S.diary.threads.length?S.diary.threads:[{text:'nenhum'}]).forEach(t=>tu.append(h('li',{text:t.text}))); dy.append(tu);
+  if(S.archive.length) dy.append(renderArquivo(arqAberto));
 }
-function renderAll(){ if(!S) return; renderSide(); renderLog(); }
+const arqRotulo=e=>({fact:'Fato',thread:'Fio',npc:'Pessoa',memory:'Lembrança de '+e.npcName,summary:'Resumo'})[e.kind]+` · saiu no turno ${e.turn}`+(e.why==='error'?' · erro corrigido':'');
+// O Arquivo do diário: fechado no começo; o mais novo em cima.
+function renderArquivo(aberto){
+  const falta=arq.missing(S);
+  // Se a carga falhou, abrir a parte tenta de novo.
+  const d=h('details',{open:aberto},h('summary',{text:`Arquivo (${S.archive.length})`,onclick:()=>{ if(!d.open&&arq.missing(S)) arq.load(); }}));
+  if(falta) d.append(h('div',{class:'muted small',text:falta===1?'1 item ainda não foi carregado.':falta+' itens ainda não foram carregados.'}));
+  [...S.diary.archive].reverse().forEach(e=>d.append(h('div',{class:'arqv'},h('small',{text:arqRotulo(e)}),e.text,
+    e.kind==='summary'?null:h('button',{class:'btn',disabled:locked(),onclick:()=>trazer(e.uid)},'Trazer de volta'))));
+  return d;
+}
+function trazer(uid){
+  if(locked()) return;
+  const r=Engine.unarchive(S,uid); if(!r.ok){ showNotice(r.erro); return; }
+  clearUndo(); renderSide(); scheduleSave(); showNotice('Voltou para o diário.');
+}
+function renderAll(){ if(!S) return; arq.sync(); renderSide(); renderLog(); }
 
 /* ====================== telas ====================== */
 function showScreen(name){
@@ -790,6 +868,7 @@ function updateControls(){
     h('p',{class:'muted small',style:'margin-top:8px',text:'Para encerrar, use Nova campanha no menu: esta fica em Campanhas guardadas.'}));
   $('#b-send').classList.toggle('hidden',busy); $('#b-stop').classList.toggle('hidden',!busy);
   $('#b-send').disabled=!ctx.sample||swapping; $('#input').disabled=locked();
+  document.querySelectorAll('.arqv button').forEach(b=>{ b.disabled=locked(); });
   $('#hint').textContent=ctx.sample?(busy?'O mestre está escrevendo…':'Use ((  )) para falar com o mestre fora do personagem.'):'Esperando o mestre ficar disponível…';
 }
 function showErr(msg,retry){
@@ -867,8 +946,11 @@ async function playTurn(kind,text){
   if(locked()||!S) return;
   if(!ctx.sample){ showErr('O mestre não está disponível aqui. Abra pelo claude.ai.'); return; }
   const talk=kind==='ooc', opener=kind==='open'||kind==='hero', tok={scene:false,diary:false,setup:opener,hurt:0}; let gm=null;
-  hideErr(); busy=true; talking=talk; ac=new AbortController(); tok.signal=ac.signal; before=Engine.beginTurn(S,talk); updateControls();
+  hideErr(); busy=true; talking=talk; ac=new AbortController(); tok.signal=ac.signal; updateControls();
   const thinking=h('div',{class:'thinking'},h('span',{class:'dots',text:talk?'O mestre responde':'O mestre pensa'}));
+  // Com parte do arquivo por carregar, espera um pouco; sem resposta, joga assim mesmo.
+  if(arq.missing(S)){ $('#log-col').append(thinking); toBottom(true); await comLimite(arq.load()); }
+  before=Engine.beginTurn(S,talk);
   const show=t=>{ if(!gm){ gm={id:uid(),kind:talk?'oocgm':'gm',text:t}; thinking.remove(); pushEntry(gm); } else { gm.text=t; setText(gm); } toBottom(); };
   try{
     if(!opener) pushEntry({id:uid(),kind:talk?'ooc':'player',text});
@@ -881,7 +963,7 @@ async function playTurn(kind,text){
     const final=((res&&res.text)||'').trim(); if(!final&&!gm) throw {code:'resposta_vazia'};
     if(final) show(final); thinking.remove();
     if(talk){ if(tok.diary) clearUndo(); }
-    else { Engine.afterTurn(S,{sceneChanged:tok.scene}); saveMirror(); if(kind==='turn'){ undo=before; if(canSave()) ref('desfazer').set(clone(before)).catch(()=>{});
+    else { Engine.afterTurn(S,{sceneChanged:tok.scene}); saveMirror(); if(kind==='turn'){ undo=before; if(canSave()) ref('desfazer').set(arq.strip(clone(before))).catch(()=>{});
       const had=new Set(before.log.map(e=>e.id)), turn={id:S.created+':'+S.turn,entries:clone(S.log.filter(e=>!had.has(e.id))),hurt:tok.hurt};
       noteSession((r,now)=>Engine.recordTurn(r,{...turn,now})); } }
     if(res&&res.truncated) showNotice('A resposta bateu no limite de tamanho e foi cortada no fim.');
@@ -1082,10 +1164,14 @@ function renderMenu(){
   syncNow();
 }
 async function copyDiary(){
-  const d=S.diary, list=l=>l.map(x=>'- '+x.text).join('\n')||'—';
-  const t=`DIÁRIO: ${S.title}\nHerói: ${S.hero.name} (${S.hero.concept})\nLocal: ${S.location}\n\nRESUMO\n${d.summary||'—'}\n\nFATOS\n${list(d.facts)}\n\nPESSOAS\n${d.npcs.map(n=>`- ${n.name}: ${[n.note,n.want&&'Quer: '+n.want,n.view&&'Vê o herói: '+n.view,...(n.memory||[]).map(m=>'Lembra: '+m.text)].filter(Boolean).join(' · ')}`).join('\n')||'—'}\n\nFIOS ABERTOS\n${list(d.threads)}`;
   closeMenu();
-  try{ await navigator.clipboard.writeText(t); showNotice('Diário copiado.'); }catch(_){ showNotice('Não consegui copiar. Selecione o texto no painel do diário.'); }
+  let certo=true; if(arq.missing(S)) certo=await comLimite(arq.load())===true;
+  // Diferente de exportar, copiar sai mesmo incompleto: serve para ler, e o aviso diz que falta.
+  const falta=arq.missing(S), aviso=!falta?'':certo?' '+avisoFalta(falta):' Saiu sem parte do Arquivo, que não carregou. Tente copiar de novo.';
+  const d=S.diary, list=l=>l.map(x=>'- '+x.text).join('\n')||'—';
+  const t=`DIÁRIO: ${S.title}\nHerói: ${S.hero.name} (${S.hero.concept})\nLocal: ${S.location}\n\nRESUMO\n${d.summary||'—'}\n\nFATOS\n${list(d.facts)}\n\nPESSOAS\n${d.npcs.map(n=>`- ${n.name}: ${[n.note,n.want&&'Quer: '+n.want,n.view&&'Vê o herói: '+n.view,...(n.memory||[]).map(m=>'Lembra: '+m.text)].filter(Boolean).join(' · ')}`).join('\n')||'—'}\n\nFIOS ABERTOS\n${list(d.threads)}`
+    +(d.archive.length?`\n\nARQUIVO\n${d.archive.map(e=>'- '+arqRotulo(e)+': '+e.text).join('\n')}`:'');
+  try{ await navigator.clipboard.writeText(t); showNotice('Diário copiado.'+aviso); }catch(_){ showNotice('Não consegui copiar. Selecione o texto no painel do diário.'); }
 }
 let noticeT=null;
 function showNotice(t){ const n=$('#notice'); n.textContent=t; n.classList.remove('hidden'); clearTimeout(noticeT); noticeT=setTimeout(()=>n.classList.add('hidden'),7000); }
@@ -1104,14 +1190,14 @@ function closeReview(){ review=null; $('#review').classList.add('hidden'); }
 function reviewText(i){
   const d=S.diary, by=(l,id)=>l.find(x=>x.id===id)||{};
   if(i.type==='clock'){ const c=by(S.clocks,i.id); return `Tirar o relógio “${c.name}” (${c.value}/${c.max})`; }
-  if(i.type==='thread') return `Fechar o fio “${by(d.threads,i.id).text}”`;
+  if(i.type==='thread') return `Arquivar o fio “${by(d.threads,i.id).text}”`;
   if(i.type==='npc') return `Juntar “${by(d.npcs,i.keep).name}” e “${by(d.npcs,i.remove).name}” como “${i.name}”`;
   return `Completar o fato: “${i.text}”`;
 }
 function renderReview(){
   const b=$('#review-box'); b.textContent='';
   b.append(h('h2',{id:'review-h',text:'Revisar diário'}));
-  b.append(h('p',{class:'muted',text:S.reviewed?'Marque o que já venceu. Nada sai do diário sem você aplicar.':'Esta campanha veio do formato antigo, e uma cópia do original está guardada. Desmarque o que você quer manter.'}));
+  b.append(h('p',{class:'muted',text:S.reviewed?'Marque o que já venceu. Fios e fatos antigos vão para o Arquivo, de onde dá para trazer de volta; relógios tirados não vão.':'Esta campanha veio do formato antigo, e uma cópia do original está guardada. Desmarque o que você quer manter.'}));
   if(!review.items.length) b.append(h('p',{text:'Nenhum relógio completo ou repetido.'}));
   review.items.forEach(r=>b.append(h('label',{class:'rev'},h('input',{type:'checkbox',checked:r.on,onchange:e=>{ r.on=e.target.checked; }}),h('span',null,reviewText(r.i),h('small',{text:r.i.reason})))));
   if(review.status) b.append(h('p',{role:'status',text:review.status}));

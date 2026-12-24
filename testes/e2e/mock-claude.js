@@ -8,6 +8,8 @@
 // A abertura cria 1 habilidade e 1 missão; o pedido de conversão e o de sugestões têm respostas fixas.
 // Ganchos de teste: window.__store (documentos), window.__prompts, window.__downloads, window.__ultimo (resposta do descanso ao mestre),
 // window.__remoto(path, dados) simula outro aparelho gravando.
+// Banco com defeito, por trecho do caminho: window.__falhar (set recusa), window.__pendurar (get nunca responde),
+// window.__atrasar = { trecho, ms } (set demora).
 function instalar() {
   const CHAVE = '__mock_db';
   const lerTudo = () => { try { return JSON.parse(localStorage.getItem(CHAVE) || '{}'); } catch (_) { return {}; } };
@@ -31,10 +33,15 @@ function instalar() {
     return { exists: d !== undefined, data: () => copia(d), metadata: { fromCache: false, hasPendingWrites: false } };
   };
   const avisar = path => ouvintes.filter(o => o.path === path).forEach(o => setTimeout(() => o.next(snap(path)), 5));
+  const trecho = (t, path) => !!t && path.includes(t);
+  const pendurar = path => trecho(window.__pendurar, path) ? new Promise(() => {}) : null;
   const docRef = path => ({
     path,
-    get: async () => snap(path),
-    set: async d => { const t = lerTudo(); t[path] = JSON.parse(JSON.stringify(d)); gravarTudo(t); avisar(path); },
+    get: async () => (await pendurar(path)) || snap(path),
+    set: async d => {
+      if (window.__atrasar && trecho(window.__atrasar.trecho, path)) await sleep(window.__atrasar.ms);
+      if (trecho(window.__falhar, path)) throw { code: 'unavailable' };
+      const t = lerTudo(); t[path] = JSON.parse(JSON.stringify(d)); gravarTudo(t); avisar(path); },
     delete: async () => { const t = lerTudo(); delete t[path]; gravarTudo(t); avisar(path); },
     onSnapshot: next => {
       const o = { path, next }; ouvintes.push(o);
@@ -44,8 +51,9 @@ function instalar() {
     collection: nome => ({
       doc: id => docRef(path + '/' + nome + '/' + id),
       get: async () => {
+        await pendurar(path + '/' + nome);
         const pre = path + '/' + nome + '/', t = lerTudo();
-        return { docs: Object.keys(t).filter(k => k.startsWith(pre) && !k.slice(pre.length).includes('/')).map(k => ({ id: k.slice(pre.length), data: () => copia(t[k]) })) };
+        return { metadata: { fromCache: false }, docs: Object.keys(t).filter(k => k.startsWith(pre) && !k.slice(pre.length).includes('/')).map(k => ({ id: k.slice(pre.length), data: () => copia(t[k]) })) };
       },
     }),
   });

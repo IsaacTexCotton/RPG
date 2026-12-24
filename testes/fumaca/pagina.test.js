@@ -16,7 +16,8 @@ const confere = (ok, msg) => { checagens++; if (!ok || DETALHE) console.log((ok 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function until(fn, ms = 8000, what = '') { const t = Date.now(); while (Date.now() - t < ms) { try { if (fn()) return true; } catch (_) {} await sleep(30); } throw new Error('tempo esgotado: ' + what); }
 
-async function abrir(store) {
+// memoria: duas páginas com o mesmo objeto enxergam o mesmo banco.
+async function abrir(store, memoria = {}, antes) {
   const erros = [];
   const vc = new VirtualConsole();
   vc.on('jsdomError', e => { if (!/Not implemented/.test(e.message)) erros.push(e.message); });
@@ -24,11 +25,13 @@ async function abrir(store) {
   const dom = await JSDOM.fromFile(PAGE, { runScripts: 'dangerously', resources: 'usable', pretendToBeVisual: true, url: 'file://' + PAGE, virtualConsole: vc,
     beforeParse(w) {
       Object.defineProperty(w, 'crypto', { value: webcrypto });
+      w.TextEncoder = TextEncoder;   // o jsdom não traz; o navegador traz
       w.Element.prototype.scrollTo = function () {};
       w.matchMedia = () => ({ matches: true });
-      const mem = {}; Object.defineProperty(w, 'localStorage', { value: { getItem: k => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); }, removeItem: k => { delete mem[k]; } } });
+      const mem = memoria; Object.defineProperty(w, 'localStorage', { value: { getItem: k => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); }, removeItem: k => { delete mem[k]; } } });
       if (store) w.localStorage.setItem('__mock_db', JSON.stringify(store));
       w.eval('(' + instalar.toString() + ')()');
+      if (antes) antes(w);   // ganchos que precisam valer desde a abertura
     } });
   const w = dom.window, d = w.document;
   await until(() => d.readyState === 'complete', 8000, 'carregar');
@@ -293,6 +296,218 @@ const pips = P => P.$$('.pip.on').length;
   confere(toque === 90000 && oferta > 0 && toque + oferta <= 130000, 'as esperas de um teste somam no máximo 130 s (' + P.w.__esperas.join(' + ') + ')');
   confere(P.erros.length === 0, 'sem erros na página' + (P.erros.length ? ': ' + P.erros.join(' | ') : ''));
   P.w.close();
+  await arquivoDoDiario();
   console.log(`fumaça: ${checagens} checagens, ` + (falhas ? falhas + ' falha(s)' : 'tudo certo'));
   process.exit(falhas ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
+
+/* ---------- arquivo do diário ---------- */
+async function arquivoDoDiario() {
+  const E = require(path.join(REPO, 'app/engine.js'));
+  const CAMP = 'data/users/u1/campanha';
+  const campanha = (title = 'A seca') => {
+    const C = E.newCampaign({ title, genre: 'Sertão', tone: 'Sombrio', name: 'Odair', concept: 'radialista', top: 'Mente', second: 'Lábia', created: title.length, rules: E.rulesFor('heroica') });
+    C.log.push({ id: 'g1', kind: 'gm', text: 'O poço está seco.' });
+    for (const f of ['Primeiro segredo do poço.', 'Segundo segredo do poço.', 'Terceiro segredo do poço.']) E.applyUpdate(C, { fact: f });
+    return C;
+  };
+  const jogo = async (store, memoria) => {
+    const P = await abrir(store, memoria);
+    await until(() => P.S() && !P.$('#s-game').classList.contains('hidden'), 8000, 'abrir campanha');
+    return P;
+  };
+  const banco = P => JSON.parse(P.w.localStorage.getItem('__mock_db'));
+  const doArquivo = P => Object.entries(banco(P)).filter(([k]) => k.startsWith(CAMP + '/arquivo/')).flatMap(([, v]) => v.itens);
+  const textosNoBanco = P => doArquivo(P).map(e => e.text);
+  const textos = P => P.S().diary.archive.map(e => e.text);
+  const salvar = async P => { await P.w.eval('dirty = true; flush()'); await sleep(60); };
+  const tirar = (P, n = 0) => P.w.eval(`Engine.applyUpdate(S, { remove_facts: [S.diary.facts[${n}].id] })`);
+  const semErros = (P, onde) => confere(P.erros.length === 0, onde + ': sem erros na página ' + P.erros.join(' | '));
+  const menu = (P, txt) => { click(P, P.$('#b-menu')); click(P, btn(P, '#menu-box', txt)); };
+  // O mestre faz uma mudança no diário e, se pedido, a jogada falha depois dela.
+  const mestre = (P, mudancas, falhar) => P.w.eval(`ctx.sample = async (i, o) => { for (const m of ${JSON.stringify(mudancas)}) {
+    const x = typeof m === 'function' ? m() : m; if (x.fecharUltimoFio) delete x.fecharUltimoFio, x.close_threads = [S.diary.threads.at(-1).id];
+    await o.tools.find(t => t.name === 'update_state').execute(x); }
+    if (${!!falhar}) throw { code: 'sampling_disabled' }; return { text: 'Feito.' }; };`);
+
+  // Gravar e reabrir
+  let P = await jogo({ [CAMP]: campanha() });
+  tirar(P); await salvar(P);
+  confere(banco(P)[CAMP].archive.length === 1 && !('archive' in banco(P)[CAMP].diary), 'a campanha salva só a lista do arquivo, sem o conteúdo');
+  confere(textosNoBanco(P).join() === 'Primeiro segredo do poço.', 'o conteúdo vai para um documento do arquivo');
+  semErros(P, 'gravar o arquivo'); const gravado = banco(P); P.w.close();
+  P = await jogo(gravado);
+  await until(() => textos(P).length === 1, 5000, 'carregar o arquivo');
+  confere(textos(P)[0] === 'Primeiro segredo do poço.', 'reabrindo, o arquivo volta');
+  semErros(P, 'reabrir'); P.w.close();
+
+  // Duas páginas no mesmo banco, e adoção do que a outra gravou
+  const mem = {};
+  P = await jogo({ [CAMP]: campanha() }, mem);
+  const Q = await jogo(null, mem);
+  tirar(P, 0); await salvar(P);
+  tirar(Q, 1); Q.w.eval('baseRev = 99; S.rev = 99; highRev = 99'); await salvar(Q);
+  confere(['Primeiro segredo do poço.', 'Segundo segredo do poço.'].every(t => textosNoBanco(P).includes(t)), 'duas páginas: os dois textos continuam nos documentos');
+  P.w.eval(`__remoto('${CAMP}', ${JSON.stringify(banco(Q)[CAMP])})`);
+  await until(() => textos(P).includes('Segundo segredo do poço.'), 5000, 'adotar o arquivamento da outra página');
+  confere(true, 'o que a outra página arquivou aparece sem recarregar');
+  semErros(P, 'duas páginas'); P.w.close(); Q.w.close();
+
+  // Gravação do arquivo falha: a campanha espera
+  P = await jogo({ [CAMP]: campanha() });
+  await sleep(100); const antes = JSON.stringify(banco(P)[CAMP]);
+  P.w.__falhar = '/arquivo/'; tirar(P); await salvar(P);
+  confere(JSON.stringify(banco(P)[CAMP]) === antes && P.w.eval('dirty') === true, 'sem gravar o arquivo, a campanha não é gravada e continua pendente');
+  P.w.__falhar = null; await salvar(P);
+  confere(banco(P)[CAMP].archive.length === 1 && doArquivo(P).length === 1, 'quando volta, grava uma vez só, sem duplicar');
+
+  // Documento do arquivo sumido: a lista não encolhe
+  const semDoc = banco(P); Object.keys(semDoc).filter(k => k.includes('/arquivo/')).forEach(k => delete semDoc[k]); P.w.close();
+  P = await jogo(semDoc); await sleep(200); await salvar(P);
+  confere(banco(P)[CAMP].archive.length === 1, 'sem o conteúdo, a lista da campanha continua inteira');
+  // ...e exportar avisa o que falta
+  menu(P, 'Exportar'); await until(() => P.w.__downloads.length === 1, 5000, 'exportar incompleto');
+  confere(P.$('#notice').textContent.includes('1 item do arquivo não foi encontrado'), 'exportação incompleta avisa quantos faltam: ' + P.$('#notice').textContent);
+  // ...e copiar também
+  Object.defineProperty(P.w.navigator, 'clipboard', { value: { writeText: async t => { P.w.__copiado = t; } } });
+  menu(P, 'Copiar o diário'); await until(() => P.w.__copiado, 5000, 'copiar incompleto'); await sleep(50);
+  confere(P.$('#notice').textContent.includes('Diário copiado. 1 item do arquivo não foi encontrado.'), 'cópia incompleta avisa quantos faltam: ' + P.$('#notice').textContent);
+  semErros(P, 'arquivo sumido'); P.w.close();
+
+  // Leitura do arquivo travada: a jogada acontece depois do limite, e um segundo envio é recusado
+  P = await abrir({ ...gravado }, {}, w => { w.__pendurar = '/arquivo'; });
+  await until(() => P.S() && !P.$('#s-game').classList.contains('hidden'), 8000, 'abrir com o arquivo travado');
+  let pedidos = 0; P.w.__conta = () => pedidos++;
+  P.w.eval("ctx.sample = async () => { __conta(); return { text: 'O vento sopra.' }; };");
+  P.$('#input').value = 'olho em volta'; click(P, P.$('#b-send')); await sleep(100);
+  P.$('#input').value = 'de novo'; click(P, P.$('#b-send')); await sleep(100);
+  confere(P.$('#input').value === 'de novo' && pedidos === 0, 'enquanto espera o arquivo, a página está ocupada');
+  await until(() => pedidos === 1 && P.$$('.gm').at(-1).textContent.includes('vento'), 12000, 'jogada com o arquivo travado');
+  confere(banco(P)[CAMP].archive.length === 1, 'jogar sem o arquivo carregado não perde a lista');
+  menu(P, 'Exportar'); await until(() => /carregar o arquivo/.test(P.$('#err').textContent), 12000, 'exportar travado');
+  confere(P.w.__downloads.length === 0, 'sem ler o arquivo, não exporta pela metade');
+  Object.defineProperty(P.w.navigator, 'clipboard', { value: { writeText: async t => { P.w.__copiado = t; } } });
+  menu(P, 'Copiar o diário'); await until(() => P.w.__copiado, 12000, 'copiar travado'); await sleep(50);
+  confere(P.$('#notice').textContent.includes('sem parte do Arquivo, que não carregou'), 'sem ler o arquivo, a cópia sai e avisa que falta: ' + P.$('#notice').textContent);
+  semErros(P, 'arquivo travado'); P.w.close();
+
+  // Jogada que falha depois de arquivar, e Desfazer
+  P = await jogo({ [CAMP]: campanha() });
+  tirar(P, 0); await salvar(P);
+  mestre(P, [{ remove_facts: [P.S().diary.facts[0].id] }], true);
+  await jogar(P, 'eu espero');
+  confere(textos(P).join() === 'Primeiro segredo do poço.' && P.S().archive.length === 1, 'jogada que falhou não deixa nada no arquivo: ' + textos(P));
+  mestre(P, [{ thread: 'Fio que nasce e morre na jogada' }, { fecharUltimoFio: true }]);
+  await jogar(P, 'eu espero');
+  confere(textos(P).length === 2, 'fio criado e fechado na jogada está no arquivo');
+  menu(P, 'Desfazer'); await sleep(200);
+  confere(textos(P).join() === 'Primeiro segredo do poço.' && banco(P)[CAMP].archive.length === 1, 'desfeito, o fio não reaparece no arquivo: ' + textos(P));
+  confere(!('archive' in banco(P)['data/users/u1/espelho'].diary), 'a cópia espelho não leva o conteúdo');
+  semErros(P, 'falha e desfazer');
+
+  // Exportar leva o arquivo; importar em banco vazio mostra de novo
+  menu(P, 'Exportar'); await until(() => P.w.__downloads.length === 1, 5000, 'exportar');
+  const arquivo = P.w.__downloads[0].data; P.w.close();
+  confere(arquivo.includes('Primeiro segredo do poço.'), 'a exportação leva o conteúdo arquivado');
+  P = await abrir(); await until(() => !P.$('#s-setup').classList.contains('hidden'), 8000, 'setup');
+  P.w.__arquivo = arquivo; P.w.eval('importGame({ text: async () => window.__arquivo })');
+  await until(() => P.S() && textosNoBanco(P).length === 1, 5000, 'importar');
+  const importado = banco(P); P.w.close();
+  P = await jogo(importado); await until(() => textos(P).length === 1, 5000, 'reabrir importada');
+  confere(textos(P)[0] === 'Primeiro segredo do poço.', 'importada e reaberta, o arquivo aparece');
+
+  // Outra campanha não vê o arquivo da anterior; a guardada continua com o dela
+  P.w.__nova = campanha('Outra história'); await P.w.eval('replaceWith(async () => Engine.migrate(window.__nova), "Outra.")'); await sleep(300);
+  confere(P.S().title === 'Outra história' && textos(P).length === 0 && P.S().archive.length === 0, 'outra campanha não mostra o arquivo da anterior');
+  const guardada = () => Object.entries(banco(P)).find(([k, v]) => k.includes('/guardadas/') && v.titulo === 'A seca')[1];
+  confere(!('archive' in guardada().S.diary) && guardada().S.archive.length === 1, 'a campanha guardada leva só a lista');
+  P.w.__velha = guardada(); await P.w.eval('openSaved(window.__velha)'); await until(() => textos(P).length === 1, 5000, 'reabrir guardada');
+  confere(textos(P)[0] === 'Primeiro segredo do poço.', 'reabrindo a guardada, o arquivo aparece');
+  semErros(P, 'trocar de campanha'); P.w.close();
+
+  // Arquivo que não grava não se perde ao trocar de campanha
+  P = await jogo({ [CAMP]: campanha() }); await sleep(100);
+  P.w.__falhar = '/arquivo/'; tirar(P);
+  P.w.__nova = campanha('Outra história'); await P.w.eval('replaceWith(async () => Engine.migrate(window.__nova), "Outra.")'); await sleep(200);
+  const semFalha = banco(P); P.w.close();
+  P = await jogo(semFalha); await sleep(200);
+  P.w.__velha = Object.entries(banco(P)).find(([k]) => k.includes('/guardadas/'))[1];
+  await P.w.eval('openSaved(window.__velha)'); await until(() => textos(P).length === 1, 5000, 'guardada com conteúdo');
+  await salvar(P);
+  confere(textosNoBanco(P).join() === 'Primeiro segredo do poço.', 'o texto que não tinha sido gravado vai junto e é gravado depois');
+  semErros(P, 'trocar sem gravar'); P.w.close();
+
+  // Outro aparelho grava enquanto o arquivo está sendo gravado
+  P = await jogo({ [CAMP]: campanha() }); await sleep(100);
+  P.w.__atrasar = { trecho: '/arquivo/', ms: 200 };
+  tirar(P); const gravando = P.w.eval('dirty = true; flush()'); await sleep(50);
+  const outro = banco(P)[CAMP]; outro.rev += 10; outro.by = 'outro'; outro.location = 'Feira';
+  // grava sem avisar esta página, como um aviso do servidor que atrasa
+  P.w.localStorage.setItem('__mock_db', JSON.stringify({ ...banco(P), [CAMP]: outro }));
+  await gravando; await sleep(300);
+  confere(banco(P)[CAMP].location === 'Feira' && P.S().location === 'Feira', 'a jogada do outro aparelho não é sobrescrita');
+  const guardadas = Object.entries(banco(P)).filter(([k]) => k.startsWith(CAMP + '/guardadas/')).map(([, v]) => v);
+  confere(guardadas.some(g => g.S.archive.length === 1), 'o que não tinha sido salvo aqui fica em Campanhas guardadas');
+
+  // Duas gravações do arquivo pedidas juntas: a primeira demora mais que a segunda
+  P.w.__atrasar = { trecho: '/arquivo/', ms: 200 };
+  const um = `{ uid: 'u-um', kind: 'fact', text: 'Texto um.', turn: 0, place: '', why: 'done' }`;
+  await P.w.eval(`(async () => { arq.cache.set('u-um', ${um}); const a = arq.write(); await wait(30); __atrasar.ms = 1;
+    arq.cache.set('u-dois', { ...${um}, uid: 'u-dois', text: 'Texto dois.' }); await Promise.all([a, arq.write()]); await wait(300); })()`);
+  confere(textosNoBanco(P).includes('Texto um.') && textosNoBanco(P).includes('Texto dois.'), 'duas gravações juntas: os dois textos ficam');
+  // Arquivo grande divide em documentos, e nada muda de documento
+  P.w.__atrasar = null;
+  const onde = () => new Map(Object.entries(banco(P)).filter(([k]) => k.includes('/arquivo/')).flatMap(([k, v]) => v.itens.map(e => [e.uid, k])));
+  const antesOnde = onde();
+  await P.w.eval(`(() => { for (let k = 0; k < 600; k++) arq.cache.set('g' + k, { uid: 'g' + k, kind: 'fact', text: 'x'.repeat(400), turn: 0, place: '', why: 'done' }); return arq.write(); })()`);
+  const docs = Object.entries(banco(P)).filter(([k]) => k.includes('/arquivo/'));
+  confere(docs.length > 1 && docs.every(([, v]) => new TextEncoder().encode(JSON.stringify(v)).length <= E.LIMITS.archivePage), 'arquivo grande vai para vários documentos, cada um dentro do limite');
+  confere([...antesOnde].every(([u, k]) => onde().get(u) === k) && doArquivo(P).length === new Set(doArquivo(P).map(e => e.uid)).size, 'nenhuma entrada muda de documento nem se repete');
+  semErros(P, 'gravações'); P.w.close();
+
+  // O jogador vê o arquivo e traz de volta
+  P = await jogo({ [CAMP]: campanha() }); await sleep(100);
+  const det = () => P.$('#diary details');
+  const itens = () => P.$$('#diary details .arqv');
+  confere(!det(), 'sem nada guardado, o diário não mostra o Arquivo');
+  const maldoso = '<img src=x onerror="window.__xss=1">';
+  P.w.eval(`Engine.applyUpdate(S, { fact: ${JSON.stringify(maldoso)} }); Engine.applyUpdate(S, { remove_facts: [S.diary.facts.at(-1).id] }, { fix: true }); renderSide()`);
+  tirar(P, 0); P.w.eval('renderSide()');
+  confere(det() && !det().open && det().querySelector('summary').textContent === 'Arquivo (2)', 'o Arquivo aparece fechado, com a contagem');
+  confere(itens()[0].textContent.includes('Primeiro segredo do poço.') && itens()[0].textContent.includes('Fato · saiu no turno 0'), 'o mais novo vem primeiro, com tipo e turno');
+  confere(!P.$('#diary img') && P.w.__xss === undefined && itens()[1].textContent.includes(maldoso) && itens()[1].textContent.includes('erro corrigido'), 'texto do arquivo entra como texto, e o erro corrigido é marcado');
+  det().open = true; P.w.eval('renderSide()');
+  confere(det().open, 'aberto pelo jogador, continua aberto quando a tela redesenha');
+  P.w.eval("window.__sample = ctx.sample; ctx.sample = (i, o) => new Promise((_, no) => o.signal.addEventListener('abort', () => no({ code: 'cancelled' })));");
+  P.$('#input').value = 'espero'; click(P, P.$('#b-send')); await sleep(100);
+  confere(itens().length === 2 && itens().every(i => i.querySelector('button').disabled), 'durante a jogada, Trazer de volta fica desligado');
+  click(P, P.$('#b-stop')); await until(() => !busy(P), 5000, 'parar'); await sleep(50);
+  confere(itens().every(i => !i.querySelector('button').disabled), 'depois da jogada, o botão volta');
+  P.w.eval('undo = Engine.clone(S); undo.turn = S.turn - 1');
+  click(P, btn(P, '#diary details', 'Trazer de volta'));
+  confere(P.S().diary.facts.some(f => f.text === 'Primeiro segredo do poço.') && det().querySelector('summary').textContent === 'Arquivo (1)' && det().open, 'Trazer de volta recoloca o fato e a contagem cai');
+  confere(P.w.eval('undo') === null, 'trazer de volta encerra o Desfazer da jogada anterior');
+  await until(() => banco(P)[CAMP].archive.length === 1 && banco(P)[CAMP].diary.facts.length === 3, 5000, 'salvar a volta');
+  // Recusa: pessoa de nome repetido
+  P.w.eval("Engine.applyUpdate(S, { npc: { name: 'Iolanda' } }); Engine.applyUpdate(S, { remove_npc: S.diary.npcs[0].id }); Engine.applyUpdate(S, { npc: { name: 'Iolanda' } }); renderSide()");
+  click(P, itens()[0].querySelector('button'));
+  confere(P.$('#notice').textContent.includes('Já existe alguém chamado') && itens().length === 2, 'a recusa aparece no aviso e o item fica no arquivo');
+  // Cópia do diário
+  Object.defineProperty(P.w.navigator, 'clipboard', { value: { writeText: async t => { P.w.__copiado = t; } } });
+  menu(P, 'Copiar o diário'); await until(() => P.w.__copiado, 5000, 'copiar'); await sleep(50);   // o aviso da cópia sai antes de a janela fechar
+  confere(/\nARQUIVO\n[\s\S]*Iolanda/.test(P.w.__copiado) && P.w.__copiado.includes(maldoso), 'a cópia do diário leva o Arquivo');
+  // Revisar diário diz que arquiva
+  P.w.eval("Engine.applyUpdate(S, { thread: 'Achar o poço' }); openReview(); review.items = [{ i: { type: 'thread', id: S.diary.threads[0].id }, on: true }]; renderReview()");
+  confere(P.$('#review-box').textContent.includes('Arquivar o fio “Achar o poço”') && P.$('#review-box').textContent.includes('vão para o Arquivo'), 'o Revisar diário fala em arquivar');
+  semErros(P, 'tela do arquivo'); P.w.close();
+
+  // Resumos antigos: só para ler
+  P = await jogo({ [CAMP]: campanha() }); await sleep(100);
+  P.w.eval("S.diary.summary = 'O herói chegou à vila.'; S.log.push({ id: 'r1', kind: 'gm', text: 'x' }); Engine.applySummary(S, ['r1'], 'Resumo novo.'); renderSide(); scheduleSave()");
+  const resumo = P.$('#diary details .arqv');
+  confere(resumo && resumo.textContent.includes('Resumo · saiu no turno 0') && resumo.textContent.includes('chegou à vila') && !resumo.querySelector('button'), 'o resumo antigo aparece no Arquivo, sem botão');
+  Object.defineProperty(P.w.navigator, 'clipboard', { value: { writeText: async t => { P.w.__copiado = t; } } });
+  menu(P, 'Copiar o diário'); await until(() => P.w.__copiado, 5000, 'copiar resumo'); await sleep(50);   // o aviso da cópia sai antes de a janela fechar
+  confere(/ARQUIVO\n- Resumo · saiu no turno 0: O herói chegou à vila\./.test(P.w.__copiado), 'e vai na cópia do diário');
+  semErros(P, 'resumo antigo'); P.w.close();
+}

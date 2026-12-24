@@ -1,6 +1,6 @@
 # d20 no jogo: continuar
 
-Atualizada em 2026-12-24. Branch `claude/wonderful-heisenberg-r6g79s`; a 0.2.4 ainda não está na `main` (a 0.2.3 entrou pelo PR 13).
+Atualizada em 2026-12-24. Branch `claude/wonderful-heisenberg-r6g79s`; a 0.2.4 entrou na `main` pelo PR 14. Parta da `main`.
 
 ## Estado conferido
 - A 0.2.4 está no ar: versão `1798116814-fb6c`, sha256 igual a `app/`, mesmas 4 permissões, privada.
@@ -16,8 +16,9 @@ Atualizada em 2026-12-24. Branch `claude/wonderful-heisenberg-r6g79s`; a 0.2.4 a
 2. `docs/superpowers/specs/2026-12-23-d20-planejamento-inicial.md`, o que o Isaac quer jogar
 
 ## Próxima tarefa
-Sessão 2 do Isaac. Pronto: ele foge de algo, o contador aparece na ficha, enche, e a perseguição não volta.
-Anotar no `playtest.md`. Se o mestre não cumprir, pensar em o código controlar o fim do relógio.
+Conferir com o Isaac se, depois da sessão 2, a fuga passou a resolver (o contador aparece na ficha, enche, e a perseguição
+não volta): não conferido. Da sessão 2 só está anotada a reclamação das memórias, tratada na frente `diario-arquivo`.
+Se o mestre não cumprir a fuga, pensar em o código controlar o fim do relógio.
 
 ## Depois
 - O mestre quase não fecha fios abertos e registra um fato por jogada: os limites (20 e 60) chegam perto em uma sessão.

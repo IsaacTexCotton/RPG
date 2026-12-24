@@ -2,6 +2,11 @@
 
 ## Não publicado
 
+## [0.3.0] - 2026-12-24
+- **O que sai do diário não se perde mais (D47).** Fatos, fios, pessoas e lembranças que saem vão para o **Arquivo**, no fim do diário, com o botão "Trazer de volta". O mestre lê uma parte dele quando tem a ver com a cena. Os resumos antigos também ficam lá, só para você ler. O que já foi apagado antes desta versão não volta. **Depois de atualizar, feche as abas antigas do jogo em todos os aparelhos:** uma página antiga ainda apaga sem guardar.
+- **Exportar e Copiar o diário levam o Arquivo.** Se ele não puder ser lido, a exportação para e avisa, em vez de sair pela metade; a cópia sai e avisa que falta parte.
+- **Corrigido (defeito antigo):** quando outro aparelho salvava no meio de um salvamento daqui, a jogada deste aparelho sumia sem cópia. Agora ela fica em Campanhas guardadas.
+
 ## [0.2.4] - 2026-12-24
 - **A consequência do cartão também fica quando o dano é um contador, um item ou um ferimento com nome.** Antes o registro que o mestre lê dizia só o dano.
 
