@@ -18,9 +18,11 @@
 - `LIMITS.archiveBudget = 6000` (caracteres) e `LIMITS.archivePage = 150000` (bytes por documento).
 - Ferramentas do mestre não ganham campo novo (D45).
 - Não publicar.
+- A Tarefa 5 (resumos antigos) só entra se o Isaac disser que sim. **Perguntar antes de começar a Tarefa 1.**
+- Nos testes de unidade, `nova()` é a campanha nova de `testes/unitarios/memoria.test.js`.
 
 ## Forma de uma entrada
-`{ uid, kind: 'fact'|'thread'|'npc'|'memory', id, text, turn, place, why: 'done'|'error'|'merged', mark?: true, npc?: {…registro inteiro}, npcId?, npcName?, t? }`
+`{ uid, kind: 'fact'|'thread'|'npc'|'memory'|'summary', id?, text, turn, place, why: 'done'|'error'|'merged', mark?: true, npc?: {…registro inteiro}, npcId?, npcName?, t? }`
 
 `turn` é o turno em que **saiu**; `t`, só em lembrança, é o turno em que aconteceu. Em pessoa, `text` é `Nome: nota. Quer: … Vê o herói assim: … Lembra: …`.
 
@@ -159,3 +161,27 @@ Textos do Revisar diário: o fio passa de `Fechar o fio` para `Arquivar o fio`; 
 - [ ] **Ver falhar**, **implementar**, **ver passar:** `npm test`.
 - [ ] **Documentar:** `CHANGELOG.md` em "Não publicado" (com o aviso de fechar abas antigas), a tarefa e o risco da aba antiga em `plano.md`, sessão 2 em `playtest.md`, ficha do d20.
 - [ ] **Commit:** `Arquivo do diário: aparece no diário e dá para trazer de volta`
+
+## Tarefa 5 (só com o sim do Isaac): guardar os resumos antigos
+
+**Arquivos:** `app/engine.js` (`applySummary`, `archiveBlock`, `unarchive`), `app/index.html` (`renderSide`, `copyDiary`), `testes/unitarios/arquivo.test.js`, `testes/fumaca/pagina.test.js`, desenho (tirar "Em aberto"), `docs/regras.md`, `CHANGELOG.md`.
+
+**Consome:** o arquivo das Tarefas 1 a 4. **Produz:** entrada `{ uid, kind: 'summary', text, turn, place, why: 'done' }`.
+
+Antes de trocar o resumo, `applySummary` guarda o anterior, se não for vazio. Entrada `summary` é só para o jogador: `archiveBlock` não a manda ao mestre, `unarchive` recusa, a tela não mostra `Trazer de volta`. O Desfazer não precisa de nada a mais, porque volta resumo, registro e lista juntos (`rollback`).
+
+- [ ] **Escrever os testes**
+
+```js
+const S = nova(); S.diary.summary = 'O herói chegou à vila.';
+S.log.push({ id: 900, who: 'gm', text: 'x' });
+assert.equal(E.applySummary(S, [900], 'Resumo novo.'), true);
+assert.deepEqual(S.diary.archive.map(e => [e.kind, e.text]), [['summary', 'O herói chegou à vila.']]);
+assert.doesNotMatch(E.buildPrompt(S, 'turn', 'x'), /chegou à vila/);
+assert.equal(E.unarchive(S, S.archive[0]).ok, false);
+```
+
+Mais: resumo anterior vazio não cria entrada; resumo recusado não cria entrada. Na fumaça: o resumo antigo aparece no Arquivo, sem botão, e na cópia do diário.
+
+- [ ] **Ver falhar**, **implementar**, **ver passar:** `npm test`.
+- [ ] **Commit:** `Arquivo do diário: guarda os resumos antigos`
