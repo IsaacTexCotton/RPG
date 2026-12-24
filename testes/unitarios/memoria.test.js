@@ -112,9 +112,10 @@ test('C2: juntar NPCs na revisão, migrar, exportar e importar mantêm as lembra
   const S = nova();
   S.diary.npcs = [{ id: 1, name: 'A', want: '', view: '', note: 'n1', memory: [{ id: 50, t: 2, text: 'm1' }] }, { id: 2, name: 'A.', want: '', view: '', note: '', memory: [{ id: 51, t: 3, text: 'm2' }] }];
   E.applyReview(S, [{ type: 'npc', keep: 1, remove: 2, name: 'Antônio' }]);
-  assert.deepEqual(S.diary.npcs[0].memory.map(m => m.text), ['m1', 'm2']);
+  assert.deepEqual(S.diary.npcs[0].memory.map(m => m.text), ['Antes se chamava: A', 'Antes se chamava: A.', 'm1', 'm2'], 'a junção guarda as duas grafias antigas');
   const M = E.migrate({ ...S, nextId: 1 });
-  assert.deepEqual(M.diary.npcs[0].memory, [{ id: 50, t: 2, text: 'm1' }, { id: 51, t: 3, text: 'm2' }]);
+  assert.deepEqual(M.diary.npcs[0].memory, S.diary.npcs[0].memory);
+  assert.deepEqual(M.diary.npcs[0].memory.slice(2), [{ id: 50, t: 2, text: 'm1' }, { id: 51, t: 3, text: 'm2' }]);
   assert.ok(M.nextId > 51, 'número novo não repete o de uma lembrança');
   assert.deepEqual(E.migrate({ ...S, diary: { ...S.diary, npcs: [{ id: 1, name: 'B' }] } }).diary.npcs[0].memory, [], 'save antigo ganha a lista vazia');
   const R = E.importSave(E.exportSave(M)); assert.deepEqual(R.S.diary.npcs[0].memory, M.diary.npcs[0].memory);

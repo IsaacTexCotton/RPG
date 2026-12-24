@@ -1,0 +1,186 @@
+'use strict';
+// Arquivo do diário: o que sai dos fatos, fios, pessoas e lembranças fica guardado e pode voltar.
+// Plano: docs/superpowers/plans/2026-12-24-diario-arquivo-etapa1.md
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const E = require('../../app/engine.js');
+
+const nova = (genre = 'heroica', o = {}) => E.newCampaign({ title: 'T', genre: 'Mundo', tone: 'Sombrio', name: 'Odair', concept: 'radialista', top: 'Mente', second: 'Lábia',
+  created: 1, rev: 0, rules: E.rulesFor(genre), ...o });
+const pessoa = (S, q) => { E.applyUpdate(S, { npc: q }); return S.diary.npcs.find(n => n.name === q.name); };
+const textos = S => S.diary.archive.map(e => e.text);
+
+test('fato e fio que saem vão para o arquivo e voltam com o mesmo número', () => {
+  const S = nova(); E.applyUpdate(S, { fact: 'A ponte caiu.', thread: 'Quem cortou a corda?' });
+  const f = S.diary.facts.at(-1), t = S.diary.threads.at(-1);
+  S.turn = 3;
+  E.applyUpdate(S, { remove_facts: [f.id], close_threads: [t.id] });
+  assert.deepEqual(S.diary.archive.map(e => [e.kind, e.text, e.why, e.turn]), [['fact', 'A ponte caiu.', 'done', 3], ['thread', 'Quem cortou a corda?', 'done', 3]]);
+  assert.deepEqual(S.archive, S.diary.archive.map(e => e.uid));
+  assert.equal(new Set(S.archive).size, 2);
+  assert.equal(E.unarchive(S, S.archive[0]).ok, true);
+  assert.deepEqual(S.diary.facts.at(-1), { id: f.id, text: 'A ponte caiu.' });
+  assert.equal(S.archive.length, 1); assert.deepEqual(textos(S), ['Quem cortou a corda?']);
+  assert.equal(E.unarchive(S, S.archive[0]).ok, true);
+  assert.equal(S.diary.threads.at(-1).id, t.id); assert.deepEqual(S.archive, []);
+  assert.equal(E.unarchive(S, 'não existe').ok, false);
+});
+
+test('pessoa removida vai inteira para o arquivo e volta inteira', () => {
+  const S = nova();
+  const n = pessoa(S, { name: 'Iolanda', note: 'parteira', want: 'o filho de volta', view: 'mentiroso', remember: 'O herói prometeu voltar.' });
+  const antes = E.clone(n);
+  E.applyUpdate(S, { remove_npc: n.id });
+  const e = S.diary.archive[0];
+  assert.equal(e.kind, 'npc'); assert.equal(e.why, 'done');
+  assert.equal(e.text, 'Iolanda: parteira. Quer: o filho de volta. Vê o herói assim: mentiroso. Lembra: O herói prometeu voltar.');
+  assert.equal(E.unarchive(S, e.uid).ok, true);
+  assert.deepEqual(S.diary.npcs.at(-1), antes); assert.deepEqual(S.diary.archive, []);
+});
+
+test('lembranças juntadas vão para o arquivo com o nome da pessoa, e voltam', () => {
+  const S = nova();
+  const n = pessoa(S, { name: 'Iolanda', remember: 'Emprestou 10 réis.' });
+  S.turn = 2; E.applyUpdate(S, { npc: { id: n.id, remember: 'Emprestou mais 5.' } });
+  const ids = n.memory.map(m => m.id);
+  S.turn = 7; E.applyUpdate(S, { npc: { id: n.id, merge_memories: ids, remember: 'Deve 15 réis.' } });
+  assert.deepEqual(S.diary.archive.map(e => [e.kind, e.text, e.why, e.npcId, e.npcName, e.t, e.turn]),
+    [['memory', 'Emprestou 10 réis.', 'merged', n.id, 'Iolanda', 0, 7], ['memory', 'Emprestou mais 5.', 'merged', n.id, 'Iolanda', 2, 7]]);
+  assert.equal(E.unarchive(S, S.archive[1]).ok, true);
+  assert.deepEqual(n.memory.map(m => [m.id, m.t, m.text]).sort((a, b) => a[1] - b[1]).map(m => m[2]), ['Deve 15 réis.', 'Emprestou mais 5.']);
+});
+
+test('correção pelo fix_diary marca fato, fio e pessoa como erro', () => {
+  const S = nova(); E.applyUpdate(S, { fact: 'Fato errado.', thread: 'Fio errado?' });
+  const n = pessoa(S, { name: 'Ninguém' });
+  E.applyUpdate(S, { remove_facts: [S.diary.facts.at(-1).id], close_threads: [S.diary.threads.at(-1).id], remove_npc: n.id }, { fix: true });
+  assert.deepEqual(S.diary.archive.map(e => [e.kind, e.why]), [['fact', 'error'], ['thread', 'error'], ['npc', 'error']]);
+});
+
+test('arquivar, trazer e arquivar de novo gera identificador novo com o texto atual', () => {
+  const S = nova(); E.applyUpdate(S, { fact: 'O poço secou.' });
+  const id = S.diary.facts.at(-1).id;
+  E.applyUpdate(S, { remove_facts: [id] });
+  const primeiro = S.archive[0];
+  E.unarchive(S, primeiro);
+  S.diary.facts.at(-1).text = 'O poço voltou a secar.';
+  E.applyUpdate(S, { remove_facts: [id] });
+  assert.notEqual(S.archive[0], primeiro); assert.deepEqual(textos(S), ['O poço voltou a secar.']);
+});
+
+test('a marca de fato do motor vai para o arquivo e volta', () => {
+  const S = nova('noir'); E.applyUpdate(S, { milestone: 'Desmascarou o delegado' });
+  const f = S.diary.facts.at(-1); assert.equal(f.mark, true);
+  E.applyUpdate(S, { remove_facts: [f.id] });
+  assert.equal(S.diary.archive[0].mark, true);
+  E.unarchive(S, S.archive[0]); assert.equal(S.diary.facts.at(-1).mark, true);
+});
+
+test('troca de nome vira lembrança, menos na correção de erro', () => {
+  const S = nova();
+  const n = pessoa(S, { name: 'Homem de capa' });
+  E.applyUpdate(S, { npc: { id: n.id, name: 'Lauro' } });
+  assert.deepEqual(n.memory.map(m => m.text), ['Antes se chamava: Homem de capa']);
+  E.applyUpdate(S, { npc: { id: n.id, name: 'Lauro' } });
+  assert.equal(n.memory.length, 1, 'mesmo nome não repete a lembrança');
+  E.applyUpdate(S, { npc: { id: n.id, name: 'Mauro' } }, { fix: true });
+  assert.equal(n.memory.length, 1);
+});
+
+test('Revisar diário: fio e texto antigo do fato ficam guardados, e a junção deixa as duas grafias', () => {
+  const S = nova(); E.applyUpdate(S, { fact: 'O prefeito vendeu a', thread: 'Achar o poço' });
+  const f = S.diary.facts.at(-1), t = S.diary.threads.at(-1);
+  const a = pessoa(S, { name: 'Iolanda', note: 'parteira' }), b = pessoa(S, { name: 'Dona Iô', remember: 'Deu abrigo.' });
+  E.applyReview(S, [{ type: 'thread', id: t.id }, { type: 'fact', id: f.id, text: 'O prefeito vendeu a água.' }, { type: 'npc', keep: a.id, remove: b.id, name: 'Iolanda Braga' }]);
+  assert.deepEqual(S.diary.archive.map(e => [e.kind, e.text, e.why]), [['thread', 'Achar o poço', 'done'], ['fact', 'O prefeito vendeu a', 'merged']]);
+  assert.equal(f.text, 'O prefeito vendeu a água.');
+  assert.deepEqual(S.diary.npcs.map(n => n.name), ['Iolanda Braga']);
+  assert.deepEqual(a.memory.map(m => m.text).sort(), ['Antes se chamava: Dona Iô', 'Antes se chamava: Iolanda', 'Deu abrigo.']);
+  E.applyReview(S, [{ type: 'fact', id: f.id, text: 'O prefeito vendeu a água.' }]);
+  assert.equal(S.diary.archive.length, 2, 'completar com o mesmo texto não arquiva nada');
+});
+
+test('trazer de volta funciona com a lista cheia e recusa o que não cabe no diário', () => {
+  const S = nova(); E.applyUpdate(S, { thread: 'O primeiro fio' });
+  E.applyUpdate(S, { close_threads: [S.diary.threads.at(-1).id] });
+  for (let k = 0; k < E.LIMITS.threads; k++) E.applyUpdate(S, { thread: 'fio ' + k });
+  assert.equal(E.unarchive(S, S.archive[0]).ok, true);
+  assert.equal(S.diary.threads.length, E.LIMITS.threads + 1);
+
+  const n = pessoa(S, { name: 'Iolanda', remember: 'Deu abrigo.' });
+  E.applyUpdate(S, { npc: { id: n.id, merge_memories: [n.memory[0].id], remember: 'Abrigou o herói.' } });
+  E.applyUpdate(S, { remove_npc: n.id });
+  const [lembranca, gente] = S.archive;
+  const semPessoa = E.unarchive(S, lembranca);
+  assert.equal(semPessoa.ok, false); assert.match(semPessoa.erro, /Iolanda/);
+  pessoa(S, { name: 'Iolanda' });
+  const repetida = E.unarchive(S, gente);
+  assert.equal(repetida.ok, false); assert.match(repetida.erro, /Iolanda/);
+  assert.deepEqual(S.archive, [lembranca, gente]); assert.equal(S.diary.archive.length, 2);
+  assert.equal(E.unarchive(S, lembranca).ok, true, 'a lembrança vai para a pessoa de mesmo nome');
+});
+
+test('lembrança de pessoa juntada com outra volta para quem ficou', () => {
+  const S = nova();
+  const a = pessoa(S, { name: 'Iolanda' }), b = pessoa(S, { name: 'Dona Iô', remember: 'Deu abrigo.' });
+  E.applyUpdate(S, { npc: { id: b.id, merge_memories: [b.memory[0].id], remember: 'Abrigou o herói.' } });
+  E.applyReview(S, [{ type: 'npc', keep: a.id, remove: b.id, name: 'Iolanda' }]);
+  assert.equal(E.unarchive(S, S.archive[0]).ok, true);
+  assert.ok(a.memory.some(m => m.text === 'Deu abrigo.'));
+});
+
+test('número em uso: o que volta ganha número novo', () => {
+  const S = nova(); E.applyUpdate(S, { fact: 'Texto cortado' });
+  const f = S.diary.facts.at(-1);
+  E.applyReview(S, [{ type: 'fact', id: f.id, text: 'Texto cortado, agora inteiro.' }]);
+  E.unarchive(S, S.archive[0]);
+  assert.equal(new Set(S.diary.facts.map(x => x.id)).size, S.diary.facts.length);
+});
+
+test('desfazer: o que entrou e saiu na jogada não reaparece', () => {
+  const S = nova(); E.applyUpdate(S, { fact: 'Antigo.' }); E.applyUpdate(S, { remove_facts: [S.diary.facts.at(-1).id] });
+  const before = E.clone(S);
+  E.applyUpdate(S, { thread: 'Fio da jogada' }); E.applyUpdate(S, { close_threads: [S.diary.threads.at(-1).id] });
+  const todos = new Map(S.diary.archive.map(e => [e.uid, e]));
+  const R = E.rollback(before, S); R.diary.archive = [];
+  E.fillArchive(R, todos);
+  assert.deepEqual(textos(R), ['Antigo.']);
+});
+
+test('fillArchive não encolhe a lista quando falta conteúdo', () => {
+  const S = nova(); E.applyUpdate(S, { fact: 'Um.' }); E.applyUpdate(S, { remove_facts: [S.diary.facts.at(-1).id] });
+  const lista = [...S.archive];
+  S.diary.archive = [];
+  E.fillArchive(S, new Map());
+  assert.deepEqual(S.archive, lista); assert.deepEqual(S.diary.archive, []);
+  E.fillArchive(S, new Map([[lista[0], { uid: lista[0], kind: 'fact', text: 'Um.', turn: 0, place: '', why: 'done' }]]));
+  assert.deepEqual(textos(S), ['Um.']);
+  E.fillArchive(S, new Map());
+  assert.deepEqual(textos(S), ['Um.'], 'o que já estava presente fica');
+});
+
+test('o save abre campanha sem arquivo e leva lista, conteúdo e marca na exportação', () => {
+  const velha = E.clone(nova()); delete velha.archive; delete velha.diary.archive;
+  const S = E.migrate(velha);
+  assert.deepEqual(S.archive, []); assert.deepEqual(S.diary.archive, []);
+  E.applyUpdate(S, { milestone: 'x' });
+  const N = nova('noir'); E.applyUpdate(N, { milestone: 'Desmascarou o delegado' }); E.applyUpdate(N, { milestone: 'Fugiu' });
+  E.applyUpdate(N, { remove_facts: [N.diary.facts[0].id] });
+  const volta = E.importSave(E.exportSave(N));
+  assert.equal(volta.ok, true);
+  assert.deepEqual(volta.S.archive, N.archive); assert.deepEqual(volta.S.diary.archive, N.diary.archive);
+  assert.equal(volta.S.diary.facts[0].mark, true);
+  const lixo = E.clone(N); lixo.archive = [1, null, 'a1', 'a1']; lixo.diary.archive = [null, { uid: 3 }, 'x'];
+  const L = E.migrate(lixo);
+  assert.deepEqual(L.archive, ['a1']); assert.deepEqual(L.diary.archive, []);
+});
+
+test('archivePages divide por tamanho sem perder nada', () => {
+  const lista = Array.from({ length: 500 }, (_, k) => ({ uid: 'u' + k, kind: 'fact', text: 'ã'.repeat(170), turn: k, place: '', why: 'done' }));
+  const paginas = E.archivePages(lista);
+  assert.ok(paginas.length > 1);
+  assert.ok(paginas.every(p => new TextEncoder().encode(JSON.stringify({ itens: p })).length <= E.LIMITS.archivePage));
+  assert.equal(E.LIMITS.archivePage, 150000);
+  assert.deepEqual(paginas.flat().map(e => e.uid), lista.map(e => e.uid));
+  assert.deepEqual(E.archivePages([]), []);
+});

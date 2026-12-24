@@ -2,7 +2,7 @@
 const Engine = (() => {
   'use strict';
   const STATS = ['Corpo', 'Mente', 'Lábia', 'Furtividade'];
-  const LIMITS = { clocks: 8, facts: 60, factLen: 300, threads: 20, threadLen: 200, npcs: 40, secrets: 9000, items: 30, npcMemory: 8, npcMemoryLen: 200 };
+  const LIMITS = { clocks: 8, facts: 60, factLen: 300, threads: 20, threadLen: 200, npcs: 40, secrets: 9000, items: 30, npcMemory: 8, npcMemoryLen: 200, archiveBudget: 6000, archivePage: 150000 };
   const SUMMARY_MAX = 4000, COMPACT_AT = 49, COMPACT_KEEP = 24, WORDS_MAX = 180, PARAS_MAX = 3, SCENE_MAX = 3;
   const OUT_TXT = { full: 'Sucesso pleno', cost: 'Sucesso com custo', fail: 'Falha' };
   const KINDS = ['gm', 'player', 'roll', 'oracle', 'dice', 'sys', 'ooc', 'oocgm'];
@@ -67,9 +67,75 @@ const Engine = (() => {
   // Fato que o próprio motor registra (missão, marco, relógio, última chance, morte): sempre guardado e inteiro,
   // mesmo acima do limite de fatos. Só o mestre é barrado pelo limite; o prompt avisa quando passa (diaryBlock).
   const sentence = s => { const t = String(s).trim(); return /[.!?…]$/.test(t) ? t : t + '.'; };
-  function engineFact(S, text) { S.diary.facts.push({ id: S.nextId++, text: sentence(text) }); }
+  function engineFact(S, text) { S.diary.facts.push({ id: S.nextId++, text: sentence(text), mark: true }); }
+
+  /* ---------- arquivo do diário ---------- */
+  // O que sai dos fatos, fios, pessoas e lembranças não é apagado. S.archive é a lista dos identificadores que valem
+  // para esta versão da campanha (vai no save); S.diary.archive é o conteúdo, que a página guarda em documentos à parte.
+  const ARCHIVE_KINDS = ['fact', 'thread', 'npc', 'memory', 'summary'];
+  const archiveUid = S => `a${S.turn}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+  function keepGone(S, e) {
+    const uid = archiveUid(S); S.archive.push(uid); S.diary.archive.push({ uid, turn: S.turn, place: S.location, ...e });
+  }
+  const factGone = (S, f, why) => keepGone(S, { kind: 'fact', id: f.id, text: f.text, why, ...(f.mark && { mark: true }) });
+  const threadGone = (S, t, why) => keepGone(S, { kind: 'thread', id: t.id, text: t.text, why });
+  function npcGone(S, n, why) {
+    const text = [n.name + (n.note ? ': ' + n.note : ''), n.want && 'Quer: ' + n.want, n.view && 'Vê o herói assim: ' + n.view,
+      arr(n.memory).length && 'Lembra: ' + n.memory.map(m => sentence(m.text)).join(' ')].filter(Boolean).map(sentence).join(' ');
+    keepGone(S, { kind: 'npc', id: n.id, text, why, npc: clone(n) });
+  }
+  const WAS_NAMED = 'Antes se chamava: ';
+  // Nome trocado vira lembrança. Só maiúscula ou acento diferente não conta.
+  function renamed(S, n, old) {
+    if (!Array.isArray(n.memory)) n.memory = [];
+    if (!n.memory.some(m => m.text === WAS_NAMED + old)) n.memory.push({ id: S.nextId++, t: S.turn, text: WAS_NAMED + old });
+  }
+  // Devolve ao diário, mesmo com a lista cheia (o mestre é avisado para enxugar). Número em uso: ganha outro.
+  function unarchive(S, uid) {
+    const d = S.diary, e = d.archive.find(x => x.uid === uid), no = erro => ({ ok: false, erro });
+    if (!e || !S.archive.includes(uid)) return no('Este item não está mais no arquivo.');
+    const free = (list, id) => { const k = Number.isInteger(id) && id > 0 && !list.some(x => x.id === id) ? id : S.nextId++; S.nextId = Math.max(S.nextId, k + 1); return k; };
+    if (e.kind === 'fact') d.facts.push({ id: free(d.facts, e.id), text: e.text, ...(e.mark && { mark: true }) });
+    else if (e.kind === 'thread') d.threads.push({ id: free(d.threads, e.id), text: e.text });
+    else if (e.kind === 'npc') {
+      const twin = d.npcs.find(x => sameName(x.name, e.npc.name));
+      if (twin) return no(`Já existe alguém chamado “${twin.name}” no diário.`);
+      d.npcs.push({ ...clone(e.npc), id: free(d.npcs, e.npc.id) });
+    } else if (e.kind === 'memory') {
+      const n = d.npcs.find(x => x.id === e.npcId) || d.npcs.find(x => sameName(x.name, e.npcName)) || d.npcs.find(x => x.memory.some(m => m.text === WAS_NAMED + e.npcName));
+      if (!n) return no(`Esta lembrança é de ${e.npcName}, que não está no diário. Traga a pessoa de volta primeiro.`);
+      n.memory.push({ id: free(n.memory, e.id), t: e.t, text: e.text }); n.memory.sort((a, b) => a.t - b.t);
+    } else return no('Este item é só para ler.');
+    S.archive = S.archive.filter(x => x !== uid); d.archive = d.archive.filter(x => x.uid !== uid);
+    return { ok: true };
+  }
+  // Põe no diário o conteúdo da lista que já se conhece. Nunca mexe na lista: o que falta pode chegar depois.
+  function fillArchive(S, mapa) {
+    const tem = new Map(S.diary.archive.map(e => [e.uid, e]));
+    S.diary.archive = S.archive.map(u => mapa.get(u) || tem.get(u)).filter(Boolean);
+    return S;
+  }
+  function archivePages(lista, maxBytes = LIMITS.archivePage) {
+    const enc = new TextEncoder(), size = x => enc.encode(JSON.stringify(x)).length, out = []; let used = 0;
+    for (const e of lista) {
+      const n = size(e) + 1;
+      if (!out.length || used + n > maxBytes) { out.push([]); used = size({ itens: [] }); }
+      out[out.length - 1].push(e); used += n;
+    }
+    return out;
+  }
 
   /* ---------- formato do save ---------- */
+  const npcOf = (n, id) => ({ id: id(n), name: String(n.name), want: String(n.want ?? ''), view: String(n.view ?? ''), note: String(n.note ?? ''),
+    memory: arr(n.memory).filter(m => isObj(m) && m.text != null).map(m => ({ id: id(m), t: int(m.t, 0), text: String(m.text) })) });
+  // Entrada do arquivo que veio de um arquivo importado ou do banco: o que não dá para ler fica de fora.
+  function archiveEntry(e) {
+    if (!isObj(e) || typeof e.uid !== 'string' || !ARCHIVE_KINDS.includes(e.kind) || typeof e.text !== 'string') return null;
+    const o = { ...e, turn: int(e.turn, 0), place: String(e.place ?? ''), why: ['done', 'error', 'merged'].includes(e.why) ? e.why : 'done' };
+    if (e.kind === 'npc') { if (!isObj(e.npc) || !str(e.npc.name)) return null; o.npc = npcOf(e.npc, x => int(x.id, 0)); }
+    if (e.kind === 'memory') { o.npcName = String(e.npcName ?? ''); o.t = int(e.t, 0); }
+    return o;
+  }
   function migrate(raw) {
     const S = clone(raw), old = S.v !== 2;
     S.v = 2; S.rev = int(S.rev, 0); S.turn = int(S.turn, 0);
@@ -84,12 +150,12 @@ const Engine = (() => {
     const all = [...arr(S.clocks), ...arr(S.diary?.facts), ...arr(S.diary?.threads), ...arr(S.diary?.npcs), ...arr(S.diary?.npcs).flatMap(n => isObj(n) ? arr(n.memory) : []), ...arr(h.wounds), ...arr(h.abilities), ...arr(h.missions)];
     all.forEach(x => { if (isObj(x) && Number.isInteger(x.id)) next = Math.max(next, x.id + 1); });
     const id = x => Number.isInteger(x.id) ? x.id : next++;
-    const texts = l => arr(l).map(x => typeof x === 'string' ? { text: x } : x).filter(x => isObj(x) && x.text != null).map(x => ({ id: id(x), text: String(x.text) }));
+    const texts = l => arr(l).map(x => typeof x === 'string' ? { text: x } : x).filter(x => isObj(x) && x.text != null).map(x => ({ id: id(x), text: String(x.text), ...(x.mark && { mark: true }) }));
     S.clocks = arr(S.clocks).filter(c => isObj(c) && c.name).map(c => { const max = clamp(int(c.max, 6), 2, 12); return { id: id(c), name: String(c.name), value: clamp(int(c.value, 0), 0, max), max }; });
     const d = isObj(S.diary) ? S.diary : {};
     S.diary = { summary: String(d.summary ?? ''), facts: texts(d.facts), threads: texts(d.threads),
-      npcs: arr(d.npcs).filter(n => isObj(n) && n.name).map(n => ({ id: id(n), name: String(n.name), want: String(n.want ?? ''), view: String(n.view ?? ''), note: String(n.note ?? ''),
-      memory: arr(n.memory).filter(m => isObj(m) && m.text != null).map(m => ({ id: id(m), t: int(m.t, 0), text: String(m.text) })) })) };
+      npcs: arr(d.npcs).filter(n => isObj(n) && n.name).map(n => npcOf(n, id)), archive: arr(d.archive).map(archiveEntry).filter(Boolean) };
+    S.archive = [...new Set(arr(S.archive).filter(x => typeof x === 'string' && x))];
     S.log = arr(S.log).filter(e => isObj(e) && KINDS.includes(e.kind) && (e.kind !== 'roll' || (arr(e.dice).length === (e.sides === 20 ? 1 : 2) && OUT_TXT[e.out]))).map((e, i) => {
       if (!e.id) e.id = 'm' + i; else e.id = String(e.id);
       if (['gm', 'player', 'dice', 'sys', 'ooc', 'oocgm'].includes(e.kind)) e.text = String(e.text ?? '');
@@ -192,7 +258,8 @@ const Engine = (() => {
       }
     }
 
-    arr(i.remove_facts).forEach(x => { const k = d.facts.findIndex(f => f.id === toId(x)); if (k >= 0) d.facts.splice(k, 1); else warnings.push(`Não existe fato ${x}.`); });
+    const why = opts.fix ? 'error' : 'done';
+    arr(i.remove_facts).forEach(x => { const k = d.facts.findIndex(f => f.id === toId(x)); if (k >= 0) factGone(S, d.facts.splice(k, 1)[0], why); else warnings.push(`Não existe fato ${x}.`); });
     const addText = (txt, list, max, len, um, plural) => {
       txt = str(txt); if (!txt || list.some(x => x.text.toLowerCase() === txt.toLowerCase())) return;
       if (txt.length > len) warnings.push(`${um} não foi guardado: passou de ${len} caracteres. Reescreva mais curto.`);
@@ -200,16 +267,16 @@ const Engine = (() => {
       else list.push({ id: S.nextId++, text: txt });
     };
     addText(i.fact, d.facts, LIMITS.facts, LIMITS.factLen, 'O fato', 'fatos');
-    arr(i.close_threads).forEach(x => { const k = d.threads.findIndex(f => f.id === toId(x)); if (k >= 0) d.threads.splice(k, 1); else warnings.push(`Não existe fio ${x}.`); });
+    arr(i.close_threads).forEach(x => { const k = d.threads.findIndex(f => f.id === toId(x)); if (k >= 0) threadGone(S, d.threads.splice(k, 1)[0], why); else warnings.push(`Não existe fio ${x}.`); });
     addText(i.thread, d.threads, LIMITS.threads, LIMITS.threadLen, 'O fio', 'fios abertos');
 
-    if (i.remove_npc != null) { const k = d.npcs.findIndex(n => n.id === toId(i.remove_npc)); if (k >= 0) d.npcs.splice(k, 1); else warnings.push(`Não existe NPC ${i.remove_npc}.`); }
+    if (i.remove_npc != null) { const k = d.npcs.findIndex(n => n.id === toId(i.remove_npc)); if (k >= 0) npcGone(S, d.npcs.splice(k, 1)[0], why); else warnings.push(`Não existe NPC ${i.remove_npc}.`); }
     if (isObj(i.npc)) {
       const q = i.npc, nm = str(q.name).slice(0, 60), same = nm && d.npcs.find(x => rawName(x.name) === rawName(nm)), like = nm && !same && d.npcs.find(x => sameName(x.name, nm)); let n = null;
       if (q.id != null) { n = d.npcs.find(x => x.id === toId(q.id));
         if (!n) warnings.push(`Não existe NPC ${q.id}.`);
         else if (same && same !== n) { warnings.push(`Já existe um NPC chamado "${nm}" (#${same.id}). Remova um dos dois antes de renomear.`); n = null; }
-        else if (nm) n.name = nm;
+        else if (nm) { if (!opts.fix && rawName(n.name) !== rawName(nm)) renamed(S, n, n.name); n.name = nm; }
       } else if (same) n = same;
       else if (like) warnings.push(`Já existe “${like.name}” (#${like.id}). Se for a mesma pessoa, use o número. Se for outra, dê um nome bem diferente de “${nm}”.`);
       else if (nm) { if (d.npcs.length >= LIMITS.npcs) warnings.push(`Já existem ${LIMITS.npcs} NPCs. Remova algum antes de criar "${nm}".`); else { n = { id: S.nextId++, name: nm, want: '', view: '', note: '' }; d.npcs.push(n); } }
@@ -236,6 +303,7 @@ const Engine = (() => {
       else if (miss.length) warnings.push(`${n.name} não tem as lembranças ${miss.map(x => '#' + x).join(', ')}. Nada mudou.`);
       else if (rem.length > len) long();
       else { const at = n.memory.findIndex(m => merge.includes(m.id)), t = n.memory[at].t;
+        n.memory.filter(m => merge.includes(m.id)).forEach(m => keepGone(S, { kind: 'memory', id: m.id, text: m.text, why: 'merged', npcId: n.id, npcName: n.name, t: m.t }));
         n.memory = n.memory.filter(m => !merge.includes(m.id)); n.memory.splice(at, 0, keep(rem, t)); }
     } else if (rem) {
       if (rem.length > len) long();
@@ -782,9 +850,10 @@ ${S.log.map(fmtEntry).filter(Boolean).join('\n\n')}`;
     const d = S.diary, drop = (l, id) => { const k = l.findIndex(x => x.id === id); if (k >= 0) l.splice(k, 1); };
     items.forEach(i => {
       if (i.type === 'clock') { drop(S.clocks, i.id); unlinkClock(S, i.id); }
-      if (i.type === 'thread') drop(d.threads, i.id);
-      if (i.type === 'fact') { const f = d.facts.find(x => x.id === i.id); if (f) f.text = i.text; }
+      if (i.type === 'thread') { const t = d.threads.find(x => x.id === i.id); if (t) { threadGone(S, t, 'done'); drop(d.threads, t.id); } }
+      if (i.type === 'fact') { const f = d.facts.find(x => x.id === i.id); if (f && f.text !== i.text) { factGone(S, f, 'merged'); f.text = i.text; } }
       if (i.type === 'npc') { const a = d.npcs.find(x => x.id === i.keep), b = d.npcs.find(x => x.id === i.remove); if (!a || !b || a === b) return;
+        for (const old of [a.name, b.name]) if (rawName(old) !== rawName(i.name)) renamed(S, a, old);
         a.name = i.name; for (const k of ['want', 'view']) if (b[k] && !a[k].includes(b[k])) a[k] = a[k] ? a[k] + '; ' + b[k] : b[k];
         if (b.note && !a.note.includes(b.note)) a.note = (a.note ? a.note + ' ' : '') + b.note;
         a.memory = [...arr(a.memory), ...arr(b.memory)].sort((x, y) => x.t - y.t);
@@ -793,7 +862,7 @@ ${S.log.map(fmtEntry).filter(Boolean).join('\n\n')}`;
   }
 
   return { STATS, LIMITS, MOD_LIMITS, OUT_TXT, RISKS, HARMS, LETHALITY, POWER, PROGRESSION, GENRES, LAST_TXT, LAST_ORDER,
-    clone, clamp, normName, outcomeOf, migrate, newCampaign, applyUpdate, applySecrets, beginTurn, keepBefore, drawDie, rollback, afterTurn, parseInput,
+    clone, clamp, normName, outcomeOf, migrate, newCampaign, applyUpdate, unarchive, fillArchive, archivePages, applySecrets, beginTurn, keepBefore, drawDie, rollback, afterTurn, parseInput,
     buildPrompt, narrationHints, compactPlan, applySummary, saveDecision, exportSave, importSave, codeReview, parseReview, reviewPrompt, applyReview,
     isD20, statMax, newSession, recordTurn, unrecordTurn, recordError, sessionExpired, reportText, NOTE_MAX, oracleSides, oracleAnswer, freeSides, pushedGrade, gradeBefore, DIFFICULTY, DIFFICULTY_TXT, difficultyKey, difficultyOf, d20Check, outLabel, normRules, rulesFor, rulesOf, guessGenre, hasEnergy, hasPersonal, statOf, newHero, convertRules, consequenceOf, canPush, pushCheck, applyCheck,
     downed, lastChance, usePower, happened, applyAdvance, conversionPrompt, parseConversion, abilityPrompt, parseAbilities, moduleRules };
