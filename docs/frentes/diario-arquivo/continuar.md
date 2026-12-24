@@ -1,17 +1,19 @@
 # diario-arquivo: continuar
 
-Atualizada em 2026-12-24. Branch `claude/wonderful-heisenberg-r6g79s`, commit `205e7fc`.
+Atualizada em 2026-12-24. Branch `claude/wonderful-heisenberg-r6g79s`, commit `c7cea28`.
 
 ## Estado conferido
-- Etapa 1 programada inteira (Tarefas 1 a 5), com revisão independente e correções. "Copiar o diário" passou a avisar o que falta. **Não publicada**; sem pedido de junção.
-- Passaram: `npm run test:unit`, fumaça (132 checagens) e e2e (83 checagens), com Claude e banco **simulados**.
-- Não conferido: nada no banco de verdade nem com o mestre de verdade. O jogo publicado segue na 0.2.4.
+- Etapa 1 **no ar como 0.3.0** (artefato `1798125620-0248`, igual a `app/`). "Copiar o diário" avisa o que falta.
+- Passaram antes de publicar: `npm run test:unit`, fumaça (132) e e2e (83), com Claude e banco **simulados**.
+- **A `main` ainda está na 0.2.4.** Publicar a partir dela apagaria o Arquivo do artefato. Sem pedido de junção.
+- Não conferido: nada no banco de verdade nem com o mestre de verdade.
 
 ## Próxima tarefa
-- Com o ok do Isaac, publicar (0.3.0) pela skill `publicar`. Prova, no artefato: remover um item pelo "Revisar diário",
-  ver em `Arquivo (1)`, recarregar a página, trazer de volta, e conferir o mesmo no outro aparelho.
+- Juntar esta branch na `main` (com o ok do Isaac). Prova: a `main` mostra 0.3.0 e `app/` bate com os sha256 de `docs/publicar.md`.
 
 ## Depois
+- Prova no artefato (Isaac): remover um item pelo "Revisar diário", ver em `Arquivo (1)`, recarregar, trazer de volta,
+  e conferir o mesmo no outro aparelho.
 - Jogar uma sessão com a etapa 1 e anotar em `docs/playtest.md`.
 - Menores deixados pela revisão, nesta ordem:
   1. Leitura vinda da cópia do aparelho faz a página regravar o arquivo inteiro (ocupa o banco à toa). Conferir no real.
@@ -34,6 +36,5 @@ Atualizada em 2026-12-24. Branch `claude/wonderful-heisenberg-r6g79s`, commit `2
 - Não abrir o documento da campanha no banco do artefato: tem segredos do mestre.
 
 ## Pendências com o Isaac
-- Antes de publicar, exportar a campanha e guardar o arquivo fora do repositório.
-- Publicar, e fechar as abas antigas do jogo em todos os aparelhos depois.
-- Até publicar, não aplicar sugestões do "Revisar diário": na versão publicada elas ainda apagam.
+- Fechar as abas antigas do jogo em todos os aparelhos.
+- Autorizar a junção na `main`.
