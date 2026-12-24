@@ -184,3 +184,88 @@ test('archivePages divide por tamanho sem perder nada', () => {
   assert.deepEqual(paginas.flat().map(e => e.uid), lista.map(e => e.uid));
   assert.deepEqual(E.archivePages([]), []);
 });
+
+/* ---------- o que o mestre lê ---------- */
+const guardar = (S, fato, turno = S.turn, lugar = S.location) => {
+  const t = S.turn, l = S.location; S.turn = turno; S.location = lugar;
+  E.applyUpdate(S, { fact: fato }); E.applyUpdate(S, { remove_facts: [S.diary.facts.at(-1).id] });
+  S.turn = t; S.location = l;
+};
+
+test('cabendo tudo, o mestre recebe o arquivo inteiro, em ordem de turno, sem o que era erro', () => {
+  const S = nova(); guardar(S, 'A ponte caiu.', 5); guardar(S, 'O sino sumiu.', 2);
+  E.applyUpdate(S, { fact: 'fato corrigido por erro' }); E.applyUpdate(S, { remove_facts: [S.diary.facts.at(-1).id] }, { fix: true });
+  E.applyUpdate(S, { thread: 'Quem cortou a corda?' }); E.applyUpdate(S, { close_threads: [S.diary.threads.at(-1).id] });
+  const n = pessoa(S, { name: 'Iolanda', note: 'parteira', remember: 'Deu abrigo.' });
+  E.applyUpdate(S, { npc: { id: n.id, merge_memories: [n.memory[0].id], remember: 'Abrigou o herói.' } });
+  const p = E.buildPrompt(S, 'turn', 'olho em volta');
+  assert.match(p, /=== MEMÓRIA ===[\s\S]*FIOS ABERTOS[\s\S]*ARQUIVO \(coisas encerradas ou guardadas; use como lembrança e não reabra sem motivo novo\)[\s\S]*=== ANOTAÇÕES SECRETAS/);
+  assert.doesNotMatch(p, /fato corrigido por erro/);
+  assert.equal(p.match(/- \[saiu no turno[^\n]*/g).join('\n'), [
+    '- [saiu no turno 0] fio encerrado: Quem cortou a corda?',
+    '- [saiu no turno 0] lembrança de Iolanda (turno 0): Deu abrigo.',
+    '- [saiu no turno 2] O sino sumiu.',
+    '- [saiu no turno 5] A ponte caiu.'].join('\n'));
+  assert.doesNotMatch(p, /há mais/);
+  E.applyUpdate(S, { remove_npc: n.id });
+  assert.match(E.buildPrompt(S, 'turn', 'x'), /- \[saiu no turno 0\] pessoa: Iolanda: parteira\. Lembra: Abrigou o herói\./);
+});
+
+test('sem arquivo não há seção, e revisão e resumo não mudam', () => {
+  assert.equal(E.archiveBlock(nova(), 'x'), '');
+  assert.doesNotMatch(E.buildPrompt(nova(), 'turn', 'x'), /ARQUIVO/);
+  const S = nova(); for (let k = 0; k < 60; k++) S.log.push({ id: 'm' + k, kind: 'gm', text: 'cena ' + k });
+  const revisao = E.reviewPrompt(S), resumo = E.compactPlan(S).prompt;
+  guardar(S, 'A ponte caiu.');
+  assert.equal(E.reviewPrompt(S), revisao); assert.equal(E.compactPlan(S).prompt, resumo);
+});
+
+test('não cabendo, vai primeiro o que cita quem está na cena, e avisa quantos faltam', () => {
+  const S = nova();
+  guardar(S, 'Iolanda escondeu o mapa.', 1);
+  for (let k = 0; k < 8; k++) guardar(S, `fato novo sem relação ${k}`, 9);
+  const bloco = E.archiveBlock(S, 'procuro a Dona Iolanda', 200);
+  assert.match(bloco, /Iolanda/); assert.match(bloco, /\(há mais \d+ no arquivo\)$/);
+  assert.ok(bloco.length <= 200, 'cabe no limite: ' + bloco.length);
+  const fora = Number(bloco.match(/há mais (\d+)/)[1]);
+  assert.equal(fora + bloco.match(/^- /gm).length, 9);
+});
+
+// Só uma entrada cabe: a escolhida mostra quem ganhou.
+const TITULO = 'ARQUIVO (coisas encerradas ou guardadas; use como lembrança e não reabra sem motivo novo)';
+const escolhida = (S, texto) => {
+  const l = E.archiveBlock(S, texto, TITULO.length + 70).split('\n');
+  assert.equal(l.length, 3, 'título, uma entrada e o aviso: ' + l.join(' | ')); return l[1];
+};
+
+test('nome de 3 letras conta, e nome de pessoa conta mesmo em minúscula', () => {
+  const S = nova(); guardar(S, 'Lia sabe nadar.', 1); guardar(S, 'O rio subiu muito.', 9);
+  assert.match(escolhida(S, 'chamo Lia'), /Lia/);
+  assert.match(escolhida(S, 'chamo lia'), /rio/, 'sem maiúscula e sem pessoa com esse nome, vale o mais novo');
+  pessoa(S, { name: 'Lia' });
+  assert.match(escolhida(S, 'chamo lia'), /Lia/);
+});
+
+test('palavra comum com maiúscula não é nome', () => {
+  const S = nova(); guardar(S, 'Você deve uma moeda.', 1); guardar(S, 'O rio subiu muito.', 9);
+  assert.match(escolhida(S, 'Você'), /rio/);
+});
+
+test('o nome na última fala do mestre também conta', () => {
+  const S = nova(); guardar(S, 'Iolanda é parteira.', 1); guardar(S, 'O rio subiu muito.', 9);
+  S.log.push({ id: 'g1', kind: 'gm', text: 'A porta abre e Iolanda aparece.' });
+  assert.match(escolhida(S, 'espero'), /Iolanda/);
+});
+
+test('no empate de nomes, o mesmo lugar vem antes do mais novo', () => {
+  const S = nova(); S.location = 'mercado';
+  guardar(S, 'ali vendem corda', 1, 'mercado'); guardar(S, 'o rio subiu muito', 9, 'porto');
+  assert.match(escolhida(S, 'espero'), /corda/);
+});
+
+test('no empate de nomes e lugar, marco do jogo vem antes do mais novo', () => {
+  const S = nova('noir'); S.location = 'praça';
+  S.turn = 1; E.applyUpdate(S, { milestone: 'achou a corda' }); E.applyUpdate(S, { remove_facts: [S.diary.facts.at(-1).id] });
+  guardar(S, 'o rio subiu muito', 9);
+  assert.match(escolhida(S, 'espero'), /corda/);
+});
