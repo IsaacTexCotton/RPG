@@ -367,7 +367,7 @@ const Engine = (() => {
   function applyCheck(S, e) {
     const c = consequenceOf(e.risk, e.out, e.harm), visible = [], warnings = [], completed = [], orders = [], h = S.hero, hp = h.hp;
     const done = (kind, text) => ({ kind, text, visible, warnings, completed, orders, hurt: Math.max(0, hp - h.hp) });
-    const what = str(e.consequence);
+    const what = str(e.consequence || e.stakes); // a página guarda no cartão como stakes
     if (e.crit === 'fail') engineFact(S, `Falha crítica de ${h.name}${what ? ': ' + what.slice(0, MOD_LIMITS.textMax) : ''}`);
     if (!c) return done('none', 'Sucesso pleno: nenhuma consequência.');
     if (c.kind === 'hp') { const n = Math.min(c.n, h.hp); h.hp -= n; visible.push('Vida −' + c.n); return done('hp', `O herói perdeu ${c.n} de vida${what ? ': ' + what : ''}.`); }
