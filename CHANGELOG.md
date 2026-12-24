@@ -1,6 +1,17 @@
 # Mudanças
 
 ## Não publicado
+
+## [0.2.2] - 2026-12-24
+- **Fugir agora resolve (d20, D46).** Fuga, perseguição e outros objetivos longos têm um contador que o jogador vê; cheio, acabou, e a ameaça não volta sem um motivo novo.
+
+## [0.2.1] - 2026-12-24
+- **O mestre volta a responder.** Na 0.2.0 toda jogada e a abertura eram recusadas (`invalid_request`): a ferramenta `update_state` passou do limite de 4 KB da plataforma. As descrições dela ficaram mais curtas, sem mudar regra. Se o pedido for recusado de novo, o aviso mostra o detalhe.
+
+## [0.2.0] - 2026-12-23
+- **Demora no toque não derruba mais a jogada.** As esperas de um mesmo teste (rolar, Determinação, última chance) somam no máximo 130 s.
+- **Campanha nova em d20 (D43).** d20 + atributo (+4 e +2, até +5) contra a Dificuldade 5, 10, 15 ou 20, mostrada no cartão antes do toque em "Rolar d20". Sucesso e falha críticos, última chance, oráculo e dados soltos em d20. Numa falha crítica não há oferta de Determinação (D44). Campanhas já começadas seguem em 2d6.
+- **Registro da sessão.** Menu "Como foi a sessão": nota, frase e um relatório para copiar, sem história, nomes ou segredos.
 - **Núcleo d20, revisão 25 (Força e dano automático contra capangas; só estudo, o motor e a página não mudaram).** A Força é o quinto atributo e ataca no lugar do Vigor, com dano a mais por Tier; a criação passa a 10 pontos de atributo. No fim do turno do herói cai 1 capanga sem rolagem. Orçamento de ameaça refeito: capanga vale 1 ou ½ numa luta só de capangas e ½ ou ¼ ao lado de inimigo forte, o 1º da luta não conta e há no máximo 24 capangas 1 Tier abaixo; herói com tudo no teto tira 3 pontos; herói com equipamento pior soma 3 ou 5. Medição em `simulacao/` (`capangas.py` é novo). Companheiro e classes ainda não entraram (D35 a D40).
 - **Núcleo d20, revisão 24 (descanso, itens e queda; só estudo, o motor e a página não mudaram).** 3 respiros de 75% da Vida e a Reserva inteira e até 4 lutas Normais por descanso longo; arma, armadura e itens de efeito em três graus, com lendário que desperta; mochila de 3 lugares e poção de cura; inimigos equipados (poção soma 3 pontos; herói com equipamento pior soma 2 ou 4); todo ataque tem um tipo de dano, e um efeito de item dá +2 de Defesa contra um tipo; último ato e última chance ao cair. Medição em `simulacao/tarefa4.py` (D32 a D34).
 - **Núcleo d20, revisão 23 (risco antes do dado e Determinação; só estudo, o motor e a página não mudaram).** Em todo teste que não é ataque nem resistência a Controle, o mestre declara o risco e a consequência antes do dado. Nos riscos arriscado e desesperado há "sucesso com custo" (passar por menos de 5) e a Determinação sobe um degrau (máximo 3, 2 ou 1). O Esforço fica nos ataques e no risco controlado (D31). Medição exata em `simulacao/risco.py`.
@@ -40,7 +51,7 @@
   - `auditoria-2026-12-21.md`: cruzamento com o relatório de sistemas de alta escalabilidade; 4 falhas confirmadas por simulação (escudo sem duração, avanço de Tier que trava no Tier 9, jogador solo perde para 2 inimigos iguais, ataque de Potência 1 igual ao básico) e 8 regras que faltam.
   - `simulacao/`: scripts Python que reproduzem os números; `continuar.md`: ordem das tarefas e prompt para retomar.
   - Decisões D20 e D21; fase 8 no `docs/plano.md`.
-- **Etapa 2: núcleo de risco e módulos** (branch `claude/etapa2-modulos`, ainda não publicada no artefato).
+- **Etapa 2: núcleo de risco e módulos** (publicada no artefato nesta versão, junto com as correções C1 a C4).
   - O mestre declara o risco (controlado, arriscado, desesperado) e a consequência antes do dado; o cartão mostra os dois, e o código aplica o dano.
   - Risco desesperado para a jogada: Rolar 2d6 ou Mudar de ideia (a ação volta para a caixa).
   - Determinação: depois do dado, gastar 1 sobe o resultado um nível.

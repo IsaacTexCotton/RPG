@@ -11,7 +11,7 @@ _Evitar_: IA, narrador (quando se fala do papel no jogo)
 **Herói**: o personagem do jogador. Em `S.hero`.
 _Evitar_: personagem (sozinho, pode ser NPC), jogador (é a pessoa)
 
-**Teste**: 2d6 + atributo. 10+ sucesso pleno, 7 a 9 sucesso com custo, 6 ou menos falha.
+**Teste**: em campanha d20, d20 + atributo contra a **Dificuldade** (`DIFFICULTY`); em campanha 2d6, 2d6 + atributo (10+ sucesso pleno, 7 a 9 com custo, 6 ou menos falha). Graus em `docs/regras.md`.
 _Evitar_: rolagem (rolagem também é dado solto e oráculo)
 
 **Risco**: controlado, arriscado ou desesperado, declarado pelo mestre antes do dado junto com a consequência. Tabela em `RISKS`.
@@ -25,7 +25,7 @@ _Evitar_: dano (dano é só a perda de vida)
 
 **Sequela**: perda permanente de 1 ponto num atributo, com motivo. Em `S.hero.sequels`.
 
-**Última chance**: 2d6 sem atributo quando a vida zera; o resultado segue a letalidade. Textos em `LAST_TXT`.
+**Última chance**: o dado da campanha, sem atributo, quando a vida zera; o resultado segue a letalidade. Textos em `LAST_TXT`.
 
 **Descanso**: recupera vida, Determinação, ferimentos leves e poder; em troca, os relógios avançam.
 
@@ -53,7 +53,9 @@ _Evitar_: pendência, gancho
 
 **Segredos do mestre**: anotações que a tela nunca mostra. Em `S.secrets`.
 
-**Oráculo**: pergunta de sim ou não ao mundo, respondida com 1d6.
+**Oráculo**: pergunta de sim ou não ao mundo, respondida com 1d20 (1d6 em campanha 2d6).
+
+**Registro da sessão**: contagem de jogadas, testes e erros, com nota e frase do jogador, fora da campanha (`data/users/<id>/registro`).
 
 ## Campanha
 
@@ -67,6 +69,6 @@ _Evitar_: modo, configuração
 **Marco**: o fechamento de um arco, que dá uma melhoria no módulo de progressão por marcos.
 
 **Núcleo**: as regras fixas, iguais em toda campanha (teste, risco, ferimentos, última chance). A Determinação vale em toda campanha com as regras da etapa 2; uma campanha antiga que ainda não aplicou as regras novas joga sem ela.
-_Evitar_: núcleo d20 (é o estudo em `docs/nucleo-d20/`, que não está no jogo)
+_Evitar_: núcleo d20 (é o estudo em `docs/nucleo-d20/`; do d20, o jogo só tem a etapa 1, D43)
 
 **Tier**: escala de poder do estudo d20 (1 a 10). Não existe no jogo atual.

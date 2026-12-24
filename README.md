@@ -5,7 +5,7 @@ no celular e no PC, e guarda a campanha na conta de quem joga.
 
 ## O que a página faz
 - **Sessão zero:** você escolhe mundo, tom e personagem. O mestre prepara os segredos sem mostrá-los.
-- **Dados de verdade:** 2d6 mais atributo, rolados pelo código. O Claude só recebe o resultado.
+- **Dados de verdade:** d20 mais atributo contra uma Dificuldade (campanhas antigas seguem em 2d6), rolados pelo código. O Claude só recebe o resultado.
 - **Risco antes do dado:** o mestre declara o risco e a consequência; o código aplica. Determinação para subir o resultado.
 - **Módulos:** letalidade, poder e progressão escolhidos na Sessão Zero, com sugestão por gênero.
 - **Ficha e diário:** vida, itens, local, vínculo, relógios de perigo, fatos, pessoas e fios abertos.

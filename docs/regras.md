@@ -1,5 +1,7 @@
 # Regras do jogo (v0.2: núcleo fixo + módulos)
 
+Campanha **nova** joga em d20 (abaixo, "Campanha em d20"). Campanha começada antes segue em 2d6, como descrito no resto deste arquivo.
+
 ## Personagem
 - Quatro atributos: Corpo, Mente, Lábia, Furtividade. Um vale +2, outro +1, os dois restantes 0. Máximo +3 com melhorias.
 - Vida e Determinação vêm do módulo de letalidade. Vida zerada abre a última chance (abaixo).
@@ -17,13 +19,13 @@ Role 2d6 e some o atributo.
 | 6 ou menos | Falha, e o mundo avança |
 
 O mestre só pede teste quando a falha muda alguma coisa. Uma tentativa, um teste: repetir o mesmo objetivo na cena exige que algo tenha mudado.
-Com "Eu mesmo toco para rolar os dados" ligado, a rolagem espera o toque do jogador (ou 90 s).
+Com "Eu mesmo toco para rolar os dados" ligado, a rolagem espera o toque do jogador (ou 90 s). As esperas de um mesmo teste (rolar, Determinação, última chance) somam no máximo 130 s, porque a plataforma corta a ferramenta em 150 s.
 
 ### Risco antes do dado (núcleo, igual em toda campanha)
 1. O mestre declara o risco e a consequência antes do dado. Os dois aparecem no cartão do teste.
 2. Risco desesperado: o jogo para e o jogador escolhe entre **Rolar 2d6** e **Mudar de ideia**. Mudar de ideia desfaz a jogada e devolve a ação para a caixa de texto. Sem resposta em 2 minutos, a jogada também é desfeita.
 3. O código aplica a consequência declarada; o mestre não consegue esquecer ou suavizar a falha.
-4. Depois do dado, se o resultado não for sucesso pleno, o jogador pode gastar 1 Determinação para subir um nível (ou aceitar; sem toque em 90 s, aceita). Nunca na última chance.
+4. Depois do dado, se o resultado não for sucesso pleno, o jogador pode gastar 1 Determinação para subir um nível (ou aceitar; sem toque em 90 s, aceita). Nunca na última chance nem numa falha crítica.
 
 | Risco | Na falha | No sucesso com custo |
 |---|---|---|
@@ -38,6 +40,39 @@ O mestre escolhe o tipo de dano (`harm`); o tamanho vem da tabela. Dano que não
 - **Descanso** recupera 2 de vida, 1 Determinação, os ferimentos leves, a energia e os usos de habilidade. Em troca, cada relógio de perigo avança 1 (menos o da dívida de poder) e uma facção age.
 - **Vida zerada** abre a última chance: 2d6 sem atributo e sem Determinação, rolados pelo código. O resultado segue a letalidade.
 - **Se o herói morrer**, o mestre escreve um epílogo. Depois, o jogador pode criar outro herói no mesmo mundo, com diário, NPCs, relógios e segredos mantidos, ou encerrar pela opção Nova campanha.
+
+## Campanha em d20
+Vale para toda campanha criada a partir da D43. O que não está aqui (vida, dano, ferimentos, descanso, morte, módulos, relógios e memória) é igual ao 2d6.
+
+- **Atributos:** um vale +4, outro +2, os outros 0. Melhorias levam até +5.
+- **Teste:** d20 + atributo contra a Dificuldade, declarada pelo mestre antes do dado.
+
+| Dificuldade | Fácil | Normal | Difícil | Extremo |
+|---|---|---|---|---|
+| Número a alcançar | 5 | 10 | 15 | 20 |
+
+Sem Dificuldade declarada, vale Normal.
+
+| Total comparado à Dificuldade | Resultado |
+|---|---|
+| 10 ou mais acima | Sucesso crítico: o mestre dá um benefício a mais |
+| 5 ou mais acima (no controlado, qualquer valor que alcance) | Sucesso pleno |
+| Alcança e passa por menos de 5 (só arriscado e desesperado) | Sucesso com custo |
+| Abaixo | Falha |
+| 10 ou mais abaixo | Falha crítica: a consequência da falha, e um fato no diário |
+
+20 natural sobe um grau; 1 natural desce um.
+
+- **Toque:** o cartão mostra Dificuldade, risco e consequência e espera o toque em **Rolar d20** (ligado de fábrica; sem toque em 90 s, rola sozinho; no desesperado, sem resposta em 2 minutos, a jogada é desfeita).
+- **Determinação:** só no arriscado e no desesperado; sobe um grau, nunca acima de sucesso pleno. Numa falha crítica não é oferecida (D44).
+- **Luta:** cada ataque é um teste; a consequência declarada é a resposta do inimigo. O mestre conta o progresso num relógio (fraco 2, forte 4, chefe 6; 1 no sucesso ou no custo, 2 no crítico, nada na falha).
+- **Fuga e outros objetivos longos (D46):** o mestre conta o progresso num relógio que o jogador vê (simples 2, difícil 4, muito difícil 6; mesma contagem da luta). Cheio, o herói conseguiu: o relógio de perigo daquilo sai, e a ameaça só volta por um motivo novo, com sinais antes. Quem cumpre isso é o mestre; o código não confere.
+- **Última chance:** d20 sem bônus e sem Determinação. 17 ou mais usa a coluna "10+" da letalidade, 9 a 16 a "7 a 9", 8 ou menos a "6 ou menos".
+- **Oráculo:** d20. 1 a 7 não; 8 a 13 sim, mas com complicação; 14 a 20 sim.
+- **Dados soltos:** d20 por padrão; pedido de d6 vira d20.
+
+## Registro da sessão
+Por fora da campanha, o jogo conta jogadas, testes por risco e resultado, Determinação gasta, vida perdida e erros. No menu, "Como foi a sessão" pede uma nota de 1 a 5 e uma frase (opcional) e copia um relatório, sem história, nomes ou segredos. Jogada desfeita ou interrompida não conta. A vida perdida é a soma do dano sofrido; cura e última chance não abatem. Sem servidor, as contagens esperam na página aberta e entram quando ele volta; se a página fechar antes, se perdem. Depois de 3 horas parado, ou ao trocar entre campanha 2d6 e d20, começa outra sessão; a anterior fica guardada.
 
 ## Módulos (escolhidos na Sessão Zero)
 

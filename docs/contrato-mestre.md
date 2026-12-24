@@ -11,15 +11,20 @@ terminaram com a mesma pergunta ou a cena está parada há 3 turnos (e, quando h
 ## Ferramentas (executadas pela página)
 | Ferramenta | O que faz | Efeito |
 |---|---|---|
-| `roll_check(attribute, reason, risk, consequence, harm, clock?, item?, wound?, wound_stat?)` | 2d6 + atributo, com risco declarado | Cartão com risco e consequência; no desesperado, o jogador pode mudar de ideia; depois do dado, pode gastar Determinação. O código aplica o dano e devolve dados, total, resultado final e `consequencia_aplicada` |
+| `roll_check(attribute, reason, risk, consequence, harm, difficulty?, clock?, item?, wound?, wound_stat?)` | 2d6 + atributo; em campanha d20, d20 + atributo contra `difficulty` (`easy`, `normal`, `hard`, `extreme`; o que faltar ou vier errado vale `normal`). Risco declarado nos dois | Cartão com risco e consequência; no desesperado, o jogador pode mudar de ideia; depois do dado, pode gastar Determinação. O código aplica o dano e devolve dados, total, resultado final e `consequencia_aplicada` |
 | `use_power(ability, effect?, price?)` | Usa um poder (só se a campanha tiver poder) | Cobra energia, uso, custo pessoal ou dívida; `ok:false` se não puder |
-| `roll_dice(count, sides, reason)` | Dados soltos | Linha na tela; devolve dados e soma |
-| `ask_oracle(question)` | d6 de sim/não | Linha na tela; devolve a resposta |
+| `roll_dice(count, sides, reason)` | Dados soltos; em d20, pedido de d6 vira d20 | Linha na tela; devolve dados e soma e, quando o dado foi trocado, os lados e um aviso |
+| `ask_oracle(question)` | d6 de sim/não (d20 em campanha d20) | Linha na tela; devolve a resposta |
 | `update_state(...)` | Vida, itens, local, vínculo, relógios, fatos, NPCs, fios; ferimentos (`wound`, `heal_wounds`), descanso (`rest`), XP e missões (`xp`, `mission`, `complete_mission`, `mission_xp`, `fail_mission`), marcos (`milestone`), sequela e perda grave pedidas pela última chance (`sequel`, `grave_loss`), habilidades iniciais só na abertura (`add_abilities`) | Atualiza ficha e diário; linha na tela para mudanças visíveis. Vida ou custo pessoal zerado rola a última chance e devolve `ultima_chance` e `aconteceu`. `milestone`, `sequel.reason` e `grave_loss` acima de 200 caracteres voltam com aviso e não são aplicados. `npc.remember` guarda uma lembrança (até 200 caracteres, 8 por NPC); `npc.merge_memories` com `remember` junta lembranças antigas numa só; nota, desejo e olhar trocados viram lembrança. Prazo de missão completo falha a missão; missão cumprida com recompensa abre um fio. `aconteceu` junta relógios completos, consequências a narrar (missão falhada pelo prazo, recompensa devida) e a ordem da última chance, sem uma apagar a outra |
 | `write_secrets(text, mode)` | Anotações secretas (até 9000 caracteres) | Nunca aparece na tela |
 | `fix_diary(...)` | Só na conversa fora do personagem: corrige NPC, fato ou fio do diário | Não muda a história nem a ficha; a nota corrigida não vira lembrança |
 
+Limites da plataforma: cada ferramenta leva descrição de até 1 KB e esquema de até 4 KB. Passando disso, o pedido inteiro é recusado (`invalid_request`) e o mestre não responde. A fumaça confere o tamanho de todas (D45).
+
 O jogador fala com o mestre fora do personagem escrevendo entre `((  ))`. Isso não conta como turno e não faz o tempo passar.
+
+## Campanha em d20
+A regra 3 do prompt é trocada (`RULE3_D20`), e as descrições de `roll_check` e `roll_dice` mudam. O resto do prompt é o mesmo. A regra pede ao mestre: declarar `difficulty`, risco, consequência e dano; respeitar o resultado devolvido; no sucesso crítico, um benefício a mais; em luta, um teste por ataque, com a consequência como resposta do inimigo e o progresso num relógio (fraco 2, forte 4, chefe 6), que nunca usa `harm clock` e sai com `remove_clock` se a luta acabar antes; em fuga, perseguição e outro objetivo de mais de um acerto, um relógio de progresso (simples 2, difícil 4, muito difícil 6) que, cheio, encerra o assunto: `fact`, `remove_clock` no relógio de perigo ligado a ele, e a ameaça só volta por um motivo novo, com sinais antes (D46). O resultado de `roll_check` traz também `dificuldade`.
 
 ## Regras de conduta do mestre
 1. Nunca decide o que o herói faz, diz ou sente.
