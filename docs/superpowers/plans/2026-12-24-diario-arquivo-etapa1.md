@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Objetivo:** nada do diário é apagado; o que sai vai para um Arquivo que o jogador vê, traz de volta e que o mestre consulta dentro de um limite.
+**Objetivo:** o que sai dos fatos, fios, pessoas e lembranças vai para um Arquivo que o jogador vê, traz de volta e que o mestre consulta dentro de um limite.
 
-**Arquitetura:** na memória, o arquivo é `S.diary.archive`, e o motor cuida dele (guardar, escolher, devolver, juntar). Só a persistência o separa: a página tira o arquivo dos documentos da campanha e o grava em documentos próprios, que só crescem.
+**Arquitetura:** `S.archive` é a lista de identificadores que valem para aquela versão da campanha e vai no save. `S.diary.archive` é o conteúdo, só na memória e na exportação. A página guarda o conteúdo num cache e o grava em documentos próprios, que só crescem. Quem entra ou sai do arquivo é decidido só pela lista.
 
 **Tecnologia:** JavaScript puro, sem build. `node --test` no motor, jsdom na fumaça, Playwright no e2e.
 
@@ -12,32 +12,35 @@
 
 ## Regras do plano
 - Regra de jogo vai em `app/engine.js`, com teste; o motor não usa DOM nem rede.
-- O save continua `v: 2`; campo novo é opcional e campanha sem ele tem de abrir (D13).
+- O save continua `v: 2`; campo novo é opcional e campanha sem ele tem de abrir (D13). `archive` fica no topo de `S` porque a 0.2.4 preserva campo desconhecido ali, e não dentro de `diary`.
 - Texto do modelo entra na tela só por `textContent`. Segredos do mestre nunca vão para o arquivo, a tela ou log.
 - Exemplos de teste são inventados (repositório público).
 - `LIMITS.archiveBudget = 6000` (caracteres) e `LIMITS.archivePage = 150000` (bytes por documento).
-- Ferramentas do mestre não ganham campo novo (D45: o esquema de `update_state` está perto de 4 KB).
+- Ferramentas do mestre não ganham campo novo (D45).
 - Não publicar.
 
 ## Forma de uma entrada
-`{ kind: 'fact'|'thread'|'npc'|'memory', id, text, turn, place, why: 'done'|'error'|'merged', mark?: true, npc?: {…registro}, npcId?, npcName? }`
+`{ uid, kind: 'fact'|'thread'|'npc'|'memory', id, text, turn, place, why: 'done'|'error'|'merged', mark?: true, npc?: {…registro inteiro}, npcId?, npcName?, t? }`
+
+`turn` é o turno em que **saiu**; `t`, só em lembrança, é o turno em que aconteceu. Em pessoa, `text` é `Nome: nota. Quer: … Vê o herói assim: … Lembra: …`.
 
 ## Foco da revisão
-1. O arquivo grava e a campanha falha (ou o contrário): nada duplica nem some.
-2. Desfazer a jogada que arquivou: o item volta à lista e não fica também no arquivo.
-3. Outro aparelho ou aba antiga salva a campanha: o arquivo continua inteiro.
-4. Trazer de volta com a lista cheia ou nome repetido: recusa com aviso e o item fica no arquivo.
-5. Abrir outra campanha guardada ou importada: aparece o arquivo dela, nunca o de outra.
+1. O conteúdo grava e a campanha falha (ou o contrário): nada duplica nem some.
+2. Desfazer, ou abrir versão antiga, uma jogada em que um item entrou e saiu: ele não reaparece.
+3. Dois aparelhos gravando quase juntos: o conteúdo dos dois fica.
+4. Carregamento que falha ou vem incompleto: a lista de identificadores não encolhe.
+5. Exportar e importar, com arquivo grande e campanha recém-aberta: o arquivo vai inteiro ou nada é exportado.
 
-## Tarefa 1: o motor arquiva, devolve e junta
+## Tarefa 1: o motor arquiva e devolve
 
 **Arquivos:** `app/engine.js` (`migrate`, `engineFact`, `applyUpdate`, `applyNpc`, `applyReview`, exportações); criar `testes/unitarios/arquivo.test.js`.
 
 **Produz:**
-- `archiveKey(e) -> string` (`kind:id:text`)
-- `unarchive(S, key) -> { ok: boolean, erro?: string }`
-- `reconcileArchive(S, lista) -> entrada[]`: une `S.diary.archive` e `lista` sem repetir chave; tira o que tem id ativo em fatos, fios, pessoas ou lembranças e o que tem `id >= S.nextId`; ordena por `turn`, depois `id`.
-- `archivePages(lista, maxBytes = LIMITS.archivePage) -> entrada[][]` (tamanho medido com `TextEncoder`)
+- `unarchive(S, uid) -> { ok: boolean, erro?: string }`: tira de `S.archive` e de `S.diary.archive`. Devolve com o id antigo (id novo se ele estiver em uso), mesmo acima do limite da lista. Recusa pessoa de nome já existente e lembrança de pessoa que não está no diário.
+- `fillArchive(S, mapa) -> S`: põe em `S.diary.archive` o conteúdo de cada uid de `S.archive` achado em `mapa` ou já presente. Nunca mexe em `S.archive`.
+- `archivePages(lista, maxBytes = LIMITS.archivePage) -> entrada[][]` (tamanho com `TextEncoder`).
+
+Regras: toda saída gera `uid` novo (turno, relógio e sorteio). `engineFact` marca o fato com `mark: true`, e `migrate`, o arquivo e `unarchive` preservam a marca. Nome de pessoa trocado (pelo mestre ou pelo Revisar diário) vira lembrança `Antes se chamava: X`. No Revisar diário, completar um fato arquiva o texto antigo (`why: 'merged'`). `why: 'error'` só em fato e pessoa removidos com `{ fix: true }`; fio fechado é sempre `done`.
 
 - [ ] **Escrever os testes**
 
@@ -46,23 +49,25 @@ const S = nova(); E.applyUpdate(S, { fact: 'A ponte caiu.', thread: 'Quem cortou
 const f = S.diary.facts.at(-1), t = S.diary.threads.at(-1);
 E.applyUpdate(S, { remove_facts: [f.id], close_threads: [t.id] });
 assert.deepEqual(S.diary.archive.map(e => [e.kind, e.text, e.why]), [['fact', 'A ponte caiu.', 'done'], ['thread', 'Quem cortou a corda?', 'done']]);
-assert.equal(S.diary.archive[0].turn, S.turn); assert.equal(S.diary.archive[0].place, S.location);
-assert.equal(E.unarchive(S, E.archiveKey(S.diary.archive[0])).ok, true);
-assert.equal(S.diary.facts.at(-1).id, f.id); assert.equal(S.diary.archive.length, 1);
+assert.deepEqual(S.archive, S.diary.archive.map(e => e.uid));
+assert.equal(E.unarchive(S, S.archive[0]).ok, true);
+assert.equal(S.diary.facts.at(-1).id, f.id); assert.equal(S.archive.length, 1);
 ```
 
-Mais um teste para cada caso, com estas afirmações:
-- `remove_npc`: entrada `npc` com nota, desejo, olhar e lembranças; `unarchive` devolve o registro inteiro.
-- `merge_memories`: cada lembrança juntada vira entrada `memory` com `why: 'merged'`, `npcId` e `npcName`.
-- `applyUpdate(S, {remove_facts:[id]}, { fix: true })`: `why: 'error'`.
-- `applyReview` com item `thread`: o fio vai para o arquivo.
-- `migrate` preserva `diary.archive` e `mark`; campanha sem `archive` abre com `[]`; `exportSave` seguido de `importSave` leva o arquivo.
-- Devolver com 20 fios abertos: `{ ok: false }`, `erro` diz que a lista está cheia, o item continua no arquivo. O mesmo para pessoa de nome repetido e para lembrança de NPC que não existe ou já tem 8.
-- `reconcileArchive`: desfazer (`before = E.clone(S)`, arquivar, `reconcileArchive(before, S.diary.archive)`) devolve lista vazia; duas listas iguais não duplicam.
-- `archivePages`: 500 entradas de 400 bytes viram mais de uma página, nenhuma acima de 150000 bytes, e a soma dos tamanhos é 500.
+Mais um teste para cada caso:
+- `remove_npc`: `text` traz nota, desejo, olhar e lembranças; `unarchive` devolve o registro inteiro.
+- `merge_memories`: cada lembrança juntada vira entrada `memory` com `why: 'merged'`, `npcId`, `npcName` e `t`.
+- `{ fix: true }`: `remove_facts` dá `error`, `close_threads` dá `done`.
+- Arquivar, trazer, arquivar de novo: uid diferente e texto atual.
+- `applyReview`: fio vai para o arquivo; texto antigo do fato fica; junção de pessoas deixa as duas grafias nas lembranças.
+- Devolver com 20 fios abertos funciona (21); pessoa de nome repetido e lembrança de pessoa ausente recusam e continuam no arquivo.
+- Desfazer: `before = E.clone(S)`, criar e encerrar um fio, `R = E.rollback(before, S)`, `E.fillArchive(R, mapaComTudo)`: `R.diary.archive` vazio.
+- `fillArchive` com mapa vazio não encolhe `R.archive`.
+- `migrate`: campanha sem `archive` abre com `[]`; `exportSave` + `importSave` levam `archive`, `diary.archive` e `mark`.
+- `archivePages`: 500 entradas de 400 bytes viram mais de uma página, nenhuma acima de 150000 bytes, soma 500.
 
-- [ ] **Ver falhar:** `npm run test:unit` (falha porque `S.diary.archive` não existe).
-- [ ] **Implementar** no motor. Nenhuma remoção de diário usa `splice` sem guardar antes.
+- [ ] **Ver falhar:** `npm run test:unit`.
+- [ ] **Implementar** no motor. Nenhuma remoção ou sobrescrita de diário sem guardar antes.
 - [ ] **Ver passar:** `npm run test:unit`.
 - [ ] **Commit:** `Arquivo do diário: o motor guarda o que sai e devolve`
 
@@ -73,64 +78,78 @@ Mais um teste para cada caso, com estas afirmações:
 **Consome:** `S.diary.archive`.
 **Produz:** `archiveBlock(S, texto, budget = LIMITS.archiveBudget) -> string` (`''` se não há o que mandar).
 
-Seção dentro de `=== MEMÓRIA ===`, depois dos fios: `ARQUIVO (coisas encerradas ou guardadas; use como lembrança e não reabra sem motivo novo)`, uma linha por entrada, `- [turno N] texto`, em ordem de turno. Se cortar algo, a última linha é `(há mais N no arquivo)`.
+Seção dentro de `=== MEMÓRIA ===`, depois dos fios: `ARQUIVO (coisas encerradas ou guardadas; use como lembrança e não reabra sem motivo novo)`. Uma linha por entrada, em ordem de `turn`:
+- `- [saiu no turno N] texto` (fato)
+- `- [saiu no turno N] fio encerrado: texto`
+- `- [saiu no turno N] pessoa: texto`
+- `- [saiu no turno N] lembrança de Nome (turno T): texto`
 
-Chaves da cena: palavras com 4 letras ou mais escritas com maiúscula no texto do jogador, nas 2 últimas falas do mestre e em `S.location`, mais os nomes dos NPCs citados nesses textos, sem acento e em minúsculas. Nota de cada entrada: `10 × chaves que aparecem nela + 5 se entry.place === S.location + 3 se mark`; empate pelo turno maior.
+Entrada `error` nunca vai. Se cortar algo, a última linha é `(há mais N no arquivo)`.
+
+Chaves da cena: palavras inteiras, com 3 letras ou mais, escritas com maiúscula no texto do jogador, nas 2 últimas falas do mestre e em `S.location`, sem acento e em minúsculas, tirando `voce, quando, como, onde, que, uma, ele, ela, mas, sem, por, dona, seu, sua`; mais os nomes dos NPCs citados nesses textos. Nota: `10 × chaves na entrada + 5 se place === S.location + 3 se mark`; empate pelo `turn` maior.
 
 - [ ] **Escrever os testes**
 
 ```js
-// cabe tudo: vai tudo, menos as correções de erro
-assert.match(E.buildPrompt(S, 'turn', 'olho em volta'), /ARQUIVO[\s\S]*A ponte caiu\./);
+assert.match(E.buildPrompt(S, 'turn', 'olho em volta'), /ARQUIVO[\s\S]*A ponte caiu\./);   // cabe tudo
 assert.doesNotMatch(E.buildPrompt(S, 'turn', 'x'), /fato corrigido por erro/);
-// não cabe: o nome citado vence o mais novo
-const bloco = E.archiveBlock(S, 'procuro a Dona Iolanda', 200);
+const bloco = E.archiveBlock(S, 'procuro a Dona Iolanda', 200);                              // não cabe
 assert.match(bloco, /Iolanda/); assert.doesNotMatch(bloco, /fato novo sem relação/); assert.match(bloco, /há mais \d+ no arquivo/);
-assert.ok(bloco.length <= 200 + 200); // cabeçalho e rodapé à parte
-// arquivo vazio não muda o prompt
 assert.equal(E.archiveBlock(nova(), 'x'), '');
 ```
 
-Também: `reviewPrompt` e `compactPlan` não mudam.
+Também: nome de 3 letras conta (`Lia`); `Voce` não conta; o mesmo lugar e `mark` desempatam, cada um num teste; a linha de lembrança traz o nome da pessoa; `reviewPrompt` e `compactPlan` não mudam.
 
 - [ ] **Ver falhar**, **implementar**, **ver passar:** `npm run test:unit`.
-- [ ] **Documentar:** contrato do mestre (seção nova do prompt), D47 (arquivo, limite, correções de erro, documentos próprios) e `regras.md` (parágrafo do diário).
+- [ ] **Documentar:** contrato do mestre, D47 e `regras.md`.
 - [ ] **Commit:** `Arquivo do diário: o mestre recebe o que tem a ver com a cena`
 
-## Tarefa 3: a página salva o arquivo à parte
+## Tarefa 3: a página salva o conteúdo à parte
 
-**Arquivos:** `app/index.html` (persistência e campanhas guardadas), `testes/fumaca/pagina.test.js`.
+**Arquivos:** `app/index.html`, `testes/e2e/mock-claude.js`, `testes/fumaca/pagina.test.js`.
 
-**Consome:** `reconcileArchive`, `archivePages`, `archiveKey`.
+**Consome:** `fillArchive`, `archivePages`.
 **Produz:**
-- `stripArchive(c) -> cópia sem diary.archive`: usada em `bodyToSave`, `desfazer`, `espelho` e `stash`.
-- `writeArchive(c) -> Promise`: lê `ref('campanha').collection('arquivo')`, fica com os documentos de `created === c.created`, une por chave (nunca remove) e grava as páginas que mudaram em `<created>-<n>`, com `{ created, n, itens }`.
-- `attachArchive(s) -> Promise`: lê os mesmos documentos e põe em `s.diary.archive` o resultado de `reconcileArchive`.
+- `cache: Map<uid, entrada>` e `gravados: Set<uid>`, da sessão da página.
+- `harvest(c)`: põe no `cache` cada entrada de `c.diary.archive`.
+- `loadArchive() -> Promise`: lê `ref('campanha').collection('arquivo')`, enche `cache` e `gravados`, e aplica `fillArchive(S, cache)`. Falhando, tenta de novo na próxima chamada.
+- `writeArchive() -> Promise`: grava o que está em `cache` e não em `gravados`, **só** em documentos `<me>-<n>` desta página, `{ itens }`. Uma entrada nunca muda de documento. Não precisa ler antes de gravar.
+- `semConteudo(c) -> cópia sem diary.archive`: só nas gravações no banco (campanha, `desfazer`, `espelho`, `stash`). `bodyToSave` não muda, porque a exportação usa ele.
 
-Pontos de ligação: `flush` chama `writeArchive` antes de gravar a campanha (se falhar, não grava e tenta de novo); `stash` chama antes de guardar; `onSnap`, `adoptRemote`, `openOld` e `replaceWith` chamam `attachArchive`; `playTurn` espera o `attachArchive` em curso antes de montar o prompt; desfazer aplica `reconcileArchive` sobre o estado restaurado.
+Pontos de ligação:
+- `flush`: depois do `saveDecision`, `harvest(body)`, `await writeArchive()`, `set(semConteudo(body))`. Se a gravação do arquivo falhar, a campanha não é gravada e tenta de novo.
+- Depois de **toda** troca de `S` (`onSnap`, `adoptRemote`, `openOld`, `replaceWith`, `rollback` da jogada que falhou, desfazer): `fillArchive(S, cache)`, e `loadArchive()` se ainda não carregou.
+- `playTurn`: espera `loadArchive()` antes do `beginTurn`; se falhar, joga assim mesmo.
+- `stash(c)`: `harvest(c)`, tenta `writeArchive()` e guarda a cópia mesmo que ele falhe.
+- `exportGame`: espera `loadArchive()`; se `S.archive.length > S.diary.archive.length`, não exporta e avisa `Não consegui carregar todo o arquivo. Tente exportar de novo.`
+- `importGame`: o `flush` seguinte grava o conteúdo que veio no arquivo.
 
-- [ ] **Escrever os testes na fumaça**, afirmando:
-  - após remover um fato e salvar, o documento `data/users/u1/campanha` não tem `diary.archive`, e existe `data/users/u1/campanha/arquivo/<created>-0` com o texto;
+- [ ] **Preparar o simulado:** `window.__falhar = 'trecho do caminho'` faz `set` falhar nesses documentos.
+- [ ] **Escrever os testes na fumaça:**
+  - após remover um fato e salvar, o documento da campanha tem o uid em `archive` e não tem `diary.archive`; existe um documento em `campanha/arquivo/` com o texto;
   - reabrindo a página com o mesmo banco, `S.diary.archive` traz a entrada;
-  - um `__remoto` que grava a campanha com `rev` maior não apaga o documento do arquivo;
-  - com a gravação do arquivo falhando, a campanha não é gravada, e depois tudo é gravado sem duplicar;
-  - desfazer a jogada que arquivou: o fato volta à lista e o arquivo na tela não o mostra;
+  - duas páginas sobre o mesmo banco arquivam coisas diferentes: os dois textos continuam nos documentos;
+  - com `__falhar = '/arquivo/'`, a campanha não é gravada; tirando a falha, grava uma vez só, sem duplicar;
+  - sem o documento do arquivo no banco, salvar de novo mantém o uid em `archive`;
+  - jogada que falha depois de arquivar: `S.diary.archive` continua com o que já havia;
+  - criar e encerrar um fio numa jogada e desfazer: não aparece no arquivo;
+  - exportar pelo botão leva o texto arquivado; importar em banco vazio e reabrir mostra o arquivo;
   - começar outra campanha não mostra o arquivo da anterior; reabrir a guardada mostra.
 - [ ] **Ver falhar:** `npm run test:fumaca`.
 - [ ] **Implementar.**
 - [ ] **Ver passar:** `npm run test:unit` e `npm run test:fumaca`.
-- [ ] **Commit:** `Arquivo do diário: salvo em documentos próprios`
+- [ ] **Commit:** `Arquivo do diário: conteúdo salvo em documentos próprios`
 
 ## Tarefa 4: o jogador vê o arquivo e traz de volta
 
-**Arquivos:** `app/index.html` (`renderSide`, `reviewText`, `renderReview`, `copyDiary`), `testes/fumaca/pagina.test.js`, `testes/e2e/jogo.test.js`, `CHANGELOG.md`, `docs/playtest.md`, `docs/frentes/d20-jogo/continuar.md`.
+**Arquivos:** `app/index.html` (`renderSide`, `reviewText`, `renderReview`, `copyDiary`), `testes/fumaca/pagina.test.js`, `testes/e2e/jogo.test.js`, `CHANGELOG.md`, `docs/plano.md`, `docs/playtest.md`, `docs/frentes/d20-jogo/continuar.md`.
 
-**Consome:** `unarchive(S, key)`, `writeArchive`.
+**Consome:** `unarchive(S, uid)`, `loadArchive`.
 
-Tela: no fim do diário, `<details>` com o título `Arquivo (N)`, fechado; cada item mostra tipo, turno, texto e o botão `Trazer de volta`. Recusa mostra o `erro` em `showNotice`. Devolução bem-sucedida chama `clearUndo`, `renderSide`, `scheduleSave`.
-Textos: no Revisar diário, `Tirar`/`Fechar o fio` viram `Arquivar o fio`, e a frase passa a ser `Marque o que já venceu. O que você aplicar vai para o Arquivo, de onde dá para trazer de volta.` `Copiar o diário` ganha a seção `ARQUIVO`.
+Tela: no fim do diário, `<details>` `Arquivo (N)`, fechado no início e que continua como o jogador deixou quando a tela redesenha. Cada item mostra tipo, turno em que saiu, texto e `Trazer de volta`, desligado enquanto `locked()`. Recusa mostra o `erro` em `showNotice`. Deu certo: `clearUndo`, `renderSide`, `scheduleSave`.
+Textos do Revisar diário: o fio passa de `Fechar o fio` para `Arquivar o fio`; `Tirar o relógio` não muda; a frase vira `Marque o que já venceu. Fios e fatos antigos vão para o Arquivo, de onde dá para trazer de volta; relógios tirados não vão.` `Copiar o diário` ganha a seção `ARQUIVO` e espera `loadArchive()`.
 
-- [ ] **Escrever os testes:** fumaça (`Arquivo (1)` aparece; `Trazer de volta` recoloca o fato e zera o arquivo; texto com `<img onerror>` sai como texto; cópia do diário tem `ARQUIVO`) e e2e (no celular e no PC, o item e o botão cabem na tela e respondem ao toque).
+- [ ] **Escrever os testes:** fumaça (`Arquivo (1)` aparece; `Trazer de volta` recoloca o fato; botão desligado durante a jogada; o `<details>` aberto continua aberto após redesenhar; texto com `<img onerror>` sai como texto; cópia do diário tem `ARQUIVO`) e e2e (no celular e no PC, item e botão cabem na tela e respondem ao toque).
 - [ ] **Ver falhar**, **implementar**, **ver passar:** `npm test`.
-- [ ] **Documentar:** `CHANGELOG.md` em "Não publicado", sessão 2 em `playtest.md`, ficha do d20.
+- [ ] **Documentar:** `CHANGELOG.md` em "Não publicado" (com o aviso de fechar abas antigas), a tarefa e o risco da aba antiga em `plano.md`, sessão 2 em `playtest.md`, ficha do d20.
 - [ ] **Commit:** `Arquivo do diário: aparece no diário e dá para trazer de volta`
