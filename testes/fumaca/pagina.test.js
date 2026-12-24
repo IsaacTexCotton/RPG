@@ -113,6 +113,11 @@ const pips = P => P.$$('.pip.on').length;
     return JSON.stringify(t.filter(x => x.name === 'roll_check' || x.name === 'roll_dice').map(x => [x.description, x.inputSchema])); })()`);
   confere(esquema('d20').includes('"difficulty"') && !esquema('d20').includes('2d6'), 'em d20 o mestre declara a Dificuldade');
   confere(!esquema('').includes('difficulty') && esquema('').includes('Rola 2d6'), 'em 2d6 as ferramentas seguem como antes');
+  // O que foi declarado antes do dado é o que o mestre recebe de volta e o que vai para o diário.
+  P2.w.eval("S.settings.manual=false; S.hero.det=0; S.diceQueue=[{sides:20,value:1}]");
+  const falhou = await ferramenta(P2, 'toolRoll', { attribute: 'Corpo', reason: 'pular o muro', risk: 'risky', consequence: 'o guarda dá o alarme', harm: 'complication' });
+  confere(falhou.consequencia_aplicada.includes('o guarda dá o alarme'), 'o mestre recebe a consequência que declarou: ' + falhou.consequencia_aplicada);
+  confere(P2.S().diary.facts.at(-1).text.includes('o guarda dá o alarme'), 'o fato da falha crítica diz o que aconteceu: ' + P2.S().diary.facts.at(-1).text);
   confere(P2.erros.length === 0, 'sem erros na página' + (P2.erros.length ? ': ' + P2.erros.join(' | ') : ''));
   P2.w.close();
 

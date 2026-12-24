@@ -101,6 +101,12 @@ test('em d20 a fuga tem relógio de progresso, e o que foi conquistado não é d
   assert.equal(E.buildPrompt(nova({ system: undefined }), 'turn', 'fujo').includes('relógio de progresso'), false);
 });
 
+test('a consequência guardada no cartão (stakes) é a que o código aplica', () => {
+  const S = nova(), c = E.applyCheck(S, { kind: 'roll', sides: 20, attr: 'Corpo', risk: 'risky', out: 'fail', crit: 'fail', harm: 'complication', stakes: 'o guarda dá o alarme' });
+  assert.ok(c.text.includes('o guarda dá o alarme'), c.text);
+  assert.ok(S.diary.facts.at(-1).text.includes('o guarda dá o alarme'));
+});
+
 test('o mestre lê a rolagem d20 com a Dificuldade e o grau certos', () => {
   const S = nova(), base = { kind: 'roll', sides: 20, attr: 'Mente', risk: 'risky', dice: [14], mod: 4, total: 18, dc: 10, out: 'full', crit: null };
   const le = o => { S.log = [{ id: 'a', ...base, ...o }]; return E.buildPrompt(S, 'turn', 'x'); };
