@@ -831,7 +831,7 @@ function renderArquivo(aberto){
   const d=h('details',{open:aberto},h('summary',{text:`Arquivo (${S.archive.length})`,onclick:()=>{ if(!d.open&&arq.missing(S)) arq.load(); }}));
   if(falta) d.append(h('div',{class:'muted small',text:falta===1?'1 item ainda não foi carregado.':falta+' itens ainda não foram carregados.'}));
   [...S.diary.archive].reverse().forEach(e=>d.append(h('div',{class:'arqv'},h('small',{text:arqRotulo(e)}),e.text,
-    h('button',{class:'btn',disabled:locked(),onclick:()=>trazer(e.uid)},'Trazer de volta'))));
+    e.kind==='summary'?null:h('button',{class:'btn',disabled:locked(),onclick:()=>trazer(e.uid)},'Trazer de volta'))));
   return d;
 }
 function trazer(uid){

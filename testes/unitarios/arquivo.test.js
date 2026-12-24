@@ -269,3 +269,24 @@ test('no empate de nomes e lugar, marco do jogo vem antes do mais novo', () => {
   guardar(S, 'o rio subiu muito', 9);
   assert.match(escolhida(S, 'espero'), /corda/);
 });
+
+/* ---------- resumos antigos ---------- */
+const resumir = (S, novo) => { S.log.push({ id: 'r' + S.log.length, kind: 'gm', text: 'x' }); return E.applySummary(S, [S.log.at(-1).id], novo); };
+
+test('o resumo anterior vai para o arquivo, só para o jogador', () => {
+  const S = nova(); S.diary.summary = 'O herói chegou à vila.'; S.turn = 4;
+  assert.equal(resumir(S, 'Resumo novo.'), true);
+  assert.deepEqual(S.diary.archive.map(e => [e.kind, e.text, e.why, e.turn]), [['summary', 'O herói chegou à vila.', 'done', 4]]);
+  assert.deepEqual(S.archive, S.diary.archive.map(e => e.uid));
+  assert.doesNotMatch(E.buildPrompt(S, 'turn', 'x'), /chegou à vila|ARQUIVO/);
+  const nao = E.unarchive(S, S.archive[0]);
+  assert.equal(nao.ok, false); assert.match(nao.erro, /só para ler/);
+  assert.equal(S.diary.summary, 'Resumo novo.'); assert.equal(S.archive.length, 1);
+});
+
+test('resumo anterior vazio, ou resumo recusado, não cria entrada', () => {
+  const S = nova();
+  assert.equal(resumir(S, 'Primeiro resumo.'), true); assert.deepEqual(S.archive, []);
+  assert.equal(E.applySummary(S, ['não existe'], 'Outro.'), false); assert.equal(resumir(S, ''), false);
+  assert.deepEqual(S.archive, []); assert.equal(S.diary.summary, 'Primeiro resumo.');
+});

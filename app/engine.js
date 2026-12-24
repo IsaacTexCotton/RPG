@@ -707,7 +707,7 @@ ${numbered(d.threads)}`;
   function archiveBlock(S, text, budget = LIMITS.archiveBudget) {
     const words = t => String(t ?? '').normalize('NFC').match(/[\p{L}\p{N}]+/gu) || [];
     const line = e => `- [saiu no turno ${e.turn}] ${e.kind === 'thread' ? 'fio encerrado: ' : e.kind === 'npc' ? 'pessoa: ' : e.kind === 'memory' ? `lembrança de ${e.npcName} (turno ${e.t}): ` : ''}${e.text.replace(/\s+/g, ' ')}`;
-    const list = S.diary.archive.filter(e => e.why !== 'error').map((e, i) => ({ e, i, line: line(e) }));
+    const list = S.diary.archive.filter(e => e.why !== 'error' && e.kind !== 'summary').map((e, i) => ({ e, i, line: line(e) }));
     if (!list.length) return '';
     const byTurn = (a, b) => a.e.turn - b.e.turn || a.i - b.i;
     const block = (chosen, left) => ['ARQUIVO (coisas encerradas ou guardadas; use como lembrança e não reabra sem motivo novo)',
@@ -797,6 +797,8 @@ ${diaryBlock(S)}`;
   function applySummary(S, ids, text) {
     const t = str(text), have = new Set(S.log.map(e => e.id));
     if (!t || t.length > SUMMARY_MAX || !ids.every(i => have.has(i))) return false;
+    // O resumo que sai é guardado só para o jogador ler: não vai ao mestre nem volta para o diário.
+    if (S.diary.summary) filing.keep(S, { kind: 'summary', text: S.diary.summary, why: 'done' });
     const gone = new Set(ids); S.diary.summary = t; S.log = S.log.filter(e => !gone.has(e.id)); return true;
   }
 

@@ -485,10 +485,20 @@ async function arquivoDoDiario() {
   confere(P.$('#notice').textContent.includes('Já existe alguém chamado') && itens().length === 2, 'a recusa aparece no aviso e o item fica no arquivo');
   // Cópia do diário
   Object.defineProperty(P.w.navigator, 'clipboard', { value: { writeText: async t => { P.w.__copiado = t; } } });
-  menu(P, 'Copiar o diário'); await until(() => P.w.__copiado, 5000, 'copiar');
+  menu(P, 'Copiar o diário'); await until(() => P.w.__copiado, 5000, 'copiar'); await sleep(50);   // o aviso da cópia sai antes de a janela fechar
   confere(/\nARQUIVO\n[\s\S]*Iolanda/.test(P.w.__copiado) && P.w.__copiado.includes(maldoso), 'a cópia do diário leva o Arquivo');
   // Revisar diário diz que arquiva
   P.w.eval("Engine.applyUpdate(S, { thread: 'Achar o poço' }); openReview(); review.items = [{ i: { type: 'thread', id: S.diary.threads[0].id }, on: true }]; renderReview()");
   confere(P.$('#review-box').textContent.includes('Arquivar o fio “Achar o poço”') && P.$('#review-box').textContent.includes('vão para o Arquivo'), 'o Revisar diário fala em arquivar');
   semErros(P, 'tela do arquivo'); P.w.close();
+
+  // Resumos antigos: só para ler
+  P = await jogo({ [CAMP]: campanha() }); await sleep(100);
+  P.w.eval("S.diary.summary = 'O herói chegou à vila.'; S.log.push({ id: 'r1', kind: 'gm', text: 'x' }); Engine.applySummary(S, ['r1'], 'Resumo novo.'); renderSide(); scheduleSave()");
+  const resumo = P.$('#diary details .arqv');
+  confere(resumo && resumo.textContent.includes('Resumo · saiu no turno 0') && resumo.textContent.includes('chegou à vila') && !resumo.querySelector('button'), 'o resumo antigo aparece no Arquivo, sem botão');
+  Object.defineProperty(P.w.navigator, 'clipboard', { value: { writeText: async t => { P.w.__copiado = t; } } });
+  menu(P, 'Copiar o diário'); await until(() => P.w.__copiado, 5000, 'copiar resumo'); await sleep(50);   // o aviso da cópia sai antes de a janela fechar
+  confere(/ARQUIVO\n- Resumo · saiu no turno 0: O herói chegou à vila\./.test(P.w.__copiado), 'e vai na cópia do diário');
+  semErros(P, 'resumo antigo'); P.w.close();
 }
