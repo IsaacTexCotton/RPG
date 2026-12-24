@@ -16,11 +16,14 @@ Atualizada em 2026-12-24. Branch `main`, commit `c7cea28`.
 - Jogar uma sessão com a etapa 1 e anotar em `docs/playtest.md`.
 - Menores deixados pela revisão, nesta ordem:
   1. Leitura vinda da cópia do aparelho faz a página regravar o arquivo inteiro (ocupa o banco à toa). Conferir no real.
-  2. Trocar de campanha durante a espera de "Exportar" ou "Copiar o diário" dá erro sem aviso.
+  2. Trocar de campanha enquanto "Exportar" ou "Copiar o diário" esperam o Arquivo: sai a campanha nova, sem aviso
+     (ou dá erro, se não sobrar campanha aberta). Apontado também na revisão do PR 15.
   3. Lembrança arquivada mantém o nome antigo depois de o `fix_diary` corrigir o nome.
   4. "Parar" demora até 8 s na espera do arquivo; com o banco travado, toda jogada paga os 8 s.
   5. Com o banco falhando e o arquivo nunca lido, o aviso manda exportar e a exportação recusa.
   6. Entrada lida do banco não passa pela validação do motor.
+  7. A lista de identificadores do Arquivo cresce sem limite dentro do documento da campanha (teto de 256 KiB):
+     uns 23 KiB a cada mil itens. Não é urgente; resolver antes de uma campanha muito longa (revisão do PR 15).
 - Etapa 2 (o mestre busca no arquivo): só depois de jogar com a etapa 1.
 
 ## Decisões tomadas na execução (o Isaac pode mudar)
