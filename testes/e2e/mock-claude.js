@@ -51,8 +51,14 @@ function instalar() {
   });
   window.__remoto = (path, dados) => docRef(path).set(dados);
 
+  // Limites das ferramentas que a plataforma real impõe: fora deles, a chamada é recusada com invalid_request.
+  const bytes = s => new Blob([s]).size;
+  const foraDoLimite = tools => tools.find(t => !/^[A-Za-z0-9_-]{1,128}$/.test(t.name) || bytes(t.description) > 1024
+    || (t.inputSchema && bytes(JSON.stringify(t.inputSchema)) > 4096));
   const sample = async (input, opts) => {
     window.__prompts.push(input);
+    const ruim = opts && opts.tools && foraDoLimite(opts.tools);
+    if (ruim) throw { code: 'invalid_request', message: 'tool ' + ruim.name + ' is over the size limit' };
     if (!opts || !opts.tools) return { text: 'Resumo novo da campanha até aqui.' };
     const T = Object.fromEntries(opts.tools.map(t => [t.name, t]));
     const agora = input.split('=== AGORA ===')[1] || '';

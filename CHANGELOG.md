@@ -1,6 +1,7 @@
 # Mudanças
 
 ## Não publicado
+- **O mestre volta a responder.** Na 0.2.0 toda jogada e a abertura eram recusadas (`invalid_request`): a ferramenta `update_state` passou do limite de 4 KB da plataforma. As descrições dela ficaram mais curtas, sem mudar regra. Se o pedido for recusado de novo, o aviso mostra o detalhe.
 
 ## [0.2.0] - 2026-12-23
 - **Demora no toque não derruba mais a jogada.** As esperas de um mesmo teste (rolar, Determinação, última chance) somam no máximo 130 s.

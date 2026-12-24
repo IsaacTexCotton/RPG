@@ -19,6 +19,8 @@ terminaram com a mesma pergunta ou a cena está parada há 3 turnos (e, quando h
 | `write_secrets(text, mode)` | Anotações secretas (até 9000 caracteres) | Nunca aparece na tela |
 | `fix_diary(...)` | Só na conversa fora do personagem: corrige NPC, fato ou fio do diário | Não muda a história nem a ficha; a nota corrigida não vira lembrança |
 
+Limites da plataforma: cada ferramenta leva descrição de até 1 KB e esquema de até 4 KB. Passando disso, o pedido inteiro é recusado (`invalid_request`) e o mestre não responde. A fumaça confere o tamanho de todas (D45).
+
 O jogador fala com o mestre fora do personagem escrevendo entre `((  ))`. Isso não conta como turno e não faz o tempo passar.
 
 ## Campanha em d20

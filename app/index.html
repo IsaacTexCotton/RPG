@@ -597,9 +597,9 @@ async function toolFix(i,tok){
 }
 async function toolSecrets(i,tok){ guard(tok); const r=Engine.applySecrets(S,i); return r.ok?{ok:true}:{ok:false,avisos:r.warnings}; }
 const num={type:'integer'}, txt={type:'string'}, nums=d=>({type:'array',items:num,description:d});
-const NPC={type:'object',properties:{id:{type:'integer',description:'Número de um NPC que já existe. Com name, renomeia.'},name:txt,want:{type:'string',description:'O que ele quer.'},view:{type:'string',description:'Como vê o herói.'},note:{type:'string',description:'Quem é. A nota anterior vira lembrança sozinha.'},
-  remember:{type:'string',description:'O que ele viu, descobriu ou vai cobrar do herói (promessa, dívida, ofensa, favor), até 200 caracteres. Nunca é esquecido. Aparece no diário do jogador.'},
-  merge_memories:{type:'array',items:{type:'integer'},description:'Números de lembranças antigas para juntar numa só, com o texto em remember. Use quando o NPC tiver 8 lembranças.'}}};
+const NPC={type:'object',properties:{id:{type:'integer',description:'NPC que já existe (#). Com name, renomeia.'},name:txt,want:{type:'string',description:'O que ele quer.'},view:{type:'string',description:'Como vê o herói.'},note:{type:'string',description:'Quem é. A nota anterior vira lembrança sozinha.'},
+  remember:{type:'string',description:'O que ele viu ou vai cobrar do herói (promessa, dívida, ofensa, favor), até 200 caracteres. O jogador vê no diário.'},
+  merge_memories:{type:'array',items:{type:'integer'},description:'Lembranças (#) a juntar numa só, com o texto em remember. Use com 8.'}}};
 // roll_check: o começo da descrição muda com o dado; o que o código faz com o risco é igual.
 const ROLL_RISK='Declare antes o risco e a consequência: o jogador vê os dois no cartão, e o código aplica o dano. Controlado: na falha, complicação ou 1 segmento de relógio. Arriscado: na falha, 1 de vida, ferimento leve, 2 segmentos ou perda de item; no custo, 1 segmento ou complicação. Desesperado: o jogador pode desistir antes do dado; na falha, 2 de vida, ferimento grave, 3 segmentos ou captura; no custo, 1 de vida, ferimento leve ou 2 segmentos. Chame antes de narrar o resultado e respeite o resultado final devolvido.';
 const ROLL_2D6='Rola 2d6 + atributo do herói (já com ferimentos) para uma ação arriscada. 10+ sucesso pleno, 7-9 sucesso com custo, 6 ou menos falha. '+ROLL_RISK;
@@ -624,21 +624,21 @@ const TOOL_DEFS=[
    inputSchema:{type:'object',properties:{
      hp_delta:{type:'integer',description:'Negativo = dano, positivo = cura.'},
      add_items:{type:'array',items:txt}, remove_items:{type:'array',items:txt},
-     location:txt, scene_changed:{type:'boolean',description:'true quando a história muda de lugar, de tempo ou de quem está em cena.'},
+     location:txt, scene_changed:{type:'boolean',description:'true se mudou o lugar, o tempo ou quem está em cena.'},
      bond:{type:'string',description:'Ligação do herói com alguém do mundo.'},
      clock:{type:'object',description:'Cria (name, value, max) ou atualiza (id, value).',properties:{id:num,name:txt,value:num,max:num},required:['value']},
      remove_clock:{type:'integer',description:'Número do relógio que perdeu o sentido.'},
      fact:{type:'string',description:'Fato novo para lembrar, até 300 caracteres.'}, remove_facts:nums('Números de fatos superados.'),
      npc:NPC, remove_npc:num,
-     thread:{type:'string',description:'Fio aberto: pergunta, promessa ou perigo que dura além da cena, até 200 caracteres.'}, close_threads:nums('Números de fios resolvidos ou vencidos.'),
-     wound:{type:'object',description:'Ferimento fora de um teste: nome, atributo que reduz em 1 e se é grave. Com 3 abertos, o próximo zera a vida.',properties:{name:txt,stat:{type:'string',enum:STATS},grave:{type:'boolean'}},required:['name','stat']},
+     thread:{type:'string',description:'Fio aberto novo, até 200 caracteres.'}, close_threads:nums('Números de fios resolvidos ou vencidos.'),
+     wound:{type:'object',description:'Ferimento fora de um teste; stat perde 1. O 4º zera a vida.',properties:{name:txt,stat:{type:'string',enum:STATS},grave:{type:'boolean'}},required:['name','stat']},
      heal_wounds:nums('Ferimentos tratados (graves exigem tratamento e tempo).'),
-     rest:{type:'boolean',description:'true quando o herói descansa de verdade: recupera 2 de vida, 1 Determinação, ferimentos leves, energia e usos; cada relógio avança 1.'},
+     rest:{type:'boolean',description:'Descanso de verdade: o herói se recupera e cada relógio avança 1.'},
      xp:{type:'object',description:'Só em níveis e missões: 1 por descoberta importante.',properties:{amount:num,reason:txt},required:['amount']},
-     mission:{type:'object',description:'Só em níveis e missões: missão nova.',properties:{goal:txt,reward:txt,failure:txt,deadline:{type:'integer',description:'Prazo opcional: segmentos do relógio (2 a 12). Quando o relógio completa, a missão falha sozinha.'}},required:['goal']},
-     complete_mission:{type:'integer',description:'Número da missão cumprida. Se tinha recompensa, ela vira um fio aberto até ser entregue.'}, mission_xp:{type:'integer',description:'XP da missão cumprida, de 1 a 3.'}, fail_mission:{type:'integer',description:'Número da missão que falhou.'},
+     mission:{type:'object',description:'Só em níveis e missões: missão nova.',properties:{goal:txt,reward:txt,failure:txt,deadline:{type:'integer',description:'Segmentos do prazo (2 a 12). Relógio cheio, a missão falha.'}},required:['goal']},
+     complete_mission:{type:'integer',description:'Missão cumprida (#). A recompensa vira fio aberto.'}, mission_xp:{type:'integer',description:'XP da missão cumprida, de 1 a 3.'}, fail_mission:{type:'integer',description:'Número da missão que falhou.'},
      milestone:{type:'string',description:'Só em marcos: o arco que se fechou, até 200 caracteres.'},
-     sequel:{type:'object',description:'Só quando a última chance pedir: atributo que perde 1 para sempre e o motivo (até 200 caracteres).',properties:{stat:{type:'string',enum:STATS},reason:txt},required:['stat','reason']},
+     sequel:{type:'object',description:'Só se a última chance pedir: stat perde 1 para sempre; reason até 200.',properties:{stat:{type:'string',enum:STATS},reason:txt},required:['stat','reason']},
      grave_loss:{type:'string',description:'Só quando a última chance pedir: a perda grave que aconteceu, até 200 caracteres.'},
      add_abilities:{type:'array',description:'Só na abertura: habilidades iniciais.',items:{type:'object',properties:{name:txt,effect:txt,cost:num},required:['name','effect']}}}}},
   {name:'write_secrets',run:toolSecrets,description:'Guarda as anotações secretas do mestre (resposta do mistério, planos de facções, segredos de NPCs). O jogador NUNCA vê isso na tela. Até 9000 caracteres no total.',
@@ -803,6 +803,8 @@ function errText(e){
   if(c==='sampling_disabled') return 'O Claude não está disponível para esta conta agora. A jogada voltou para a caixa de texto.';
   if(c==='refused') return 'O mestre não quis continuar a partir dessa ação. Mude o texto e tente de novo.';
   if(c==='rate_limited') return 'Muitas jogadas seguidas. Espere um pouco e tente de novo.';
+  // Pedido recusado é defeito do jogo: o detalhe da plataforma diz o que consertar.
+  if(c==='invalid_request') return 'O mestre recusou o pedido do jogo (invalid_request). A jogada voltou para a caixa de texto.'+(e.message?' Detalhe: '+String(e.message).slice(0,200):'');
   return 'O mestre não respondeu ('+(c||'erro')+'). A jogada voltou para a caixa de texto.';
 }
 

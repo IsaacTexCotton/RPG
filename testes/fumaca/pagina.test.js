@@ -67,6 +67,16 @@ const pips = P => P.$$('.pip.on').length;
   confere(P.$('label[for=f-top]').textContent === 'Ponto forte (+4)' && P.$('label[for=f-second]').textContent === 'Segundo ponto (+2)', 'a criação oferece +4 e +2');
   P.$('#f-kind').value = 'heroica'; P.$('#f-kind').dispatchEvent(new P.w.Event('change'));
   confere(P.$('#f-power').value === 'energy' && P.$('#f-ename').value === 'mana', 'trocar o tipo de mundo troca os módulos');
+  // A plataforma aceita descrição de até 1 KB e esquema de até 4 KB por ferramenta; o teste deixa folga.
+  const grandes = P.w.eval(`(() => { const out = [], n = s => new Blob([s]).size;
+    for (const system of ['d20', '']) { S = Engine.newCampaign({ name: 'A', concept: 'b', top: 'Corpo', second: 'Mente', system, rules: Engine.rulesFor('sistema') });
+      for (const t of toolsFor('turn', {}).concat(toolsFor('ooc', {}))) { const d = n(t.description), e = n(JSON.stringify(t.inputSchema));
+        if (d > 1000 || e > 3900) out.push(t.name + ' descrição ' + d + ', esquema ' + e); } }
+    S = null; return out.join('; '); })()`);
+  confere(grandes === '', 'as ferramentas do mestre cabem nos limites da plataforma: ' + grandes);
+  const aviso = P.w.eval("errText({ code: 'invalid_request', message: 'tools[4] is too large' })");
+  confere(aviso.includes('tools[4] is too large'), 'na recusa do pedido, o aviso mostra o detalhe da plataforma');
+  confere(!P.w.eval("errText({ code: 'rate_limited', message: 'xyz' })").includes('xyz'), 'nos outros erros o detalhe em inglês não aparece');
   P.$('#f-wants').value = 'salvar a vila';
   click(P, P.$('#b-start'));
   await until(() => P.$$('.gm').length >= 1 && !busy(P), 8000, 'abertura');
