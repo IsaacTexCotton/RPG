@@ -1,19 +1,19 @@
 # diario-arquivo: continuar
 
-Atualizada em 2026-12-24. Branch `main`, commit `c7cea28`.
+Atualizada em 2026-12-24. Branch `main`, commit `0332842`.
 
 ## Estado conferido
 - Etapa 1 **no ar como 0.3.0** (artefato `1798125620-0248`, igual a `app/`). "Copiar o diário" avisa o que falta.
 - Passaram antes de publicar: `npm run test:unit`, fumaça (132) e e2e (83), com Claude e banco **simulados**.
 - A branch da etapa 1 foi juntada na `main`, a pedido do Isaac.
-- Não conferido: nada no banco de verdade nem com o mestre de verdade.
+- **Provado no jogo de verdade (relato do Isaac, 24/12):** remover pelo "Revisar diário", ver `Arquivo (1)`,
+  recarregar, "Trazer de volta" e fazer uma jogada: funcionou.
+- **Não conferido:** o mesmo em outro aparelho (o Isaac não conseguiu testar).
 
 ## Próxima tarefa
-- Prova no artefato (Isaac): remover um item pelo "Revisar diário", ver em `Arquivo (1)`, recarregar, trazer de volta,
-  e conferir o mesmo no outro aparelho.
+- Jogar uma sessão com a etapa 1 (Isaac) e anotar em `docs/playtest.md`. Prova: a anotação está no arquivo.
 
 ## Depois
-- Jogar uma sessão com a etapa 1 e anotar em `docs/playtest.md`.
 - Menores deixados pela revisão, nesta ordem:
   1. Leitura vinda da cópia do aparelho faz a página regravar o arquivo inteiro (ocupa o banco à toa). Conferir no real.
   2. Trocar de campanha enquanto "Exportar" ou "Copiar o diário" esperam o Arquivo: sai a campanha nova, sem aviso
@@ -38,5 +38,4 @@ Atualizada em 2026-12-24. Branch `main`, commit `c7cea28`.
 - Não abrir o documento da campanha no banco do artefato: tem segredos do mestre.
 
 ## Pendências com o Isaac
-- Fechar as abas antigas do jogo em todos os aparelhos.
-- Exportar a campanha antes da prova, se ainda não exportou.
+- Quando tiver outro aparelho: antes de jogar nele, ver se o diário e o Arquivo estão iguais.
