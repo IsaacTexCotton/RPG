@@ -368,6 +368,10 @@ async function arquivoDoDiario() {
   // ...e exportar avisa o que falta
   menu(P, 'Exportar'); await until(() => P.w.__downloads.length === 1, 5000, 'exportar incompleto');
   confere(P.$('#notice').textContent.includes('1 item do arquivo não foi encontrado'), 'exportação incompleta avisa quantos faltam: ' + P.$('#notice').textContent);
+  // ...e copiar também
+  Object.defineProperty(P.w.navigator, 'clipboard', { value: { writeText: async t => { P.w.__copiado = t; } } });
+  menu(P, 'Copiar o diário'); await until(() => P.w.__copiado, 5000, 'copiar incompleto'); await sleep(50);
+  confere(P.$('#notice').textContent.includes('Diário copiado. 1 item do arquivo não foi encontrado.'), 'cópia incompleta avisa quantos faltam: ' + P.$('#notice').textContent);
   semErros(P, 'arquivo sumido'); P.w.close();
 
   // Leitura do arquivo travada: a jogada acontece depois do limite, e um segundo envio é recusado
@@ -382,6 +386,9 @@ async function arquivoDoDiario() {
   confere(banco(P)[CAMP].archive.length === 1, 'jogar sem o arquivo carregado não perde a lista');
   menu(P, 'Exportar'); await until(() => /carregar o arquivo/.test(P.$('#err').textContent), 12000, 'exportar travado');
   confere(P.w.__downloads.length === 0, 'sem ler o arquivo, não exporta pela metade');
+  Object.defineProperty(P.w.navigator, 'clipboard', { value: { writeText: async t => { P.w.__copiado = t; } } });
+  menu(P, 'Copiar o diário'); await until(() => P.w.__copiado, 12000, 'copiar travado'); await sleep(50);
+  confere(P.$('#notice').textContent.includes('sem parte do Arquivo, que não carregou'), 'sem ler o arquivo, a cópia sai e avisa que falta: ' + P.$('#notice').textContent);
   semErros(P, 'arquivo travado'); P.w.close();
 
   // Jogada que falha depois de arquivar, e Desfazer

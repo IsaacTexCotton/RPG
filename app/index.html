@@ -543,6 +543,7 @@ const newGame = ()=>swap(async()=>{
   S=null; undo=null; dirty=false; baseRev=0;
   return ()=>{ clearUndo(); loadStash(); $('#log-col').textContent=''; $('#brand').textContent='Mesa de RPG'; renderHP(); showSetup(); };
 });
+const avisoFalta=n=>n===1?'1 item do arquivo não foi encontrado.':n+' itens do arquivo não foram encontrados.';
 async function exportGame(){
   closeMenu();
   // O que falta do arquivo é buscado antes. Sem conseguir ler, melhor não exportar pela metade.
@@ -550,7 +551,7 @@ async function exportGame(){
   const {by,...body}=bodyToSave(); Engine.fillArchive(body,arq.cache);
   const falta=arq.missing(body);
   if(falta&&!certo){ showErr('Não consegui carregar o arquivo. Tente exportar de novo.'); return; }
-  const aviso=falta?` ${falta===1?'1 item do arquivo não foi encontrado.':falta+' itens do arquivo não foram encontrados.'}`:'';
+  const aviso=falta?' '+avisoFalta(falta):'';
   const data=Engine.exportSave(body), d=new Date(), p=n=>String(n).padStart(2,'0');
   const filename='mesa-de-rpg-'+(Engine.normName(S.title).replace(/[^a-z0-9]+/g,'-').slice(0,40)||'campanha')+`-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.json`;
   if(ctx.downloads){
@@ -1164,11 +1165,13 @@ function renderMenu(){
 }
 async function copyDiary(){
   closeMenu();
-  if(arq.missing(S)) await comLimite(arq.load());
+  let certo=true; if(arq.missing(S)) certo=await comLimite(arq.load())===true;
+  // Diferente de exportar, copiar sai mesmo incompleto: serve para ler, e o aviso diz que falta.
+  const falta=arq.missing(S), aviso=!falta?'':certo?' '+avisoFalta(falta):' Saiu sem parte do Arquivo, que não carregou. Tente copiar de novo.';
   const d=S.diary, list=l=>l.map(x=>'- '+x.text).join('\n')||'—';
   const t=`DIÁRIO: ${S.title}\nHerói: ${S.hero.name} (${S.hero.concept})\nLocal: ${S.location}\n\nRESUMO\n${d.summary||'—'}\n\nFATOS\n${list(d.facts)}\n\nPESSOAS\n${d.npcs.map(n=>`- ${n.name}: ${[n.note,n.want&&'Quer: '+n.want,n.view&&'Vê o herói: '+n.view,...(n.memory||[]).map(m=>'Lembra: '+m.text)].filter(Boolean).join(' · ')}`).join('\n')||'—'}\n\nFIOS ABERTOS\n${list(d.threads)}`
     +(d.archive.length?`\n\nARQUIVO\n${d.archive.map(e=>'- '+arqRotulo(e)+': '+e.text).join('\n')}`:'');
-  try{ await navigator.clipboard.writeText(t); showNotice('Diário copiado.'); }catch(_){ showNotice('Não consegui copiar. Selecione o texto no painel do diário.'); }
+  try{ await navigator.clipboard.writeText(t); showNotice('Diário copiado.'+aviso); }catch(_){ showNotice('Não consegui copiar. Selecione o texto no painel do diário.'); }
 }
 let noticeT=null;
 function showNotice(t){ const n=$('#notice'); n.textContent=t; n.classList.remove('hidden'); clearTimeout(noticeT); noticeT=setTimeout(()=>n.classList.add('hidden'),7000); }
