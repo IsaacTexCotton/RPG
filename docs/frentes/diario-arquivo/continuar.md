@@ -23,6 +23,13 @@ Atualizada em 2026-12-24. Branch `claude/wonderful-heisenberg-r6g79s`, commit `a
   7. Entrada lida do banco não passa pela validação do motor.
 - Etapa 2 (o mestre busca no arquivo): só depois de jogar com a etapa 1.
 
+## Decisões tomadas na execução (o Isaac pode mudar)
+- Lembrança trocada pelo `fix_diary` conta como erro, mesmo quando a correção só juntava lembranças.
+- Fio resolvido e fechado fora do personagem conta como erro: não volta ao mestre, só o jogador traz de volta.
+- Nome trocado por correção não vira lembrança; juntar duas pessoas guarda os dois nomes antigos.
+- Lembrança volta para quem tem o mesmo número, o mesmo nome ou o nome antigo.
+- Palavra comum que só está maiúscula por abrir a frase não conta como nome da cena.
+
 ## Não tocar
 - `docs/nucleo-d20/`.
 - Não abrir o documento da campanha no banco do artefato: tem segredos do mestre.
