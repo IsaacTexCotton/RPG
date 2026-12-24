@@ -1,10 +1,10 @@
 # diario-arquivo: continuar
 
-Atualizada em 2026-12-24. Branch `claude/wonderful-heisenberg-r6g79s`, commit `aa5a88c`.
+Atualizada em 2026-12-24. Branch `claude/wonderful-heisenberg-r6g79s`, commit `205e7fc`.
 
 ## Estado conferido
-- Etapa 1 programada inteira (Tarefas 1 a 5), com revisão independente e correções. **Não publicada**; sem pedido de junção.
-- Passaram: `npm run test:unit`, fumaça (130 checagens) e e2e (83 checagens), com Claude e banco **simulados**.
+- Etapa 1 programada inteira (Tarefas 1 a 5), com revisão independente e correções. "Copiar o diário" passou a avisar o que falta. **Não publicada**; sem pedido de junção.
+- Passaram: `npm run test:unit`, fumaça (132 checagens) e e2e (83 checagens), com Claude e banco **simulados**.
 - Não conferido: nada no banco de verdade nem com o mestre de verdade. O jogo publicado segue na 0.2.4.
 
 ## Próxima tarefa
@@ -16,11 +16,10 @@ Atualizada em 2026-12-24. Branch `claude/wonderful-heisenberg-r6g79s`, commit `a
 - Menores deixados pela revisão, nesta ordem:
   1. Leitura vinda da cópia do aparelho faz a página regravar o arquivo inteiro (ocupa o banco à toa). Conferir no real.
   2. Trocar de campanha durante a espera de "Exportar" ou "Copiar o diário" dá erro sem aviso.
-  3. "Copiar o diário" não avisa quando falta parte do arquivo.
-  4. Lembrança arquivada mantém o nome antigo depois de o `fix_diary` corrigir o nome.
-  5. "Parar" demora até 8 s na espera do arquivo; com o banco travado, toda jogada paga os 8 s.
-  6. Com o banco falhando e o arquivo nunca lido, o aviso manda exportar e a exportação recusa.
-  7. Entrada lida do banco não passa pela validação do motor.
+  3. Lembrança arquivada mantém o nome antigo depois de o `fix_diary` corrigir o nome.
+  4. "Parar" demora até 8 s na espera do arquivo; com o banco travado, toda jogada paga os 8 s.
+  5. Com o banco falhando e o arquivo nunca lido, o aviso manda exportar e a exportação recusa.
+  6. Entrada lida do banco não passa pela validação do motor.
 - Etapa 2 (o mestre busca no arquivo): só depois de jogar com a etapa 1.
 
 ## Decisões tomadas na execução (o Isaac pode mudar)
@@ -35,5 +34,6 @@ Atualizada em 2026-12-24. Branch `claude/wonderful-heisenberg-r6g79s`, commit `a
 - Não abrir o documento da campanha no banco do artefato: tem segredos do mestre.
 
 ## Pendências com o Isaac
+- Antes de publicar, exportar a campanha e guardar o arquivo fora do repositório.
 - Publicar, e fechar as abas antigas do jogo em todos os aparelhos depois.
 - Até publicar, não aplicar sugestões do "Revisar diário": na versão publicada elas ainda apagam.
