@@ -29,7 +29,7 @@
 2. Desfazer, ou abrir versão antiga, uma jogada em que um item entrou e saiu: ele não reaparece.
 3. Dois aparelhos gravando quase juntos: o conteúdo dos dois fica.
 4. Carregamento que falha ou vem incompleto: a lista de identificadores não encolhe.
-5. Exportar e importar, com arquivo grande e campanha recém-aberta: o arquivo vai inteiro ou nada é exportado.
+5. Exportar e importar, com arquivo grande e campanha recém-aberta: o arquivo vai inteiro, ou o jogador é avisado do que faltou.
 
 ## Tarefa 1: o motor arquiva e devolve
 
@@ -112,19 +112,19 @@ Também: nome de 3 letras conta (`Lia`); `Voce` não conta; o mesmo lugar e `mar
 **Produz:**
 - `cache: Map<uid, entrada>` e `gravados: Set<uid>`, da sessão da página.
 - `harvest(c)`: põe no `cache` cada entrada de `c.diary.archive`.
-- `loadArchive() -> Promise`: lê `ref('campanha').collection('arquivo')`, enche `cache` e `gravados`, e aplica `fillArchive(S, cache)`. Falhando, tenta de novo na próxima chamada.
-- `writeArchive() -> Promise`: grava o que está em `cache` e não em `gravados`, **só** em documentos `<me>-<n>` desta página, `{ itens }`. Uma entrada nunca muda de documento. Não precisa ler antes de gravar.
+- `loadArchive() -> Promise<boolean>`: lê `ref('campanha').collection('arquivo')` com `sure()`, enche `cache` e `gravados`, e aplica `fillArchive(S, cache)`. `false` se a leitura falhou ou veio do cache local.
+- `writeArchive() -> Promise`: as chamadas ficam em **fila** (uma por vez). Grava o que está em `cache` e não em `gravados` no documento atual desta página, `<me>-<n>`, `{ itens }`, reescrito com tudo o que ele já tinha; passando de `archivePage`, começa o `<n>` seguinte. Uma entrada nunca muda de documento e só entra em `gravados` depois de o `set` dar certo.
 - `semConteudo(c) -> cópia sem diary.archive`: só nas gravações no banco (campanha, `desfazer`, `espelho`, `stash`). `bodyToSave` não muda, porque a exportação usa ele.
 
 Pontos de ligação:
-- `flush`: depois do `saveDecision`, `harvest(body)`, `await writeArchive()`, `set(semConteudo(body))`. Se a gravação do arquivo falhar, a campanha não é gravada e tenta de novo.
-- Depois de **toda** troca de `S` (`onSnap`, `adoptRemote`, `openOld`, `replaceWith`, `rollback` da jogada que falhou, desfazer): `fillArchive(S, cache)`, e `loadArchive()` se ainda não carregou.
-- `playTurn`: espera `loadArchive()` antes do `beginTurn`; se falhar, joga assim mesmo.
-- `stash(c)`: `harvest(c)`, tenta `writeArchive()` e guarda a cópia mesmo que ele falhe.
-- `exportGame`: espera `loadArchive()`; se `S.archive.length > S.diary.archive.length`, não exporta e avisa `Não consegui carregar todo o arquivo. Tente exportar de novo.`
+- `flush`: `harvest(S)` e `await writeArchive()` **antes** do `get` da campanha; depois `get`, `saveDecision` e `set(semConteudo(body))`, sem nada no meio, como hoje. Se a gravação do arquivo falhar, a campanha não é gravada e tenta de novo. Se `body` tiver entrada ainda não gravada, não grava a campanha nesta vez (`dirty` continua).
+- Depois de **toda** troca de `S` (`onSnap`, `adoptRemote`, `openOld`, `replaceWith`, `rollback` da jogada que falhou, desfazer): `fillArchive(S, cache)`, e `loadArchive()` sempre que sobrar em `S.archive` um identificador sem conteúdo (uma leitura por troca, sem laço).
+- `playTurn`: marca a página como ocupada **antes** de esperar, e espera `comLimite(loadArchive())` antes do `beginTurn`; falhando ou demorando, joga assim mesmo.
+- `stash(c)`: `harvest(c)` e tenta `writeArchive()`. Se falhar, guarda a cópia **com** `diary.archive` só das entradas ainda não gravadas (quem abrir a cópia as recolhe com `harvest`).
+- `exportGame`: espera `comLimite(loadArchive())`. Leitura falhou e falta conteúdo: não exporta e avisa `Não consegui carregar o arquivo. Tente exportar de novo.` Leitura deu certo e ainda falta: exporta e avisa `Campanha exportada. N itens do arquivo não foram encontrados.`
 - `importGame`: o `flush` seguinte grava o conteúdo que veio no arquivo.
 
-- [ ] **Preparar o simulado:** `window.__falhar = 'trecho do caminho'` faz `set` falhar nesses documentos.
+- [ ] **Preparar o simulado:** `window.__falhar = 'trecho do caminho'` faz `set` falhar nesses documentos; `window.__pendurar` faz `get` nunca responder.
 - [ ] **Escrever os testes na fumaça:**
   - após remover um fato e salvar, o documento da campanha tem o uid em `archive` e não tem `diary.archive`; existe um documento em `campanha/arquivo/` com o texto;
   - reabrindo a página com o mesmo banco, `S.diary.archive` traz a entrada;
@@ -134,7 +134,13 @@ Pontos de ligação:
   - jogada que falha depois de arquivar: `S.diary.archive` continua com o que já havia;
   - criar e encerrar um fio numa jogada e desfazer: não aparece no arquivo;
   - exportar pelo botão leva o texto arquivado; importar em banco vazio e reabrir mostra o arquivo;
-  - começar outra campanha não mostra o arquivo da anterior; reabrir a guardada mostra.
+  - começar outra campanha não mostra o arquivo da anterior; reabrir a guardada mostra;
+  - com `__falhar = '/arquivo/'`, arquivar e começar outra campanha: reabrindo a página sem a falha, a guardada ainda mostra o texto;
+  - outra página grava um arquivamento e esta adota: o texto aparece sem recarregar;
+  - com `__pendurar = '/arquivo'`, a jogada acontece depois do limite, e um segundo envio durante a espera é recusado;
+  - `__remoto` salva enquanto a gravação do arquivo está em curso: a jogada do outro aparelho não é sobrescrita;
+  - duas gravações do arquivo pedidas juntas: os dois textos ficam;
+  - exportar com um identificador sem conteúdo, leitura certa: exporta e avisa quantos faltam.
 - [ ] **Ver falhar:** `npm run test:fumaca`.
 - [ ] **Implementar.**
 - [ ] **Ver passar:** `npm run test:unit` e `npm run test:fumaca`.
@@ -147,7 +153,7 @@ Pontos de ligação:
 **Consome:** `unarchive(S, uid)`, `loadArchive`.
 
 Tela: no fim do diário, `<details>` `Arquivo (N)`, fechado no início e que continua como o jogador deixou quando a tela redesenha. Cada item mostra tipo, turno em que saiu, texto e `Trazer de volta`, desligado enquanto `locked()`. Recusa mostra o `erro` em `showNotice`. Deu certo: `clearUndo`, `renderSide`, `scheduleSave`.
-Textos do Revisar diário: o fio passa de `Fechar o fio` para `Arquivar o fio`; `Tirar o relógio` não muda; a frase vira `Marque o que já venceu. Fios e fatos antigos vão para o Arquivo, de onde dá para trazer de volta; relógios tirados não vão.` `Copiar o diário` ganha a seção `ARQUIVO` e espera `loadArchive()`.
+Textos do Revisar diário: o fio passa de `Fechar o fio` para `Arquivar o fio`; `Tirar o relógio` não muda; a frase vira `Marque o que já venceu. Fios e fatos antigos vão para o Arquivo, de onde dá para trazer de volta; relógios tirados não vão.` `Copiar o diário` ganha a seção `ARQUIVO` e espera `comLimite(loadArchive())`.
 
 - [ ] **Escrever os testes:** fumaça (`Arquivo (1)` aparece; `Trazer de volta` recoloca o fato; botão desligado durante a jogada; o `<details>` aberto continua aberto após redesenhar; texto com `<img onerror>` sai como texto; cópia do diário tem `ARQUIVO`) e e2e (no celular e no PC, item e botão cabem na tela e respondem ao toque).
 - [ ] **Ver falhar**, **implementar**, **ver passar:** `npm test`.
