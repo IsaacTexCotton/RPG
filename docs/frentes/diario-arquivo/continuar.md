@@ -1,36 +1,32 @@
 # diario-arquivo: continuar
 
-Atualizada em 2026-12-24. Branch `claude/wonderful-heisenberg-r6g79s`, commit `02b466c`.
+Atualizada em 2026-12-24. Branch `claude/wonderful-heisenberg-r6g79s`, commit `aa5a88c`.
 
 ## Estado conferido
-- `npm test` passou: unidade, fumaça (78 checagens) e e2e (79 checagens, Claude simulado).
-- A `main` não tem commit que falte nesta branch. Desenho, plano e revisor estão **só nesta branch**.
-- Nada da etapa 1 foi programado. O jogo publicado é a 0.2.4 (`docs/publicar.md`).
-- Duas revisões independentes do plano. Os ajustes da segunda e a Tarefa 5 entraram depois e **não foram revisados**.
-
-## Ler, nesta ordem
-1. `docs/superpowers/specs/2026-12-24-diario-arquivo-design.md`
-2. `docs/superpowers/plans/2026-12-24-diario-arquivo-etapa1.md` (inclui o "Foco da revisão")
+- Etapa 1 programada inteira (Tarefas 1 a 5), com revisão independente e correções. **Não publicada**; sem pedido de junção.
+- Passaram: `npm run test:unit`, fumaça (130 checagens) e e2e (83 checagens), com Claude e banco **simulados**.
+- Não conferido: nada no banco de verdade nem com o mestre de verdade. O jogo publicado segue na 0.2.4.
 
 ## Próxima tarefa
-- Antes de programar, perguntar ao Isaac sobre os resumos antigos (abaixo).
-- Depois, o plano inteiro, uma tarefa por vez, com teste primeiro. Começa pela Tarefa 1; prova: `npm run test:unit`
-  com `testes/unitarios/arquivo.test.js`.
-- O plano foi escrito para execução no próprio chat (`superpowers:executing-plans`) com uma revisão independente no fim.
+- Com o ok do Isaac, publicar (0.3.0) pela skill `publicar`. Prova, no artefato: remover um item pelo "Revisar diário",
+  ver em `Arquivo (1)`, recarregar a página, trazer de volta, e conferir o mesmo no outro aparelho.
 
 ## Depois
-- Tarefas 2, 3, 4 e, se ele quiser, 5.
-- Revisão final do código, olhando o "Foco da revisão" e os quatro ajustes não revisados (Tarefa 3).
-- Publicar (0.3.0) só quando ele pedir.
+- Jogar uma sessão com a etapa 1 e anotar em `docs/playtest.md`.
+- Menores deixados pela revisão, nesta ordem:
+  1. Leitura vinda da cópia do aparelho faz a página regravar o arquivo inteiro (ocupa o banco à toa). Conferir no real.
+  2. Trocar de campanha durante a espera de "Exportar" ou "Copiar o diário" dá erro sem aviso.
+  3. "Copiar o diário" não avisa quando falta parte do arquivo.
+  4. Lembrança arquivada mantém o nome antigo depois de o `fix_diary` corrigir o nome.
+  5. "Parar" demora até 8 s na espera do arquivo; com o banco travado, toda jogada paga os 8 s.
+  6. Com o banco falhando e o arquivo nunca lido, o aviso manda exportar e a exportação recusa.
+  7. Entrada lida do banco não passa pela validação do motor.
 - Etapa 2 (o mestre busca no arquivo): só depois de jogar com a etapa 1.
 
 ## Não tocar
-- `docs/nucleo-d20/`. Não publicar, não abrir pedido de junção sem ele pedir.
+- `docs/nucleo-d20/`.
 - Não abrir o documento da campanha no banco do artefato: tem segredos do mestre.
 
 ## Pendências com o Isaac
-- Guardar os resumos antigos no Arquivo, só para ele ler? Recomendado: sim (Tarefa 5).
-- Os pontos "(decisão minha)" do desenho valem se ele não mudar.
-- "Memórias apagadas": se ele também quis dizer o texto das cenas antigas, isso está fora desta etapa.
-- Revisar diário na versão publicada ainda apaga: não aplicar sugestões até sair a etapa 1.
-- Fechar abas antigas do jogo depois de publicar.
+- Publicar, e fechar as abas antigas do jogo em todos os aparelhos depois.
+- Até publicar, não aplicar sugestões do "Revisar diário": na versão publicada elas ainda apagam.
