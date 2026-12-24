@@ -1,7 +1,8 @@
 # Arquivo do diário: desenho (etapa 1)
 
 Aprovado pelo Isaac no chat em 24/12/2026: fazer a etapa 1, com o jogo escolhendo o que volta do arquivo.
-Os pontos marcados **(decisão minha)** ele ainda não viu. Revisado em 24/12 depois da primeira revisão independente.
+Revisado em 24/12 depois da primeira revisão independente. Antes de programar, ele decidiu: guardar os resumos antigos (só para a tela);
+"memórias apagadas" é o diário, não as cenas; fio fechado por correção conta como erro; e aceitou as demais escolhas marcadas **(decisão minha)**.
 
 ## Por quê
 Na sessão 2 ele escreveu: "As memórias serem apagadas do diário não é uma boa prática precisamos achar outra solução".
@@ -13,10 +14,9 @@ antigo de pessoas juntadas.
 O que sai dos fatos, fios, pessoas e lembranças não é apagado: vai para um Arquivo que o jogador vê e de onde traz
 de volta. O mestre continua recebendo um texto de tamanho limitado.
 
-## Em aberto: o Resumo
-O "Resumo" é a primeira parte do diário e é reescrito por cima quando a conversa é resumida. O que está escrito
-abaixo **não** guarda os resumos antigos. Recomendação: guardar cada resumo anterior no Arquivo, só para a tela, sem
-ir ao mestre. Falta o Isaac decidir.
+## O Resumo
+O "Resumo" é a primeira parte do diário e é reescrito por cima quando a conversa é resumida. Cada resumo anterior vai
+para o Arquivo, só para a tela: não vai ao mestre e não se traz de volta.
 
 ## Fora desta etapa
 - O mestre buscar no arquivo por conta própria (etapa 2, depois de jogar).
@@ -27,8 +27,8 @@ ir ao mestre. Falta o Isaac decidir.
 ## Como funciona
 - **Guardar.** Cada saída vira uma entrada nova do arquivo, com identificador próprio que nunca se repete, o texto
   completo, o turno em que saiu e o lugar.
-- **Correção de erro.** Fato ou pessoa removidos por `fix_diary` entram marcados como erro e nunca voltam ao mestre.
-  Fio fechado conta como resolvido, mesmo pelo `fix_diary`. **(decisão minha)**
+- **Correção de erro.** Fato, pessoa ou fio removidos por `fix_diary` entram marcados como erro e nunca voltam ao mestre.
+  Como o código não sabe o motivo, todo fio fechado por `fix_diary` conta como erro; a descrição da ferramenta diz isso.
 - **Ler.** O mestre lê o diário ativo, como hoje, e até 6.000 caracteres do arquivo **(decisão minha; perto de
   1.500 tokens, estimativa)**. Cabendo tudo, vai tudo. Não cabendo, o jogo escolhe: primeiro o que cita nomes da
   cena, depois o que é do mesmo lugar, depois marcos do jogo, depois o mais novo.

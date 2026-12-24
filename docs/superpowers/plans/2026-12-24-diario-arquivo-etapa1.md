@@ -18,7 +18,7 @@
 - `LIMITS.archiveBudget = 6000` (caracteres) e `LIMITS.archivePage = 150000` (bytes por documento).
 - Ferramentas do mestre não ganham campo novo (D45).
 - Não publicar.
-- A Tarefa 5 (resumos antigos) só entra se o Isaac disser que sim. **Perguntar antes de começar a Tarefa 1.**
+- Tarefa 5 (resumos antigos): o Isaac disse que sim em 24/12.
 - Nos testes de unidade, `nova()` é a campanha nova de `testes/unitarios/memoria.test.js`.
 
 ## Forma de uma entrada
@@ -42,7 +42,7 @@
 - `fillArchive(S, mapa) -> S`: põe em `S.diary.archive` o conteúdo de cada uid de `S.archive` achado em `mapa` ou já presente. Nunca mexe em `S.archive`.
 - `archivePages(lista, maxBytes = LIMITS.archivePage) -> entrada[][]` (tamanho com `TextEncoder`).
 
-Regras: toda saída gera `uid` novo (turno, relógio e sorteio). `engineFact` marca o fato com `mark: true`, e `migrate`, o arquivo e `unarchive` preservam a marca. Nome de pessoa trocado (pelo mestre ou pelo Revisar diário) vira lembrança `Antes se chamava: X`. No Revisar diário, completar um fato arquiva o texto antigo (`why: 'merged'`). `why: 'error'` só em fato e pessoa removidos com `{ fix: true }`; fio fechado é sempre `done`.
+Regras: toda saída gera `uid` novo (turno, relógio e sorteio). `engineFact` marca o fato com `mark: true`, e `migrate`, o arquivo e `unarchive` preservam a marca. Nome de pessoa trocado (pelo mestre ou pelo Revisar diário) vira lembrança `Antes se chamava: X`. No Revisar diário, completar um fato arquiva o texto antigo (`why: 'merged'`). `why: 'error'` em fato, pessoa e fio removidos com `{ fix: true }` (a descrição de `fix_diary` avisa o mestre).
 
 - [ ] **Escrever os testes**
 
@@ -59,7 +59,7 @@ assert.equal(S.diary.facts.at(-1).id, f.id); assert.equal(S.archive.length, 1);
 Mais um teste para cada caso:
 - `remove_npc`: `text` traz nota, desejo, olhar e lembranças; `unarchive` devolve o registro inteiro.
 - `merge_memories`: cada lembrança juntada vira entrada `memory` com `why: 'merged'`, `npcId`, `npcName` e `t`.
-- `{ fix: true }`: `remove_facts` dá `error`, `close_threads` dá `done`.
+- `{ fix: true }`: `remove_facts` e `close_threads` dão `error`.
 - Arquivar, trazer, arquivar de novo: uid diferente e texto atual.
 - `applyReview`: fio vai para o arquivo; texto antigo do fato fica; junção de pessoas deixa as duas grafias nas lembranças.
 - Devolver com 20 fios abertos funciona (21); pessoa de nome repetido e lembrança de pessoa ausente recusam e continuam no arquivo.
@@ -162,7 +162,7 @@ Textos do Revisar diário: o fio passa de `Fechar o fio` para `Arquivar o fio`; 
 - [ ] **Documentar:** `CHANGELOG.md` em "Não publicado" (com o aviso de fechar abas antigas), a tarefa e o risco da aba antiga em `plano.md`, sessão 2 em `playtest.md`, ficha do d20.
 - [ ] **Commit:** `Arquivo do diário: aparece no diário e dá para trazer de volta`
 
-## Tarefa 5 (só com o sim do Isaac): guardar os resumos antigos
+## Tarefa 5: guardar os resumos antigos
 
 **Arquivos:** `app/engine.js` (`applySummary`, `archiveBlock`, `unarchive`), `app/index.html` (`renderSide`, `copyDiary`), `testes/unitarios/arquivo.test.js`, `testes/fumaca/pagina.test.js`, desenho (tirar "Em aberto"), `docs/regras.md`, `CHANGELOG.md`.
 
