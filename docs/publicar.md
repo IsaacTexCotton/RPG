@@ -3,7 +3,7 @@
 Publicar aqui não é compartilhar: o artefato nasce privado, só o Isaac vê.
 
 ## Estado atual
-- Artefato: "Mesa de RPG", privado. Versão do jogo no ar: 0.2.1 (24/12/2026). Versão ao vivo conferida: `1798071555-a577` (dois arquivos: `index.html` e `engine.js`), idêntica a `app/` (sha256 do `engine.js` começa com `bad0f70f`, o do `index.html` com `049a063b`).
+- Artefato: "Mesa de RPG", privado. Versão do jogo no ar: 0.2.2 (24/12/2026). Versão ao vivo conferida: `1798114493-ec24` (dois arquivos: `index.html` e `engine.js`), idêntica a `app/` (sha256 do `engine.js` começa com `c062241c`, o do `index.html` com `049a063b`).
 - Endereço: https://claude.ai/artifact/RyD5cbskW6d5aMw71UqycY
 - Identificador do artefato: `ca346c59-d9e5-4629-82f0-63149ff19a9d`
 - Permissões declaradas (conferido ao vivo): `sample` (chamar o Claude), `db` (salvar), `user` (identificar quem joga), `downloads` (exportar a campanha; sem ela, a página copia o texto).

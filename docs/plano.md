@@ -54,7 +54,7 @@ Estado em 2026-12-21. A revisão completa está em `revisao-2026-12-21.md`. Marq
 - Valores dos módulos são ponto de partida (D12): ajustar no playtest.
 - O mestre de verdade ainda não foi jogado: o e2e usa um Claude simulado. A fase 5 é onde isso aparece.
 - A tela e o salvamento (`index.html`, ~860 linhas) não têm teste de unidade; só o e2e com Claude simulado. O banco simulado imita o real, mas o real nunca foi testado aqui (sincronização entre aparelhos, `fromCache`, limites).
-- O artefato ao vivo (`1798071555-a577`) é igual a `app/` desta versão. Se o Isaac mexer nele fora daqui, ler antes de qualquer coisa (D11).
+- O artefato ao vivo (`1798114493-ec24`) é igual a `app/` desta versão. Se o Isaac mexer nele fora daqui, ler antes de qualquer coisa (D11).
 - Sem a rede de segurança `aparar` (D10): um documento com muitas cenas longas poderia passar de 256 KiB. Hoje só o resumo (49 entradas) e as dicas de 180 palavras seguram. Decidir na fase 6 se ela volta ao motor, com teste.
 - Publicar depende de uma sessão do Claude (`docs/publicar.md`); não há comando de terminal para isso.
 
