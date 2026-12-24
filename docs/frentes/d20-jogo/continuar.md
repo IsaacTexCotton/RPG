@@ -1,6 +1,6 @@
 # d20 no jogo: continuar
 
-Atualizada em 2026-12-24. Branch `claude/wonderful-heisenberg-r6g79s`; a 0.2.4 ainda não está na `main` (a 0.2.3 entrou pelo PR 13).
+Atualizada em 2026-12-24. Branch `claude/wonderful-heisenberg-r6g79s`; a 0.2.4 entrou na `main` pelo PR 14. Parta da `main`.
 
 ## Estado conferido
 - A 0.2.4 está no ar: versão `1798116814-fb6c`, sha256 igual a `app/`, mesmas 4 permissões, privada.
