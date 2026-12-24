@@ -2,6 +2,9 @@
 
 ## Não publicado
 
+## [0.2.4] - 2026-12-24
+- **A consequência do cartão também fica quando o dano é um contador, um item ou um ferimento com nome.** Antes o registro que o mestre lê dizia só o dano.
+
 ## [0.2.3] - 2026-12-24
 - **A consequência mostrada no cartão agora vale.** O mestre recebia "invente uma complicação real" no lugar do que tinha declarado antes do dado, e o fato da falha crítica saía sem dizer o que houve.
 
