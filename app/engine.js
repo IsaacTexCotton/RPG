@@ -368,16 +368,17 @@ const Engine = (() => {
     const c = consequenceOf(e.risk, e.out, e.harm), visible = [], warnings = [], completed = [], orders = [], h = S.hero, hp = h.hp;
     const done = (kind, text) => ({ kind, text, visible, warnings, completed, orders, hurt: Math.max(0, hp - h.hp) });
     const what = str(e.consequence || e.stakes); // a página guarda no cartão como stakes
+    const porque = what ? ': ' + what : ''; // todo dano repete o que foi declarado: o registro do mestre só guarda este texto
     if (e.crit === 'fail') engineFact(S, `Falha crítica de ${h.name}${what ? ': ' + what.slice(0, MOD_LIMITS.textMax) : ''}`);
     if (!c) return done('none', 'Sucesso pleno: nenhuma consequência.');
-    if (c.kind === 'hp') { const n = Math.min(c.n, h.hp); h.hp -= n; visible.push('Vida −' + c.n); return done('hp', `O herói perdeu ${c.n} de vida${what ? ': ' + what : ''}.`); }
+    if (c.kind === 'hp') { const n = Math.min(c.n, h.hp); h.hp -= n; visible.push('Vida −' + c.n); return done('hp', `O herói perdeu ${c.n} de vida${porque}.`); }
     if (c.kind === 'wound') { const before = h.wounds.length; addWound(S, { name: e.wound || what || 'Ferimento', stat: STATS.includes(e.wound_stat) ? e.wound_stat : STATS.includes(e.attr) ? e.attr : 'Corpo', grave: c.n }, visible, warnings);
-      return done('wound', h.wounds.length > before ? `Ferimento ${c.n ? 'grave' : 'leve'}: ${h.wounds.at(-1).name}.` : 'Ferimento demais: a vida do herói zerou.'); }
+      return done('wound', h.wounds.length > before ? `Ferimento ${c.n ? 'grave' : 'leve'}: ${h.wounds.at(-1).name}${e.wound ? porque : ''}.` : `Ferimento demais: a vida do herói zerou${porque}.`); }
     if (c.kind === 'clock') { const cl = S.clocks.find(x => x.id === toId(e.clock));
-      if (cl) { setClock(S, cl, cl.value + c.n, visible, completed, orders); return done('clock', `O relógio “${cl.name}” avançou ${c.n}.`); }
+      if (cl) { setClock(S, cl, cl.value + c.n, visible, completed, orders); return done('clock', `O relógio “${cl.name}” avançou ${c.n}${porque}.`); }
       warnings.push(`O relógio ${e.clock ?? ''} não existe; a consequência virou complicação.`); }
     if (c.kind === 'item') { const x = str(e.item).toLowerCase(), k = x ? h.items.findIndex(it => it.toLowerCase().includes(x) || x.includes(it.toLowerCase())) : -1;
-      if (k >= 0) { const it = h.items.splice(k, 1)[0]; visible.push('Perdeu: ' + it); return done('item', `O herói perdeu ${it}.`); }
+      if (k >= 0) { const it = h.items.splice(k, 1)[0]; visible.push('Perdeu: ' + it); return done('item', `O herói perdeu ${it}${porque}.`); }
       warnings.push(`O herói não tem o item "${e.item ?? ''}"; a consequência virou complicação.`); }
     if (c.kind === 'capture') return done('capture', `Captura: ${what || 'o herói é capturado'}. Narre agora.`);
     return done('complication', `${e.out === 'cost' && e.risk !== 'desperate' ? 'Complicação pequena' : 'Complicação'}: ${what || 'invente uma complicação real'}. Narre agora.`);

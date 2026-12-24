@@ -107,6 +107,23 @@ test('a consequência guardada no cartão (stakes) é a que o código aplica', (
   assert.ok(S.diary.facts.at(-1).text.includes('o guarda dá o alarme'));
 });
 
+test('contador, item e ferimento com nome também dizem a consequência declarada', () => {
+  const aplica = (harm, extra = {}) => {
+    const S = nova();
+    S.clocks = [{ id: 1, name: 'Alarme', value: 0, max: 6 }]; S.hero.items = ['lanterna'];
+    return E.applyCheck(S, { kind: 'roll', sides: 20, attr: 'Corpo', risk: 'risky', out: 'fail', crit: null, harm, stakes: 'o guarda ouve tudo', ...extra }).text;
+  };
+  assert.equal(aplica('clock', { clock: 1 }), 'O relógio “Alarme” avançou 2: o guarda ouve tudo.');
+  assert.equal(aplica('item', { item: 'lanterna' }), 'O herói perdeu lanterna: o guarda ouve tudo.');
+  assert.equal(aplica('wound', { wound: 'Corte no braço' }), 'Ferimento leve: Corte no braço: o guarda ouve tudo.');
+  // Sem nome próprio, o ferimento já se chama pela consequência: não repete.
+  assert.equal(aplica('wound'), 'Ferimento leve: o guarda ouve tudo.');
+  const S = nova();
+  S.hero.wounds = Array.from({ length: 9 }, (_, i) => ({ id: 100 + i, name: 'x', stat: 'Corpo', grave: false }));
+  assert.equal(E.applyCheck(S, { kind: 'roll', sides: 20, attr: 'Corpo', risk: 'risky', out: 'fail', harm: 'wound', stakes: 'o teto desaba' }).text,
+    'Ferimento demais: a vida do herói zerou: o teto desaba.');
+});
+
 test('o mestre lê a rolagem d20 com a Dificuldade e o grau certos', () => {
   const S = nova(), base = { kind: 'roll', sides: 20, attr: 'Mente', risk: 'risky', dice: [14], mod: 4, total: 18, dc: 10, out: 'full', crit: null };
   const le = o => { S.log = [{ id: 'a', ...base, ...o }]; return E.buildPrompt(S, 'turn', 'x'); };

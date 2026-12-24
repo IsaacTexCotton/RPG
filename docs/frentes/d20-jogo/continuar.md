@@ -1,15 +1,15 @@
 # d20 no jogo: continuar
 
-Atualizada em 2026-12-24. Branch `claude/wonderful-heisenberg-r6g79s`, recomeçada da `main` (`8d32da2`, PR 12 juntado).
+Atualizada em 2026-12-24. Branch `claude/wonderful-heisenberg-r6g79s`; a 0.2.4 ainda não está na `main` (a 0.2.3 entrou pelo PR 13).
 
 ## Estado conferido
-- A 0.2.3 está no ar: versão `1798115748-e79c`, sha256 igual a `app/`, mesmas 4 permissões, privada.
-- `npm test` antes de atualizar: unidade e fumaça (76 checagens) e e2e (79 checagens, Claude simulado) passando.
+- A 0.2.4 está no ar: versão `1798116814-fb6c`, sha256 igual a `app/`, mesmas 4 permissões, privada.
+- `npm test` antes de atualizar: unidade e fumaça (78 checagens) e e2e (79 checagens, Claude simulado) passando.
 - Sessão 1 em d20 anotada em `docs/playtest.md`: nota 3 de 5; fugir não resolvia.
 - A 0.2.2 traz o relógio de fuga (D46). **Não conferido se o mestre cumpre:** só jogando se sabe.
-- O Isaac ainda não jogou depois da 0.2.2 (pelo registro da sessão). A branch ainda não foi juntada na `main`.
-- **0.2.3 no ar (`1798115748-e79c`):** a consequência declarada antes do dado não chegava ao mestre (`stakes` x `consequence`).
-  `npm test` passando, fumaça 78 checagens.
+- O Isaac ainda não jogou depois da 0.2.2 (pelo registro da sessão).
+- 0.2.4: todo dano guarda a consequência declarada no registro do mestre (apontado pela revisão do PR 13).
+- 0.2.3: a consequência declarada antes do dado não chegava ao mestre (`stakes` x `consequence`).
 
 ## Ler, nesta ordem
 1. `docs/decisoes.md` (D43 e D44) e `docs/regras.md`, seção "Campanha em d20"
