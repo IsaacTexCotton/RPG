@@ -1,6 +1,8 @@
 # Mudanças
 
 ## Não publicado
+
+## [0.2.3] - 2026-12-24
 - **A consequência mostrada no cartão agora vale.** O mestre recebia "invente uma complicação real" no lugar do que tinha declarado antes do dado, e o fato da falha crítica saía sem dizer o que houve.
 
 ## [0.2.2] - 2026-12-24
