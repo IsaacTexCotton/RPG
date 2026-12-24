@@ -17,7 +17,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function until(fn, ms = 8000, what = '') { const t = Date.now(); while (Date.now() - t < ms) { try { if (fn()) return true; } catch (_) {} await sleep(30); } throw new Error('tempo esgotado: ' + what); }
 
 // memoria: duas páginas com o mesmo objeto enxergam o mesmo banco.
-async function abrir(store, memoria = {}) {
+async function abrir(store, memoria = {}, antes) {
   const erros = [];
   const vc = new VirtualConsole();
   vc.on('jsdomError', e => { if (!/Not implemented/.test(e.message)) erros.push(e.message); });
@@ -31,6 +31,7 @@ async function abrir(store, memoria = {}) {
       const mem = memoria; Object.defineProperty(w, 'localStorage', { value: { getItem: k => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); }, removeItem: k => { delete mem[k]; } } });
       if (store) w.localStorage.setItem('__mock_db', JSON.stringify(store));
       w.eval('(' + instalar.toString() + ')()');
+      if (antes) antes(w);   // ganchos que precisam valer desde a abertura
     } });
   const w = dom.window, d = w.document;
   await until(() => d.readyState === 'complete', 8000, 'carregar');
@@ -370,7 +371,7 @@ async function arquivoDoDiario() {
   semErros(P, 'arquivo sumido'); P.w.close();
 
   // Leitura do arquivo travada: a jogada acontece depois do limite, e um segundo envio é recusado
-  P = await abrir({ ...gravado }); P.w.__pendurar = '/arquivo';
+  P = await abrir({ ...gravado }, {}, w => { w.__pendurar = '/arquivo'; });
   await until(() => P.S() && !P.$('#s-game').classList.contains('hidden'), 8000, 'abrir com o arquivo travado');
   let pedidos = 0; P.w.__conta = () => pedidos++;
   P.w.eval("ctx.sample = async () => { __conta(); return { text: 'O vento sopra.' }; };");
@@ -454,4 +455,40 @@ async function arquivoDoDiario() {
   confere(docs.length > 1 && docs.every(([, v]) => new TextEncoder().encode(JSON.stringify(v)).length <= E.LIMITS.archivePage), 'arquivo grande vai para vários documentos, cada um dentro do limite');
   confere([...antesOnde].every(([u, k]) => onde().get(u) === k) && doArquivo(P).length === new Set(doArquivo(P).map(e => e.uid)).size, 'nenhuma entrada muda de documento nem se repete');
   semErros(P, 'gravações'); P.w.close();
+
+  // O jogador vê o arquivo e traz de volta
+  P = await jogo({ [CAMP]: campanha() }); await sleep(100);
+  const det = () => P.$('#diary details');
+  const itens = () => P.$$('#diary details .arqv');
+  confere(!det(), 'sem nada guardado, o diário não mostra o Arquivo');
+  const maldoso = '<img src=x onerror="window.__xss=1">';
+  P.w.eval(`Engine.applyUpdate(S, { fact: ${JSON.stringify(maldoso)} }); Engine.applyUpdate(S, { remove_facts: [S.diary.facts.at(-1).id] }, { fix: true }); renderSide()`);
+  tirar(P, 0); P.w.eval('renderSide()');
+  confere(det() && !det().open && det().querySelector('summary').textContent === 'Arquivo (2)', 'o Arquivo aparece fechado, com a contagem');
+  confere(itens()[0].textContent.includes('Primeiro segredo do poço.') && itens()[0].textContent.includes('Fato · saiu no turno 0'), 'o mais novo vem primeiro, com tipo e turno');
+  confere(!P.$('#diary img') && P.w.__xss === undefined && itens()[1].textContent.includes(maldoso) && itens()[1].textContent.includes('erro corrigido'), 'texto do arquivo entra como texto, e o erro corrigido é marcado');
+  det().open = true; P.w.eval('renderSide()');
+  confere(det().open, 'aberto pelo jogador, continua aberto quando a tela redesenha');
+  P.w.eval("window.__sample = ctx.sample; ctx.sample = (i, o) => new Promise((_, no) => o.signal.addEventListener('abort', () => no({ code: 'cancelled' })));");
+  P.$('#input').value = 'espero'; click(P, P.$('#b-send')); await sleep(100);
+  confere(itens().length === 2 && itens().every(i => i.querySelector('button').disabled), 'durante a jogada, Trazer de volta fica desligado');
+  click(P, P.$('#b-stop')); await until(() => !busy(P), 5000, 'parar'); await sleep(50);
+  confere(itens().every(i => !i.querySelector('button').disabled), 'depois da jogada, o botão volta');
+  P.w.eval('undo = Engine.clone(S); undo.turn = S.turn - 1');
+  click(P, btn(P, '#diary details', 'Trazer de volta'));
+  confere(P.S().diary.facts.some(f => f.text === 'Primeiro segredo do poço.') && det().querySelector('summary').textContent === 'Arquivo (1)' && det().open, 'Trazer de volta recoloca o fato e a contagem cai');
+  confere(P.w.eval('undo') === null, 'trazer de volta encerra o Desfazer da jogada anterior');
+  await until(() => banco(P)[CAMP].archive.length === 1 && banco(P)[CAMP].diary.facts.length === 3, 5000, 'salvar a volta');
+  // Recusa: pessoa de nome repetido
+  P.w.eval("Engine.applyUpdate(S, { npc: { name: 'Iolanda' } }); Engine.applyUpdate(S, { remove_npc: S.diary.npcs[0].id }); Engine.applyUpdate(S, { npc: { name: 'Iolanda' } }); renderSide()");
+  click(P, itens()[0].querySelector('button'));
+  confere(P.$('#notice').textContent.includes('Já existe alguém chamado') && itens().length === 2, 'a recusa aparece no aviso e o item fica no arquivo');
+  // Cópia do diário
+  Object.defineProperty(P.w.navigator, 'clipboard', { value: { writeText: async t => { P.w.__copiado = t; } } });
+  menu(P, 'Copiar o diário'); await until(() => P.w.__copiado, 5000, 'copiar');
+  confere(/\nARQUIVO\n[\s\S]*Iolanda/.test(P.w.__copiado) && P.w.__copiado.includes(maldoso), 'a cópia do diário leva o Arquivo');
+  // Revisar diário diz que arquiva
+  P.w.eval("Engine.applyUpdate(S, { thread: 'Achar o poço' }); openReview(); review.items = [{ i: { type: 'thread', id: S.diary.threads[0].id }, on: true }]; renderReview()");
+  confere(P.$('#review-box').textContent.includes('Arquivar o fio “Achar o poço”') && P.$('#review-box').textContent.includes('vão para o Arquivo'), 'o Revisar diário fala em arquivar');
+  semErros(P, 'tela do arquivo'); P.w.close();
 }

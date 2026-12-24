@@ -181,6 +181,19 @@ const botaoMenu = (page, texto) => page.locator('#menu-box button', { hasText: t
       await page.click('#sheet .close');
     }
 
+    // Arquivo do diário: o item e o botão cabem na tela e respondem ao toque
+    await page.evaluate(() => { Engine.applyUpdate(S, { fact: 'Um fato comprido o bastante para quebrar em várias linhas no painel estreito do diário, sem estourar a largura.' });
+      Engine.applyUpdate(S, { remove_facts: [S.diary.facts.at(-1).id] }); renderSide(); });
+    if (tela.nome === 'celular') await page.click('#b-diary');
+    await page.click('#diary details summary');
+    const trazer = page.locator('#diary details button', { hasText: 'Trazer de volta' }).first();
+    await trazer.scrollIntoViewIfNeeded(); await page.waitForTimeout(400);
+    confere(await trazer.evaluate(b => { const r = b.getBoundingClientRect(), p = document.querySelector('#diary'); return r.height >= 30 && r.left >= 0 && r.right <= innerWidth && p.scrollWidth <= p.clientWidth; }), 'item do arquivo e botão cabem na tela');
+    await page.screenshot({ path: path.join(SAIDA, tela.nome + '-arquivo.png') });
+    await trazer.click();
+    confere((await page.textContent('#diary ul.plain')).includes('Um fato comprido'), 'tocar em Trazer de volta devolve o fato');
+    if (tela.nome === 'celular') await page.click('#diary .close');
+
     // Nova campanha guarda a atual; dá para reabrir
     await abreMenu(page);
     await botaoMenu(page, 'Nova campanha').click();

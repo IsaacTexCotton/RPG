@@ -78,6 +78,9 @@ ul.plain li{padding:5px 0;border-bottom:1px dashed var(--line);font-size:15px}
 .seg.on{background:var(--ember);border-color:var(--ember)}
 .diary-text{font-family:var(--serif);font-size:16px;white-space:pre-wrap}
 .npc{margin:6px 0;font-size:15px}.npc b{color:var(--gold)}
+#diary summary{cursor:pointer;min-height:40px;display:flex;align-items:center;gap:6px;margin-top:12px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+#diary summary::before{content:'▸'}#diary details[open]>summary::before{content:'▾'}
+.arqv{padding:8px 0;border-bottom:1px dashed var(--line);font-size:15px;overflow-wrap:anywhere}.arqv small{display:block;color:var(--muted);font-size:13px}.arqv .btn{display:block;margin-top:6px}
 
 /* log */
 #log{flex:1;overflow-y:auto;padding:16px 14px 8px;scroll-behavior:smooth}
@@ -807,7 +810,7 @@ function renderSide(){
     const segs=h('div',{class:'segs'}); for(let i=0;i<c.max;i++) segs.append(h('span',{class:'seg'+(i<c.value?' on':'')}));
     sh.append(h('div',{class:'clock'},h('div',{class:'nm'},h('span',{text:c.name}),h('span',{class:'muted',text:c.value+'/'+c.max})),segs));
   });
-  const dy=$('#diary'); dy.textContent='';
+  const dy=$('#diary'), arqAberto=!!(dy.querySelector('details')||{}).open; dy.textContent='';
   dy.append(h('button',{class:'btn close only-small',onclick:closePanels,'aria-label':'Fechar diário'},'Fechar'));
   dy.append(h('h2',{text:'Diário'}));
   dy.append(h('h3',{text:'Resumo'}),h('div',{class:'diary-text',text:S.diary.summary||'A história está começando.'}));
@@ -818,6 +821,23 @@ function renderSide(){
   S.diary.npcs.forEach(n=>dy.append(h('div',{class:'npc'},h('b',{text:n.name}),n.note?': '+n.note:'',n.want?h('div',{class:'muted small',text:'Quer: '+n.want}):null,n.view?h('div',{class:'muted small',text:'Vê você assim: '+n.view}):null,(n.memory||[]).map(m=>h('div',{class:'muted small',text:`Lembra: ${m.text} (turno ${m.t})`})))));
   dy.append(h('h3',{text:'Fios abertos'}));
   const tu=h('ul',{class:'plain'}); (S.diary.threads.length?S.diary.threads:[{text:'nenhum'}]).forEach(t=>tu.append(h('li',{text:t.text}))); dy.append(tu);
+  if(S.archive.length) dy.append(renderArquivo(arqAberto));
+}
+const arqRotulo=e=>({fact:'Fato',thread:'Fio',npc:'Pessoa',memory:'Lembrança de '+e.npcName,summary:'Resumo'})[e.kind]+` · saiu no turno ${e.turn}`+(e.why==='error'?' · erro corrigido':'');
+// O Arquivo do diário: fechado no começo; o mais novo em cima.
+function renderArquivo(aberto){
+  const falta=arq.missing(S);
+  // Se a carga falhou, abrir a parte tenta de novo.
+  const d=h('details',{open:aberto},h('summary',{text:`Arquivo (${S.archive.length})`,onclick:()=>{ if(!d.open&&arq.missing(S)) arq.load(); }}));
+  if(falta) d.append(h('div',{class:'muted small',text:falta===1?'1 item ainda não foi carregado.':falta+' itens ainda não foram carregados.'}));
+  [...S.diary.archive].reverse().forEach(e=>d.append(h('div',{class:'arqv'},h('small',{text:arqRotulo(e)}),e.text,
+    h('button',{class:'btn',disabled:locked(),onclick:()=>trazer(e.uid)},'Trazer de volta'))));
+  return d;
+}
+function trazer(uid){
+  if(locked()) return;
+  const r=Engine.unarchive(S,uid); if(!r.ok){ showNotice(r.erro); return; }
+  clearUndo(); renderSide(); scheduleSave(); showNotice('Voltou para o diário.');
 }
 function renderAll(){ if(!S) return; arq.sync(); renderSide(); renderLog(); }
 
@@ -847,6 +867,7 @@ function updateControls(){
     h('p',{class:'muted small',style:'margin-top:8px',text:'Para encerrar, use Nova campanha no menu: esta fica em Campanhas guardadas.'}));
   $('#b-send').classList.toggle('hidden',busy); $('#b-stop').classList.toggle('hidden',!busy);
   $('#b-send').disabled=!ctx.sample||swapping; $('#input').disabled=locked();
+  document.querySelectorAll('.arqv button').forEach(b=>{ b.disabled=locked(); });
   $('#hint').textContent=ctx.sample?(busy?'O mestre está escrevendo…':'Use ((  )) para falar com o mestre fora do personagem.'):'Esperando o mestre ficar disponível…';
 }
 function showErr(msg,retry){
@@ -1142,9 +1163,11 @@ function renderMenu(){
   syncNow();
 }
 async function copyDiary(){
-  const d=S.diary, list=l=>l.map(x=>'- '+x.text).join('\n')||'—';
-  const t=`DIÁRIO: ${S.title}\nHerói: ${S.hero.name} (${S.hero.concept})\nLocal: ${S.location}\n\nRESUMO\n${d.summary||'—'}\n\nFATOS\n${list(d.facts)}\n\nPESSOAS\n${d.npcs.map(n=>`- ${n.name}: ${[n.note,n.want&&'Quer: '+n.want,n.view&&'Vê o herói: '+n.view,...(n.memory||[]).map(m=>'Lembra: '+m.text)].filter(Boolean).join(' · ')}`).join('\n')||'—'}\n\nFIOS ABERTOS\n${list(d.threads)}`;
   closeMenu();
+  if(arq.missing(S)) await comLimite(arq.load());
+  const d=S.diary, list=l=>l.map(x=>'- '+x.text).join('\n')||'—';
+  const t=`DIÁRIO: ${S.title}\nHerói: ${S.hero.name} (${S.hero.concept})\nLocal: ${S.location}\n\nRESUMO\n${d.summary||'—'}\n\nFATOS\n${list(d.facts)}\n\nPESSOAS\n${d.npcs.map(n=>`- ${n.name}: ${[n.note,n.want&&'Quer: '+n.want,n.view&&'Vê o herói: '+n.view,...(n.memory||[]).map(m=>'Lembra: '+m.text)].filter(Boolean).join(' · ')}`).join('\n')||'—'}\n\nFIOS ABERTOS\n${list(d.threads)}`
+    +(d.archive.length?`\n\nARQUIVO\n${d.archive.map(e=>'- '+arqRotulo(e)+': '+e.text).join('\n')}`:'');
   try{ await navigator.clipboard.writeText(t); showNotice('Diário copiado.'); }catch(_){ showNotice('Não consegui copiar. Selecione o texto no painel do diário.'); }
 }
 let noticeT=null;
@@ -1164,14 +1187,14 @@ function closeReview(){ review=null; $('#review').classList.add('hidden'); }
 function reviewText(i){
   const d=S.diary, by=(l,id)=>l.find(x=>x.id===id)||{};
   if(i.type==='clock'){ const c=by(S.clocks,i.id); return `Tirar o relógio “${c.name}” (${c.value}/${c.max})`; }
-  if(i.type==='thread') return `Fechar o fio “${by(d.threads,i.id).text}”`;
+  if(i.type==='thread') return `Arquivar o fio “${by(d.threads,i.id).text}”`;
   if(i.type==='npc') return `Juntar “${by(d.npcs,i.keep).name}” e “${by(d.npcs,i.remove).name}” como “${i.name}”`;
   return `Completar o fato: “${i.text}”`;
 }
 function renderReview(){
   const b=$('#review-box'); b.textContent='';
   b.append(h('h2',{id:'review-h',text:'Revisar diário'}));
-  b.append(h('p',{class:'muted',text:S.reviewed?'Marque o que já venceu. Nada sai do diário sem você aplicar.':'Esta campanha veio do formato antigo, e uma cópia do original está guardada. Desmarque o que você quer manter.'}));
+  b.append(h('p',{class:'muted',text:S.reviewed?'Marque o que já venceu. Fios e fatos antigos vão para o Arquivo, de onde dá para trazer de volta; relógios tirados não vão.':'Esta campanha veio do formato antigo, e uma cópia do original está guardada. Desmarque o que você quer manter.'}));
   if(!review.items.length) b.append(h('p',{text:'Nenhum relógio completo ou repetido.'}));
   review.items.forEach(r=>b.append(h('label',{class:'rev'},h('input',{type:'checkbox',checked:r.on,onchange:e=>{ r.on=e.target.checked; }}),h('span',null,reviewText(r.i),h('small',{text:r.i.reason})))));
   if(review.status) b.append(h('p',{role:'status',text:review.status}));

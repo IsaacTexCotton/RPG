@@ -49,5 +49,12 @@ Frase: Legal a narração mar eu senti que não importa o quanto eu fugisse eles
 ### Ajustes propostos (viram tarefa em `plano.md`)
 - Relógio de progresso na fuga e em objetivos longos (D46), na 0.2.2. Conferir na próxima sessão.
 
+## Sessão 2: sistema, data, aparelho e qualidade não informados
+### O que irritou ou faltou
+- "As memórias serem apagadas do diário não é uma boa prática precisamos achar outra solução".
+
+### Ajustes propostos (viram tarefa em `plano.md`)
+- Arquivo do diário (D47): o que sai é guardado, o jogador vê e traz de volta, e o mestre lê o que tem a ver com a cena.
+
 ## Aprovação do d20 (só o Isaac preenche)
 - Aprovado pelo Isaac em: 

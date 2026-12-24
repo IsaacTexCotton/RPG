@@ -17,7 +17,7 @@ Estado em 2026-12-21. A revisão completa está em `revisao-2026-12-21.md`. Marq
 | 2d. Memória | Correções da revisão de 21/12/2026, uma por vez: C1 fatos do motor sempre guardados e inteiros; C2 lembranças do NPC que só crescem; C3 prazo vencido falha a missão e a recompensa fica registrada; C4 pacto e "o herói por dentro" em todo prompt, mudanças da ficha no prompt; C5 dano fora de teste não zera a vida (é do 2d6, que vai sair pela D30: só fazer se for preciso antes disso), falha arriscada exige dano real, aviso de última chance; C6 empate entre aparelhos, segredos fora da revisão e ofuscados ao exportar; C7 resumo mais robusto; C8 número de esquema e CI | Um teste de unidade por correção (`testes/unitarios/memoria.test.js`) e `npm test` passando | C1 a C4 feitas (o pacto completo entra com a F7); C5 a C8 a fazer |
 | P. Publicar | Publicar a etapa 2 com as correções e converter a OS cuduro, só com autorização do Isaac | Jogada real no celular e no PC; cópia de antes em Campanhas guardadas | a fazer |
 | F1 | Registro de consequências (ato, turno, quem soube, efeito, gatilho, situação) com LEMBRETE quando o gatilho bate | Entrada do turno 5 ainda no prompt no turno 200 simulado | a fazer |
-| F2 | Arquivo fora do documento principal e ferramenta de busca, se o tamanho exigir | Documento principal abaixo de 200 KiB | a fazer |
+| F2 | Arquivo fora do documento principal e ferramenta de busca, se o tamanho exigir | Documento principal abaixo de 200 KiB | etapa 1 feita (D47, `superpowers/plans/2026-12-24-diario-arquivo-etapa1.md`), não publicada; a busca pelo mestre (etapa 2) só depois de jogar com a etapa 1 |
 | F3 | Facções ocultas; relógios com tipo, dono e consequência; o mundo anda na troca de cena | 5 turnos parados e ao menos 1 relógio de facção andou | a fazer |
 | F4 | Detectores de narração (perguntas, repetição, fechamento) | Teste com narrações de exemplo | a fazer |
 | F5 | Falha repetida no mesmo objetivo avisa o mestre para oferecer outra saída | Teste de aviso | a fazer |
@@ -48,6 +48,8 @@ Estado em 2026-12-21. A revisão completa está em `revisao-2026-12-21.md`. Marq
 7. **Ferimentos no d20:** o 2d6 tem, o d20 não. A última chance foi para o d20 na rev. 24 (D32); falta decidir os ferimentos (D30). Na etapa 1 do app (D43) eles ficam como no 2d6; decidir antes de fechar a 8g.
 
 ## Riscos
+- Uma aba aberta antes do Arquivo (0.2.4 ou mais antiga) continua apagando do diário sem guardar. Fechar as abas antigas em todos os aparelhos depois de publicar.
+- O Arquivo nunca foi testado no banco de verdade: só no simulado. Conferir na primeira sessão depois de publicar.
 - Uma aba aberta antes da 0.2.0 apaga do diário toda rolagem de um dado só e lê o +4 de uma campanha d20 como bônus de 2d6. Fechar as abas antigas em todos os aparelhos.
 - A página anterior (`5669ea7`) remonta os NPCs só com nome, desejo, olhar e nota: se uma aba antiga gravar uma campanha nova, as lembranças dos NPCs (C2) somem. Fechar as abas antigas em todos os aparelhos.
 - Etapa 2 ainda não jogada com o mestre de verdade: a pausa antes do dado (risco desesperado) e a oferta de Determinação esperam o toque do jogador dentro da resposta do mestre. Se isso estourar o tempo com frequência, a declaração do risco vira uma resposta separada (risco técnico do desenho).
