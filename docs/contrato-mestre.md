@@ -24,7 +24,7 @@ Limites da plataforma: cada ferramenta leva descrição de até 1 KB e esquema d
 O jogador fala com o mestre fora do personagem escrevendo entre `((  ))`. Isso não conta como turno e não faz o tempo passar.
 
 ## Campanha em d20
-A regra 3 do prompt é trocada (`RULE3_D20`), e as descrições de `roll_check` e `roll_dice` mudam. O resto do prompt é o mesmo. A regra pede ao mestre: declarar `difficulty`, risco, consequência e dano; respeitar o resultado devolvido; no sucesso crítico, um benefício a mais; em luta, um teste por ataque, com a consequência como resposta do inimigo e o progresso num relógio (fraco 2, forte 4, chefe 6), que nunca usa `harm clock` e sai com `remove_clock` se a luta acabar antes. O resultado de `roll_check` traz também `dificuldade`.
+A regra 3 do prompt é trocada (`RULE3_D20`), e as descrições de `roll_check` e `roll_dice` mudam. O resto do prompt é o mesmo. A regra pede ao mestre: declarar `difficulty`, risco, consequência e dano; respeitar o resultado devolvido; no sucesso crítico, um benefício a mais; em luta, um teste por ataque, com a consequência como resposta do inimigo e o progresso num relógio (fraco 2, forte 4, chefe 6), que nunca usa `harm clock` e sai com `remove_clock` se a luta acabar antes; em fuga, perseguição e outro objetivo de mais de um acerto, um relógio de progresso (simples 2, difícil 4, muito difícil 6) que, cheio, encerra o assunto: `fact`, `remove_clock` no relógio de perigo ligado a ele, e a ameaça só volta por um motivo novo, com sinais antes (D46). O resultado de `roll_check` traz também `dificuldade`.
 
 ## Regras de conduta do mestre
 1. Nunca decide o que o herói faz, diz ou sente.

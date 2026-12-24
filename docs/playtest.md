@@ -46,5 +46,8 @@ Frase: Legal a narração mar eu senti que não importa o quanto eu fugisse eles
 ### O que irritou ou faltou
 - Fugir bem não resolvia: a perseguição continuava. As regras do mestre dizem como a falha piora a situação e como contar o progresso de uma luta, mas nada dizem sobre o acerto encerrar uma perseguição (causa provável, não conferida na história).
 
+### Ajustes propostos (viram tarefa em `plano.md`)
+- Relógio de progresso na fuga e em objetivos longos (D46), na 0.2.2. Conferir na próxima sessão.
+
 ## Aprovação do d20 (só o Isaac preenche)
 - Aprovado pelo Isaac em: 

@@ -95,6 +95,12 @@ test('o mestre lê as regras do d20, sem 2d6; o 2d6 continua igual', () => {
   assert.ok(E.buildPrompt(nova({ system: undefined }), 'turn', 'ataco').includes('7 a 9'));
 });
 
+test('em d20 a fuga tem relógio de progresso, e o que foi conquistado não é desfeito (D46)', () => {
+  const p = E.buildPrompt(nova(), 'turn', 'fujo');
+  for (const t of ['Fuga, perseguição', 'relógio de progresso', 'Quando encher, o herói conseguiu', 'remove_clock', 'sem um motivo novo']) assert.ok(p.includes(t), t);
+  assert.equal(E.buildPrompt(nova({ system: undefined }), 'turn', 'fujo').includes('relógio de progresso'), false);
+});
+
 test('o mestre lê a rolagem d20 com a Dificuldade e o grau certos', () => {
   const S = nova(), base = { kind: 'roll', sides: 20, attr: 'Mente', risk: 'risky', dice: [14], mod: 4, total: 18, dc: 10, out: 'full', crit: null };
   const le = o => { S.log = [{ id: 'a', ...base, ...o }]; return E.buildPrompt(S, 'turn', 'x'); };

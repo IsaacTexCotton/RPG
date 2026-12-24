@@ -66,6 +66,7 @@ Sem Dificuldade declarada, vale Normal.
 - **Toque:** o cartão mostra Dificuldade, risco e consequência e espera o toque em **Rolar d20** (ligado de fábrica; sem toque em 90 s, rola sozinho; no desesperado, sem resposta em 2 minutos, a jogada é desfeita).
 - **Determinação:** só no arriscado e no desesperado; sobe um grau, nunca acima de sucesso pleno. Numa falha crítica não é oferecida (D44).
 - **Luta:** cada ataque é um teste; a consequência declarada é a resposta do inimigo. O mestre conta o progresso num relógio (fraco 2, forte 4, chefe 6; 1 no sucesso ou no custo, 2 no crítico, nada na falha).
+- **Fuga e outros objetivos longos (D46):** o mestre conta o progresso num relógio que o jogador vê (simples 2, difícil 4, muito difícil 6; mesma contagem da luta). Cheio, o herói conseguiu: o relógio de perigo daquilo sai, e a ameaça só volta por um motivo novo, com sinais antes. Quem cumpre isso é o mestre; o código não confere.
 - **Última chance:** d20 sem bônus e sem Determinação. 17 ou mais usa a coluna "10+" da letalidade, 9 a 16 a "7 a 9", 8 ou menos a "6 ou menos".
 - **Oráculo:** d20. 1 a 7 não; 8 a 13 sim, mas com complicação; 14 a 20 sim.
 - **Dados soltos:** d20 por padrão; pedido de d6 vira d20.
