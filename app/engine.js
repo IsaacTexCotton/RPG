@@ -306,7 +306,7 @@ const Engine = (() => {
       else if (miss.length) warnings.push(`${n.name} não tem as lembranças ${miss.map(x => '#' + x).join(', ')}. Nada mudou.`);
       else if (rem.length > len) long();
       else { const at = n.memory.findIndex(m => merge.includes(m.id)), t = n.memory[at].t;
-        n.memory.filter(m => merge.includes(m.id)).forEach(m => filing.keep(S, { kind: 'memory', id: m.id, text: m.text, why: 'merged', npcId: n.id, npcName: n.name, t: m.t }));
+        n.memory.filter(m => merge.includes(m.id)).forEach(m => filing.keep(S, { kind: 'memory', id: m.id, text: m.text, why: opts.fix ? 'error' : 'merged', npcId: n.id, npcName: n.name, t: m.t }));
         n.memory = n.memory.filter(m => !merge.includes(m.id)); n.memory.splice(at, 0, keep(rem, t)); }
     } else if (rem) {
       if (rem.length > len) long();
@@ -691,7 +691,7 @@ RELÓGIOS: ${S.clocks.map(c => `#${c.id} ${c.name} ${c.value}/${c.max}`).join(';
 FATOS${over}
 ${numbered(d.facts)}
 
-NPCS
+NPCS${d.npcs.length > LIMITS.npcs ? ` (${d.npcs.length}, acima do limite de ${LIMITS.npcs}: tire com remove_npc quem não volta)` : ''}
 ${d.npcs.map(n => `#${n.id} ${n.name}: ${n.note || '(sem nota)'}${n.want ? ' Quer: ' + n.want + '.' : ''}${n.view ? ' Vê o herói assim: ' + n.view + '.' : ''}${npcMemory(n)}`).join('\n') || '(nenhum)'}
 
 FIOS ABERTOS${d.threads.length > LIMITS.threads ? ` (${d.threads.length}, acima do limite de ${LIMITS.threads}: feche os resolvidos com close_threads)` : ''}
@@ -716,8 +716,11 @@ ${numbered(d.threads)}`;
     // Nomes da cena: palavras com maiúscula no texto do jogador, nas 2 últimas falas do mestre e no lugar, mais os nomes de pessoas citadas ali.
     const notAName = new Set(['voce', 'quando', 'como', 'onde', 'que', 'uma', 'ele', 'ela', 'mas', 'sem', 'por', 'dona', 'seu', 'sua']);
     const isKey = k => k.length >= 3 && !notAName.has(k);
-    const scene = words([text, ...S.log.filter(e => e.kind === 'gm').slice(-2).map(e => e.text), S.location].join('\n'));
-    const said = new Set(scene.map(normName)), keys = new Set(scene.filter(w => /^\p{Lu}/u.test(w)).map(normName).filter(isKey));
+    const raw = [text, ...S.log.filter(e => e.kind === 'gm').slice(-2).map(e => e.text), S.location].join('\n'), scene = words(raw);
+    // Maiúscula só por abrir a frase não faz nome, se a mesma palavra aparece em minúscula em outro ponto ("Não", "Depois").
+    const mid = new Set(words(raw.replace(/(^|[.!?…:\n"“—–])[\s([*_-]*\p{Lu}[\p{L}\p{N}]*/gu, '$1 ')).map(normName));
+    const lower = new Set([...scene, ...list.flatMap(x => words(x.e.text))].filter(w => /^\p{Ll}/u.test(w)).map(normName));
+    const said = new Set(scene.map(normName)), keys = new Set(scene.filter(w => /^\p{Lu}/u.test(w)).map(normName).filter(k => isKey(k) && (mid.has(k) || !lower.has(k))));
     for (const name of [...S.diary.npcs.map(n => n.name), ...S.diary.archive.map(e => e.npc ? e.npc.name : e.npcName)]) {
       const k = words(name).map(normName).filter(isKey); if (k.some(w => said.has(w))) k.forEach(w => keys.add(w));
     }

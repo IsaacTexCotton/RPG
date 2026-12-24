@@ -290,3 +290,39 @@ test('resumo anterior vazio, ou resumo recusado, não cria entrada', () => {
   assert.equal(E.applySummary(S, ['não existe'], 'Outro.'), false); assert.equal(resumir(S, ''), false);
   assert.deepEqual(S.archive, []); assert.equal(S.diary.summary, 'Primeiro resumo.');
 });
+
+/* ---------- achados da revisão final ---------- */
+test('lembrança corrigida pelo fix_diary é erro: não volta ao mestre', () => {
+  const S = nova();
+  const n = pessoa(S, { name: 'Iolanda', remember: 'O herói matou o filho dela.' });
+  E.applyUpdate(S, { npc: { id: n.id, merge_memories: [n.memory[0].id], remember: 'O herói salvou o filho dela.' } }, { fix: true });
+  assert.deepEqual(S.diary.archive.map(e => [e.kind, e.why]), [['memory', 'error']]);
+  assert.doesNotMatch(E.buildPrompt(S, 'turn', 'x'), /matou o filho/);
+});
+
+test('palavra que só abre a frase não conta como nome da cena', () => {
+  const S = nova();
+  E.applyUpdate(S, { fact: 'Iolanda fez o parto.' }); E.applyUpdate(S, { remove_facts: [S.diary.facts.at(-1).id] });
+  for (let i = 0; i < 12; i++) { S.turn = i + 1; E.applyUpdate(S, { fact: `O sino número ${i} não toca.` }); E.applyUpdate(S, { remove_facts: [S.diary.facts.at(-1).id] }); }
+  S.log.push({ id: 'g', kind: 'gm', text: 'Não há vento. Iolanda espera na porta.' });
+  const bloco = E.archiveBlock(S, 'olho', 260);
+  assert.match(bloco, /há mais \d+ no arquivo/);
+  assert.match(bloco, /Iolanda fez o parto/);
+});
+
+test('nome no meio da frase continua contando, mesmo existindo como palavra comum', () => {
+  const S = nova();
+  E.applyUpdate(S, { fact: 'A vila do corvo arde.' }); E.applyUpdate(S, { remove_facts: [S.diary.facts.at(-1).id] });
+  for (let i = 0; i < 12; i++) { S.turn = i + 1; E.applyUpdate(S, { fact: `Sino número ${i}.` }); E.applyUpdate(S, { remove_facts: [S.diary.facts.at(-1).id] }); }
+  assert.match(E.archiveBlock(S, 'procuro o Corvo', 260), /vila do corvo arde/);
+});
+
+test('pessoa trazida de volta acima do limite avisa o mestre para enxugar', () => {
+  const S = nova();
+  for (let i = 0; i < 40; i++) pessoa(S, { name: 'Gente ' + i });
+  assert.doesNotMatch(E.buildPrompt(S, 'turn', 'x'), /acima do limite de 40/);
+  E.applyUpdate(S, { remove_npc: S.diary.npcs[0].id });
+  pessoa(S, { name: 'Iolanda' });
+  assert.equal(E.unarchive(S, S.archive[0]).ok, true);
+  assert.match(E.buildPrompt(S, 'turn', 'x'), /NPCS \(41, acima do limite de 40: tire com remove_npc quem não volta\)/);
+});

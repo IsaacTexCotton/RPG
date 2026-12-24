@@ -439,6 +439,8 @@ async function arquivoDoDiario() {
   P.w.localStorage.setItem('__mock_db', JSON.stringify({ ...banco(P), [CAMP]: outro }));
   await gravando; await sleep(300);
   confere(banco(P)[CAMP].location === 'Feira' && P.S().location === 'Feira', 'a jogada do outro aparelho não é sobrescrita');
+  const guardadas = Object.entries(banco(P)).filter(([k]) => k.startsWith(CAMP + '/guardadas/')).map(([, v]) => v);
+  confere(guardadas.some(g => g.S.archive.length === 1), 'o que não tinha sido salvo aqui fica em Campanhas guardadas');
 
   // Duas gravações do arquivo pedidas juntas: a primeira demora mais que a segunda
   P.w.__atrasar = { trecho: '/arquivo/', ms: 200 };

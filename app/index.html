@@ -381,7 +381,7 @@ async function keepDice(){ await Promise.race([(async()=>{ dirty=true; if(saving
 function saveMirror(){ if(canSave()&&S) ref('espelho').set(arq.strip(clone(S))).catch(()=>{}); }
 function adoptRemote(d){
   if(busy){ adopt=d; ac&&ac.abort(); return; }
-  const mine=S; if(mine&&canSave()&&(mine.created!==d.created||dirty||saveFails)) stash(clone(mine),true).then(loadStash).catch(()=>{});
+  const mine=S; if(mine&&canSave()&&(mine.created!==d.created||dirty||savingP||saveFails)) stash(clone(mine),true).then(loadStash).catch(()=>{});
   S=Engine.migrate(d); baseRev=S.rev; highRev=Math.max(highRev,S.rev); undo=null; dirty=false; setSync('ok'); closeReview(); hideErr(); showGame(); loadUndo();
   showNotice('Esta campanha avançou em outro aparelho. Abri a versão mais nova.'+(mine&&mine.turn>0?' Se algo daqui faltar, veja Campanhas guardadas no menu.':''));
 }
