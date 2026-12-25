@@ -65,8 +65,15 @@ const pips = P => P.$$('.pip.on').length;
   let P = await abrir();
   await until(() => !P.$('#s-setup').classList.contains('hidden'), 8000, 'setup');
   // Lugar do módulo de outro modo de jogo: vazio neste repositório, então nada aparece.
-  const modo = P.$('#b-modo');
-  confere(!!modo && modo.classList.contains('hidden'), 'sem módulo, o botão do outro modo fica escondido');
+  click(P, P.$('#b-menu'));
+  confere(!P.$('#m-modo'), 'sem módulo, o menu não oferece outro modo');
+  let abriu = 0;
+  P.w.ModoExtra = { nome: 'Outro modo', abrir: () => { abriu++; } };
+  click(P, P.$('#b-menu'));
+  confere(P.$('#m-modo') && P.$('#m-modo').textContent === 'Outro modo', 'com módulo, o menu oferece o modo pelo nome dele');
+  click(P, P.$('#m-modo'));
+  confere(abriu === 1 && P.$('#menu').classList.contains('hidden'), 'tocar abre o modo e fecha o menu');
+  delete P.w.ModoExtra;
   confere(P.$$('script[src]').some(s => s.getAttribute('src') === 'lancer/entrada.js'), 'a página carrega o lugar do módulo');
   confere(P.erros.length === 0, 'o lugar do módulo carrega sem erro' + (P.erros.length ? ': ' + P.erros.join(' | ') : ''));
   click(P, P.$$('#presets .chip')[1]);

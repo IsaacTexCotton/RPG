@@ -186,7 +186,6 @@ textarea.field{min-height:76px;resize:vertical;font-family:var(--serif);font-siz
   <div class="brand" id="brand">Mesa de RPG</div>
   <div class="pips hidden" id="hp" aria-live="polite"></div>
   <button class="btn only-small" id="b-diary" aria-label="Abrir diário">Diário</button>
-  <button class="btn hidden" id="b-modo"></button>
   <button class="btn" id="b-menu" aria-label="Abrir menu">Menu</button>
 </header>
 
@@ -1161,6 +1160,9 @@ function renderMenu(){
   if(S) st.append(btn('Nova campanha',e=>{ if(!confirmNew){ confirmNew=true; e.target.textContent='Toque de novo para trocar de campanha'; return; } newGame(); },{id:'m-new',class:'btn danger'}));
   b.append(h('h3',{text:'Campanha'}),st);
   if(S) b.append(h('p',{class:'muted small',text:'Ao trocar de campanha, a que está aberta vai para Campanhas guardadas. Nenhuma é apagada.'}));
+  // Outro modo de jogo, quando o módulo dele (lancer/entrada.js) está na página.
+  const modo=window.ModoExtra;
+  if(modo) b.append(h('h3',{text:'Outro modo'}),h('div',{class:'stack'},h('button',{class:'btn',id:'m-modo',onclick:()=>{ closeMenu(); modo.abrir(); }},modo.nome)));
   b.append(h('p',{class:'muted small',id:'sync-state'}),h('div',{class:'stack'},h('button',{class:'btn',onclick:closeMenu},'Fechar')));
   syncNow();
 }
