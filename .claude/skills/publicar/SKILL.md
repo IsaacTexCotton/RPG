@@ -19,7 +19,7 @@ O identificador do artefato, a última versão conferida e os sha256 estão em `
    Sem o `engine.js` a página não abre. Use o modo padrão (`patch`), que mantém os outros arquivos, e
    **não publique `app/lancer/`**: o daqui é vazio e apagaria o módulo.
 6. Confira que as permissões continuam declaradas. Atualize em `docs/publicar.md` a versão nova e os 8 primeiros
-   caracteres do sha256 de cada arquivo (`sha256sum app/*`).
+   caracteres do sha256 de cada arquivo (`sha256sum app/index.html app/engine.js`).
 7. Peça ao Isaac para abrir no celular e no PC e fazer uma jogada.
 
 Dados salvos ficam no banco do artefato e sobrevivem a versões novas; mudar o formato do estado exige converter o antigo.
