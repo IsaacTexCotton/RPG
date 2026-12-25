@@ -186,6 +186,7 @@ textarea.field{min-height:76px;resize:vertical;font-family:var(--serif);font-siz
   <div class="brand" id="brand">Mesa de RPG</div>
   <div class="pips hidden" id="hp" aria-live="polite"></div>
   <button class="btn only-small" id="b-diary" aria-label="Abrir diário">Diário</button>
+  <button class="btn hidden" id="b-modo"></button>
   <button class="btn" id="b-menu" aria-label="Abrir menu">Menu</button>
 </header>
 
@@ -1274,5 +1275,7 @@ const hot=window.claude&&window.claude.hot;
 hot&&hot.snapshot&&hot.snapshot(()=>({draft:($('#input')||{}).value||'', setup:collectSetup()}));
 if(hot&&hot.ready) hot.ready(init); else init((hot&&hot.data)||{});
 </script>
+<!-- Lugar do módulo de outro modo de jogo (vazio aqui). Depois do jogo: se ele falhar, o jogo continua. -->
+<script src="lancer/entrada.js"></script>
 </body>
 </html>
