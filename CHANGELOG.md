@@ -1,6 +1,7 @@
 # Mudanças
 
 ## Não publicado
+- A página passou a aceitar o módulo de outro modo de jogo (pasta `lancer/`). Sem o módulo, nada muda.
 
 ## [0.3.0] - 2026-12-24
 - **O que sai do diário não se perde mais (D47).** Fatos, fios, pessoas e lembranças que saem vão para o **Arquivo**, no fim do diário, com o botão "Trazer de volta". O mestre lê uma parte dele quando tem a ver com a cena. Os resumos antigos também ficam lá, só para você ler. O que já foi apagado antes desta versão não volta. **Depois de atualizar, feche as abas antigas do jogo em todos os aparelhos:** uma página antiga ainda apaga sem guardar.

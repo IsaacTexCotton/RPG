@@ -1160,6 +1160,9 @@ function renderMenu(){
   if(S) st.append(btn('Nova campanha',e=>{ if(!confirmNew){ confirmNew=true; e.target.textContent='Toque de novo para trocar de campanha'; return; } newGame(); },{id:'m-new',class:'btn danger'}));
   b.append(h('h3',{text:'Campanha'}),st);
   if(S) b.append(h('p',{class:'muted small',text:'Ao trocar de campanha, a que está aberta vai para Campanhas guardadas. Nenhuma é apagada.'}));
+  // Outro modo de jogo, quando o módulo dele (lancer/entrada.js) está na página.
+  const modo=window.ModoExtra;
+  if(modo) b.append(h('h3',{text:'Outro modo'}),h('div',{class:'stack'},h('button',{class:'btn',id:'m-modo',onclick:()=>{ closeMenu(); modo.abrir(); }},modo.nome)));
   b.append(h('p',{class:'muted small',id:'sync-state'}),h('div',{class:'stack'},h('button',{class:'btn',onclick:closeMenu},'Fechar')));
   syncNow();
 }
@@ -1274,5 +1277,7 @@ const hot=window.claude&&window.claude.hot;
 hot&&hot.snapshot&&hot.snapshot(()=>({draft:($('#input')||{}).value||'', setup:collectSetup()}));
 if(hot&&hot.ready) hot.ready(init); else init((hot&&hot.data)||{});
 </script>
+<!-- Lugar do módulo de outro modo de jogo (vazio aqui). Depois do jogo: se ele falhar, o jogo continua. -->
+<script src="lancer/entrada.js"></script>
 </body>
 </html>

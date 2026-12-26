@@ -64,6 +64,18 @@ const pips = P => P.$$('.pip.on').length;
   // 1. Sessão Zero com módulos
   let P = await abrir();
   await until(() => !P.$('#s-setup').classList.contains('hidden'), 8000, 'setup');
+  // Lugar do módulo de outro modo de jogo: vazio neste repositório, então nada aparece.
+  click(P, P.$('#b-menu'));
+  confere(!P.$('#m-modo'), 'sem módulo, o menu não oferece outro modo');
+  let abriu = 0;
+  P.w.ModoExtra = { nome: 'Outro modo', abrir: () => { abriu++; } };
+  click(P, P.$('#b-menu'));
+  confere(P.$('#m-modo') && P.$('#m-modo').textContent === 'Outro modo', 'com módulo, o menu oferece o modo pelo nome dele');
+  click(P, P.$('#m-modo'));
+  confere(abriu === 1 && P.$('#menu').classList.contains('hidden'), 'tocar abre o modo e fecha o menu');
+  delete P.w.ModoExtra;
+  confere(P.$$('script[src]').some(s => s.getAttribute('src') === 'lancer/entrada.js'), 'a página carrega o lugar do módulo');
+  confere(P.erros.length === 0, 'o lugar do módulo carrega sem erro' + (P.erros.length ? ': ' + P.erros.join(' | ') : ''));
   click(P, P.$$('#presets .chip')[1]);
   confere(P.$('#f-kind').value === 'terror' && P.$('#f-lethality').value === 'brutal', 'modelo de terror sugere custo pessoal, sem progressão e letalidade brutal');
   confere(P.$('#f-stats-note').textContent.includes('Vida: 4'), 'nota da ficha mostra a vida da letalidade');
